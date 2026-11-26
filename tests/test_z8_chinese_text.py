@@ -11,8 +11,15 @@ SOURCES = [
     'examples/prores/module.c',
     'examples/h265/module.c', 'examples/log_colour/module.c',
     'examples/video_setting/module.inc', 'examples/framing/module.c',
-    'modules/photo_tools/module.c',
+    'modules/photo_tools/r10/module.c',
 ]
+# The pinned r10-c1 download keeps its published UI text exactly as released.
+# Two of its characters sit outside the conservative stock-menu vocabulary and
+# are camera-verified on the published release; no other source may follow them.
+PINNED_R10_UNSUPPORTED_HAN = {
+    ('modules/photo_tools/r10/module.c', 0x6863),  # 档
+    ('modules/photo_tools/r10/module.c', 0x6d4f),  # 浏
+}
 
 
 class Z8ChineseTextTests(unittest.TestCase):
@@ -27,7 +34,8 @@ class Z8ChineseTextTests(unittest.TestCase):
     def test_actual_frontend_literal_vocabulary_and_field_bounds(self):
         rows = audit_sources([ROOT / p for p in SOURCES])
         self.assertGreater(len(rows), 50)
-        self.assertEqual([r for r in rows if r['unsupported_han']], [])
+        deviations = {(r['source'], cp) for r in rows for cp in r['unsupported_han']}
+        self.assertEqual(deviations, PINNED_R10_UNSUPPORTED_HAN)
         self.assertLessEqual(max(r['utf8_bytes_with_nul'] for r in rows), 48)
         self.assertLessEqual(max(r['utf16_units_with_nul'] for r in rows), 48)
 

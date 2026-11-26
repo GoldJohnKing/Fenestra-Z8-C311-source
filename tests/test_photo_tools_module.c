@@ -1,13 +1,13 @@
 #include <assert.h>
 #include <stdio.h>
 #include <string.h>
-#include "../modules/photo_tools/module.c"
+#include "../modules/photo_tools/r10/module.c"
 static FxServiceExchange exchange;
 static FxServiceModule api;
 static FxPlatformOwner module_owner;
 static FxPhotoToolsControl service;
 static uint64_t cookie;
-static FxUiControl controls[8];
+static FxUiControl controls[DX_C60];
 static FxUiEvent input;
 static uint32_t have_input,next_revision,missing,starts,gui_waiting,queries;
 static FxResult begin(FxPhotoToolsControl *s){(void)s;++starts;return FX_OK;}
@@ -27,7 +27,7 @@ static void step(void){
         }else r.result=fx_photo_tools_resource(&service,FX_RESOURCE_CALL,&module_owner,91,&cookie,q,&r);}
     }else{
         assert(q->operation==FX_S_UI);
-        if(q->arg[0]==FX_UI_PUT){FxUiControl c;memcpy(&c,q->data,sizeof(c));assert(c.id>=1&&c.id<=8);controls[c.id-1]=c;r.value[0]=++next_revision;}
+        if(q->arg[0]==FX_UI_PUT){FxUiControl c;memcpy(&c,q->data,sizeof(c));assert(c.id>=1&&c.id<=DX_C60);controls[c.id-1]=c;r.value[0]=++next_revision;}
         else {assert(q->arg[0]==FX_UI_POLL);r.result=have_input?FX_OK:FX_EMPTY;if(have_input){r.bytes=sizeof(input);memcpy(r.data,&input,sizeof(input));have_input=0;}}
     }
     exchange.reply=r;

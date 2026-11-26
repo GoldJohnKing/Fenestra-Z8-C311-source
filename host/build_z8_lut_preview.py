@@ -1,6 +1,9 @@
-"""Build the headless Z8 C3.11 Layer 0 v2 provider for Pure WLM."""
+"""Build the rear-LUT Layer 0 stage of the cube_lut WLM.
 
-import argparse
+This headless Z8 C3.11 Layer 0 v2 provider is composed by build_z8_photo_menu
+as cube_lut's rear-LUT build stage. Standalone distribution is retired.
+"""
+
 import json
 from pathlib import Path
 import struct
@@ -179,13 +182,3 @@ def build(stock_path, foundation_path, output, llvm):
                   build_inputs={path.relative_to(ROOT).as_posix(): sha(path.read_bytes()) for path in build_inputs})
     (output / 'validation.json').write_text(json.dumps(report, indent=2) + '\n', encoding='utf-8')
     return report
-
-
-if __name__ == '__main__':
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--stock', type=Path, default=ROOT / 'inputs/z8-c311-main.bin')
-    parser.add_argument('--foundation', type=Path, required=True)
-    parser.add_argument('--llvm-bin', type=Path, default=LLVM)
-    parser.add_argument('--output', type=Path, required=True)
-    args = parser.parse_args()
-    print(json.dumps(build(args.stock, args.foundation, args.output, args.llvm_bin.resolve()), indent=2))

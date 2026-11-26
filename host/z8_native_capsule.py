@@ -18,13 +18,6 @@ DATA=16
 NONE=0xffffffff
 from z8_native_arena import (ARENA_BEGIN, ARENA_END, COPY_END_SITE, COPY_END_OLD, COPY_END_NEW,
     INIT_FILE_BEGIN, INIT_FILE_END, INIT_RAM_BEGIN, ALIAS_DELTA, arena_profile, verify_arena)
-# Audited prebuilt native code allocations (code plus their literal/RO tables).
-CODE_AREAS=((0x40951000,0x40951538),(0x40960000,0x40962d30),
-    (0x40970000,0x40970c80),(0x40980000,0x409800f8),
-    (0x40990000,0x409afdd8),(0x409d8000,0x409d83c8),
-    (0x409f0000,0x409f847d),(0x40a00000,0x40a00608),
-    (0x40a10000,0x40a10800),(0x40a41000,0x40a4168c),
-    (0x40b00000,0x40b00aa8))
 # v0.5.1 recipe IMAGE pages, independent of the fixed-slot ELF segments.
 # Literal pools embedded in prebuilt native routines stay with those routines.
 V051_CODE_AREAS = (

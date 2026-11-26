@@ -11,7 +11,6 @@ class PhotoToolsTests(unittest.TestCase):
         if not cc:raise RuntimeError("Clang/GCC required")
         with tempfile.TemporaryDirectory(prefix="fenestra-photo-") as folder:
             out=Path(folder);exe=out/("probe.exe" if os.name=="nt" else "probe")
-            (out/"z8_feature_suite_symbols.h").write_text("#define FX_Z8_PSM_WORKER UINT64_C(0x409a44cc)\n#define FX_Z8_PSM_CAMERA_JOB UINT64_C(0x40995818)\n")
             result=subprocess.run([cc,"-std=c11","-O1","-Wall","-Wextra","-Werror","-I"+str(ROOT/"include"),"-I"+str(out),str(ROOT/"tests"/name),str(ROOT/"src/photo_tools.c"),str(ROOT/"src/memory.c"),"-o",str(exe)],capture_output=True,text=True,timeout=45)
             self.assertEqual(result.returncode,0,result.stdout+result.stderr)
             result=subprocess.run([str(exe)],capture_output=True,text=True,timeout=10)

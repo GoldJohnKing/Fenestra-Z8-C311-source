@@ -18,11 +18,13 @@
 
 「取消合并」请求原生工作线程取消；等待写入与关闭完成后才能卸载模块或完成核心停止。断开 GUI 前的停止请求也会直接原子设置当前序列的原生取消位。原厂文件句柄、任务块和线程栈的生命周期沿用原生后端，仍运行时保留核心和 owner。
 
-## r10 源码
+## r10-c1 输入
 
-`r10/precapture.c` 和 `r10/module.c` 是 r10 原生实现和 WLM 界面的编译输入，由 `host/build_photo_tools_r10.py` 打包。[构建步骤](../../docs/z8-build.zh-CN.md#照片工具-r10)
+正式版 r10-c1 是钉 SHA 的下载输入：从 [r10-c1 发布页](https://github.com/PIPA12344/Fenestra-Z8-C311-source/releases/tag/wlm-2026.11.20-r10-c1) 下载 `photo_tools.wlm`，放到 `inputs/r10-c1/photo_tools.wlm`。构建 v0.5.1 照片工具时按 SHA-256 `aaefcb935612b0aff2a175d19aaca4c08265095add3c8c854917fca9d6eb9b0a` 核对，读取其中保留的捕获窗口和菜单数据。从源码复现 r10-c1 的构建链已退役。
 
-r10 的 RAW 实现基于 NikonFirmwarePatch v0.4.0-rc.2 的预拍摄源码并采用 GPL-3.0-only。构建保留基础版的像素位移组件和共享依赖，替换照片工具的 RAW 连拍后端及前端界面。[预拍摄源码](https://github.com/XinmiaoZhao/NikonFirmwarePatch/tree/a21fc8c04b6dd863439c4192d387b755633287f6/z8precapture) · [GPL-3.0 许可](../../vendor/NikonFirmwarePatch-container/LICENSE)
+`r10/precapture.c` 和 `r10/module.c` 保留 r10 原生实现和 WLM 界面的源码记录，供许可追溯，不再参与构建。
+
+r10 的 RAW 实现基于 NikonFirmwarePatch v0.4.0-rc.2 的预拍摄源码并采用 GPL-3.0-only。[预拍摄源码](https://github.com/XinmiaoZhao/NikonFirmwarePatch/tree/a21fc8c04b6dd863439c4192d387b755633287f6/z8precapture) · [GPL-3.0 许可](../../vendor/NikonFirmwarePatch-container/LICENSE)
 
 ## 验证范围
 

@@ -1,4 +1,8 @@
-"""Package the card-backed JPEG 3D LUT WLM for cold-retry3."""
+"""Build the JPEG LUT provider stage of the cube_lut WLM.
+
+The card-backed JPEG 3D LUT frontend is composed by build_z8_photo_menu as
+cube_lut's linked JPEG provider. Standalone distribution is retired.
+"""
 
 import json
 from pathlib import Path
@@ -20,9 +24,6 @@ LLVM = Path('C:/Program Files/Microsoft Visual Studio/2022/Community/VC/Tools/Ll
 FOUNDATION = '0e0114267ef82caf78b7795a470192b434528ec0f4a8a6b031d1a003c4c63dfd'
 BUILD_ID = 'f06231d84970cda74ff6afcdb2aad7d03f6fe0bc4a3ec76c15a9cfd40654579a'
 SELECTOR = 1 << 8
-SDK_MENU = 1 << 20
-SDK_BINDING = 1 << 21
-SDK_REQUIRED = SDK_MENU | SDK_BINDING
 CARD_HELPERS = {
     'CARD_DRIVE': 0x401D450C, 'DSP_SUBMIT': 0x40C90AEC,
     'CPU_IMAGE_VIEW': 0x41186718, 'IMAGE_INVALIDATE': 0x40D2B95C, 'IMAGE_CLEAN': 0x40D2B9E4,
@@ -143,9 +144,7 @@ def write_foundation_bindings(foundation, output, shared_output=False):
     (output / 'jpeg_lut_foundation.h').write_text('\n'.join(binding) + '\n', encoding='ascii')
 
 
-def build(stock_path, foundation_path, output, llvm, linked=False, shared_output=False, *, peer_components):
-    if shared_output and not linked:
-        raise ValueError('shared output requires the headless linked frontend')
+def build(stock_path, foundation_path, output, llvm, shared_output=False, *, peer_components):
     stock, foundation = stock_path.read_bytes(), foundation_path.read_bytes()
     verify_arena(stock)
     if sha(foundation) != FOUNDATION:
@@ -242,14 +241,12 @@ def build(stock_path, foundation_path, output, llvm, linked=False, shared_output
     component = encode_component(MODULE, 1, SELECTOR, 121,
                                  [dict(mask=SELECTOR, value=SELECTOR, capsule=capsule)], target=target, requires_id=required)
     frontend = output / 'frontend'
-    required_sdk = 0 if linked else SDK_REQUIRED
-    frontend_source = 'linked_module.c' if linked else 'module.c'
-    build_frontend([str(SOURCE / frontend_source), '--id', MODULE, '--target', 'z8-c311', '--required', hex(required_sdk),
+    build_frontend([str(SOURCE / 'linked_module.c'), '--id', MODULE, '--target', 'z8-c311', '--required', hex(0),
                     '--output-dir', str(frontend), '--llvm-bin', str(llvm), '--optimize', 's'])
     name = MODULE + '.wlm'
     bundle = encode_bundle((frontend / name).read_bytes(), MODULE, [component], target)
     parsed = decode_bundle(bundle, module_id=MODULE, target=target)
-    if parsed['frontend_metadata']['required'] != required_sdk:
+    if parsed['frontend_metadata']['required'] != 0:
         raise ValueError('JPEG LUT frontend capability mismatch')
     plan, metadata = compose_components([parsed['components'][0]['data']], target=target, requires_id=required)
     if decode(plan)['patches'] != patches or metadata['entries'] != [entry]:
@@ -271,7 +268,7 @@ def build(stock_path, foundation_path, output, llvm, linked=False, shared_output
                   arm_max_stripes=3 if shared_output else 1, phase_telemetry=symbols['fx_z8_jpeg_phase_telemetry'],
                   burst_telemetry=symbols.get('fx_z8_jpeg_burst_telemetry'),
                   arm_maintenance_rows=16, capture_chunk_rows=32, capture_cooperative_slice_ms=10,
-                  card_cube_operation=5, linked_cube_operation=6, linked=linked,
+                  card_cube_operation=5, linked_cube_operation=6, linked=True,
                   shared_output=shared_output, physical_qualified=False)
     (output / 'build.json').write_text(json.dumps(report, indent=2) + '\n', encoding='utf-8')
     return report

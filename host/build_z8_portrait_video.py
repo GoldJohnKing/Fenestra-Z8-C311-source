@@ -29,7 +29,7 @@ HOOKS = {
 }
 
 
-def build(stock_path, foundation_path, output, llvm, *, fxlog=True):
+def build(stock_path, foundation_path, output, llvm):
     stock, foundation = stock_path.read_bytes(), foundation_path.read_bytes()
     verify_arena(stock)
     if sha(foundation) != FOUNDATION:
@@ -46,20 +46,18 @@ def build(stock_path, foundation_path, output, llvm, *, fxlog=True):
         return subprocess.check_output([str(path), *map(str, args)], text=True, timeout=60)
 
     arch = '--target=aarch64-none-elf'
-    defines = []
-    if fxlog:
-        from fxlog import FXLOG_DIR, directory_page, shared_component
+    from fxlog import FXLOG_DIR, directory_page, shared_component
 
-        page = directory_page()
-        offset = FXLOG_DIR - BASE
-        if foundation[offset:offset+len(page)] != bytes(len(page)):
-            raise ValueError('shared fxlog directory slot is occupied')
-        build_sources = [SOURCE / name for name in ('native.c', 'native.ld', 'hooks.S')]
-        build_sources += [ROOT / 'include' / 'fenestra_fxlog.h']
-        source_id = sha(b''.join(bytes.fromhex(sha(path.read_bytes().replace(b'\r\n', b'\n')))
-                                 for path in build_sources))
-        build_id = int(source_id[:16], 16) or 1
-        defines = ['-DPORTRAIT_FXLOG', f'-DPORTRAIT_BUILD_ID=0x{build_id:016x}ULL']
+    page = directory_page()
+    offset = FXLOG_DIR - BASE
+    if foundation[offset:offset+len(page)] != bytes(len(page)):
+        raise ValueError('shared fxlog directory slot is occupied')
+    build_sources = [SOURCE / name for name in ('native.c', 'native.ld', 'hooks.S')]
+    build_sources += [ROOT / 'include' / 'fenestra_fxlog.h']
+    source_id = sha(b''.join(bytes.fromhex(sha(path.read_bytes().replace(b'\r\n', b'\n')))
+                             for path in build_sources))
+    build_id = int(source_id[:16], 16) or 1
+    defines = ['-DPORTRAIT_FXLOG', f'-DPORTRAIT_BUILD_ID=0x{build_id:016x}ULL']
 
     run('clang', arch, '-O2', '-Wall', '-Wextra', '-Werror', '-ffreestanding', '-fno-builtin',
         '-fno-stack-protector', '-fno-unwind-tables', '-fno-asynchronous-unwind-tables',
@@ -79,9 +77,7 @@ def build(stock_path, foundation_path, output, llvm, *, fxlog=True):
     data = elf.read_bytes()
     entry = symbols['fx_native_pack_entry']
     kind, machine, _, elf_entry, table, _, _, _, stride, count, *_ = struct.unpack_from('<HHIQQQIHHHHHH', data, 16)
-    segments = [(5, EXEC), (4, 0), (6, WRITE)]
-    if fxlog:
-        segments.append((6, WRITE))
+    segments = [(5, EXEC), (4, 0), (6, WRITE), (6, WRITE)]
     if (data[:7], kind, machine, elf_entry, stride, count) != (b'\x7fELF\x02\x01\x01', 2, 183, entry, 56, len(segments)):
         raise ValueError('unexpected fixed AArch64 ELF layout')
 
@@ -117,9 +113,7 @@ def build(stock_path, foundation_path, output, llvm, *, fxlog=True):
     capsule = encode(patches, identity, required, entry)
     component = encode_component(MODULE, 1, SELECTOR, 96, [dict(mask=SELECTOR, value=SELECTOR, capsule=capsule)],
                                  target=TARGET, requires_id=required)
-    components = [component]
-    if fxlog:
-        components.append(shared_component(TARGET, required))
+    components = [component, shared_component(TARGET, required)]
     frontend = output / 'frontend'
     build_frontend([str(SOURCE / 'module.c'), '--id', MODULE, '--target', 'z8-c311',
                     '--output-dir', str(frontend), '--llvm-bin', str(llvm), '--optimize', 's'])
@@ -133,15 +127,14 @@ def build(stock_path, foundation_path, output, llvm, *, fxlog=True):
     report = dict(module=MODULE, wlm_bytes=len(bundle), wlm_sha256=sha(bundle), main_sha256=FOUNDATION,
                   stock_sha256=STOCK_SHA256, plan_sha256=sha(plan), native_records=len(patches),
                   symbols=symbols, physical_recording_verified=False)
-    if fxlog:
-        report.update(fxlog_build_id=f'{build_id:016x}', composed_records=len(decode(plan)['patches']),
-                      components=[])
-        for raw in components:
-            info = decode_component(raw, target=TARGET, requires_id=required,
-                                    selection=composition['selection'])
-            records = [dict(address=f'{p.address:#x}', bytes=len(p.new), kind=p.kind, flags=p.flags)
-                       for p in decode(info['capsule'])['patches']]
-            report['components'].append(dict(id=info['id'], sha256=info['sha256'], records=records))
+    report.update(fxlog_build_id=f'{build_id:016x}', composed_records=len(decode(plan)['patches']),
+                  components=[])
+    for raw in components:
+        info = decode_component(raw, target=TARGET, requires_id=required,
+                                selection=composition['selection'])
+        records = [dict(address=f'{p.address:#x}', bytes=len(p.new), kind=p.kind, flags=p.flags)
+                   for p in decode(info['capsule'])['patches']]
+        report['components'].append(dict(id=info['id'], sha256=info['sha256'], records=records))
     (output / 'build.json').write_text(json.dumps(report, indent=2) + '\n', encoding='utf-8')
     return report
 
@@ -152,9 +145,5 @@ if __name__ == '__main__':
     parser.add_argument('--foundation', type=Path, required=True)
     parser.add_argument('--llvm-bin', type=Path, default=LLVM)
     parser.add_argument('--output', type=Path, default=ROOT / 'build/z8-portrait-video-20261124/r4')
-    parser.add_argument('--no-fxlog', action='store_true', help='rebuild the r3 WLM without logging')
     args = parser.parse_args()
-    if args.no_fxlog and args.output.resolve() == parser.get_default('output'):
-        parser.error('--no-fxlog requires a separate --output directory under build/')
-    print(json.dumps(build(args.stock, args.foundation, args.output, args.llvm_bin.resolve(),
-                           fxlog=not args.no_fxlog), indent=2))
+    print(json.dumps(build(args.stock, args.foundation, args.output, args.llvm_bin.resolve()), indent=2))

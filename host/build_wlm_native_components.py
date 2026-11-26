@@ -11,10 +11,10 @@ from pathlib import Path
 import struct
 from wlm_bundle import decode_bundle
 from wlm_record_coalesce import coalesce_patches
-from z8_wlm_native_recipes import (BITS,COMPONENTS,compose_recipe,compose_recipe_v051,component_windows,sha,BASE,
+from z8_wlm_native_recipes import (BITS,COMPONENTS,compose_recipe_v051,component_windows,sha,BASE,
  apply_v051_locale,compact_v051_locales)
 from z8_native_capsule import (Patch,encode,decode,IMAGE,HOOK,EXEC,WRITE,INSTRUCTION,POINTER,DATA,NONE,
- CODE_AREAS,V051_ARENA_PERMISSIONS,_spans_disjoint,_elf_symbol_bytes,_word_branch,
+ V051_ARENA_PERMISSIONS,_spans_disjoint,_elf_symbol_bytes,_word_branch,
  derive_native_text,native_resource_supplements)
 from z8_native_arena import arena_profile,verify_arena,ARENA_BEGIN,ARENA_END
 from z8_native_profile import check_main
@@ -29,21 +29,17 @@ RANKS={**{name:10+i for i,name in enumerate(COMPONENTS)},'shared.locale':90,'sha
 DEPENDENCIES={'framing':('controls.movie_close_original.framing',0x40960870),
  'prores':('controls.dependency.tier_republish.prores',0x40a41250),
  'h265':('controls.dependency.tier_republish.h265',0x40a41250),
- 'photo_tools':('controls.dependency.psm_worker.photo_tools',0x409a44cc)}
-SELECTORS={'shared.locale':31,'shared.menu':15,'shared.quality':6}
-V051_SELECTORS={**SELECTORS,'shared.locale':BITS['prores'],'shared.menu':31}
-
-
-def component_version(suite):
- return 2 if suite=='v051' else 1
+ 'photo_tools':('controls.dependency.psm_worker.photo_tools',0x409a4550)}
+V051_SELECTORS={'shared.locale':BITS['prores'],'shared.menu':31,'shared.quality':6}
+COMPONENT_VERSION=2
 
 
 def canonical(value):return json.dumps(value,sort_keys=True,separators=(',',':')).encode()
 
 
-def verify_elf_metadata(result,m,*,suite='legacy'):
+def verify_elf_metadata(result,m):
  component=result['component'];bit=BITS.get(component,0)
- if m.get('suite','legacy')!=suite:raise ValueError('component control recipe suite differs')
+ if m.get('suite')!='v051':raise ValueError('component control recipe suite differs')
  if m.get('component_id')!=component or m.get('features5')!=bit or m.get('features')!=bit:raise ValueError('component metadata selection differs')
  if m.get('fixed_base')!=SLOTS[component] or m.get('limit')!=SLOTS[component]+65536:raise ValueError('component slot differs')
  if m.get('stage_rank')!=RANKS[component] or m.get('entry')!=result['entry']:raise ValueError('component entry/rank differs')
@@ -56,8 +52,6 @@ def verify_elf_metadata(result,m,*,suite='legacy'):
    if expected.get(key)!=actual[key]:raise ValueError('component segment '+key+' differs')
   if expected.get('sha')!=sha(actual['data'][:actual['file_bytes']]) or expected.get('memory_sha256')!=sha(actual['data']):raise ValueError('component segment digest differs')
  expected_deps=[] if component not in DEPENDENCIES else [dict(name=DEPENDENCIES[component][0],version=1,address=DEPENDENCIES[component][1])]
- if component=='photo_tools' and suite=='v051':
-  expected_deps[0]['address']=0x409a4550
  if m.get('dependencies')!=expected_deps:raise ValueError('component dependency aliases differ')
  if bit:
   expected=[dict(name='controls.movie_open.'+component,version=1,flags=1,address=result['symbols']['fx_wlm_movie_open']),dict(name='controls.movie_close.'+component,version=1,flags=1,address=result['symbols']['fx_wlm_movie_close'])]
@@ -76,7 +70,7 @@ def verify_elf_metadata(result,m,*,suite='legacy'):
  result['exports']=expected
 
 
-def read_component_elf(blob,component,metadata,*,suite='legacy'):
+def read_component_elf(blob,component,metadata):
     base=SLOTS[component];mask=BITS.get(component,0)
     # Fixed ET_EXEC AArch64 only: ELF loading is copying, never runtime linking.
     if not 64<=len(blob)<=16*1024*1024 or blob[:16]!=b'\x7fELF\x02\x01\x01'+bytes(9):
@@ -136,23 +130,19 @@ def read_component_elf(blob,component,metadata,*,suite='legacy'):
     if symbols.get('fx_native_pack_feature_mask')!=mask:
         raise ValueError('controls feature selection differs')
     result=dict(entry=entry,symbols=symbols,symbol_sizes=symbol_sizes,segments=segments,sha256=sha(blob),component=component)
-    verify_elf_metadata(result,metadata,suite=suite)
+    verify_elf_metadata(result,metadata)
     return result
 
 
 
 
-def window_patch(w,*,suite='legacy'):
+def window_patch(w):
  va=BASE+w.offset;address=w.address;n=len(w.new)
  if ARENA_BEGIN<=va and va+n<=ARENA_END:
   if any(w.old):raise ValueError('native IMAGE is not original zero arena')
-  if suite=='v051':
-   areas=[flags for (lo,hi),flags in V051_ARENA_PERMISSIONS.items() if lo<=va<va+n<=hi]
-   if len(areas)!=1:raise ValueError(f'no unique RX/RO/RW allocation for {w.purpose} at {va:#x}+{n:#x}')
-   return Patch(IMAGE,areas[0],address,w.old,w.new)
-  code=[(lo,hi)for lo,hi in CODE_AREAS if lo<=va<hi]
-  if code and va+n>code[0][1]:raise ValueError('native code escaped reviewed allocation')
-  return Patch(IMAGE,EXEC if code else 0,address,w.old,w.new)
+  areas=[flags for (lo,hi),flags in V051_ARENA_PERMISSIONS.items() if lo<=va<va+n<=hi]
+  if len(areas)!=1:raise ValueError(f'no unique RX/RO/RW allocation for {w.purpose} at {va:#x}+{n:#x}')
+  return Patch(IMAGE,areas[0],address,w.old,w.new)
  if va<0x41300000:
   if va!=address or va%4 or n%4:raise ValueError('invalid native instruction window')
   flags=INSTRUCTION
@@ -180,18 +170,17 @@ def _split_branch_ingress(patch):
  return result
 
 
-def text_layout(stock,recipe,*,suite='legacy'):
+def text_layout(stock,recipe):
  rows=[w.metadata()for w in recipe.windows]
- text=derive_native_text(stock,recipe.image,rows,shared_tables=suite=='v051')
+ text=derive_native_text(stock,recipe.image,rows,shared_tables=True)
  return dict(languages=text['languages'],text_count=text['loaded_count'],offsets_directory=int(text['offsets_directory'],0),pools_directory=int(text['pools_directory'],0))
 
 
-def component_capsule(stock,recipe,owner,controls=None,*,suite='legacy',foundation=None,peer_spans=(),
+def component_capsule(stock,recipe,owner,controls=None,*,foundation,peer_spans=(),
                       coalesce_records=True, peer_wlms=None):
  windows=component_windows(recipe,owner) if owner!='shared.movie' else ()
- patches=[window_patch(w,suite=suite) for w in windows]
- if suite=='v051':
-  patches=[part for patch in patches for part in _split_branch_ingress(patch)]
+ patches=[window_patch(w) for w in windows]
+ patches=[part for patch in patches for part in _split_branch_ingress(patch)]
  if owner=='log_colour':
   resource_rows=[dict(w.metadata(),purpose=('log: '+w.purpose if w.owner=='log_colour' else w.purpose))for w in recipe.windows]
   items,_=native_resource_supplements(stock,recipe.image,resource_rows,4)
@@ -204,7 +193,7 @@ def component_capsule(stock,recipe,owner,controls=None,*,suite='legacy',foundati
    flags=EXEC if segment['flags']&1 else WRITE if segment['flags']&2 else 0
    patches.append(Patch(IMAGE,flags,segment['va'],old,segment['data']))
   if owner=='shared.locale':
-   expected=text_layout(stock,recipe,suite=suite);raw=struct.pack('<4I2Q',1,32,expected['languages'],expected['text_count'],expected['offsets_directory'],expected['pools_directory'])
+   expected=text_layout(stock,recipe);raw=struct.pack('<4I2Q',1,32,expected['languages'],expected['text_count'],expected['offsets_directory'],expected['pools_directory'])
    if _elf_symbol_bytes(controls,'fx_wlm_locale',32)!=raw:raise ValueError('locale descriptor differs from actual recipe tables')
    va=controls['symbols']['fx_wlm_locale']
    if not any(not s['flags']&2 and s['va']<=va and va+32<=s['va']+s['memory_bytes']for s in controls['segments']):raise ValueError('locale descriptor is not sealed read-only')
@@ -213,17 +202,14 @@ def component_capsule(stock,recipe,owner,controls=None,*,suite='legacy',foundati
     old=stock[site-BASE:site-BASE+4]
     if old!=struct.pack('<I',word):raise ValueError('MOV stock instruction preimage differs')
     patches.append(Patch(HOOK,INSTRUCTION,site,old,_word_branch(site,controls['symbols'][symbol])))
- if suite=='v051':
-  if foundation is None:raise ValueError('v0.5.1 components require the exact cold-retry3 preimage')
-  blocked=[*peer_spans,*((a,a+n) for a,n in CORE_CELLS),
-           *((w.address,w.address+len(w.new)) for w in recipe.windows if w.owner!=owner)]
-  patches=coalesce(patches,stock,foundation,blocked)
-  for patch in patches:
-   validate_record(patch,stock,foundation,candidate=True)
-   if patch.kind==IMAGE and any(patch.address<hi and lo<patch.address+len(patch.new) for lo,hi,_ in PEER_ARENA):
-    raise ValueError(f'{owner} IMAGE touches a reserved sibling page at {patch.address:#x}')
- else:
-  patches.sort(key=lambda p:(p.kind,p.address))
+ if foundation is None:raise ValueError('v0.5.1 components require the exact cold-retry3 preimage')
+ blocked=[*peer_spans,*((a,a+n) for a,n in CORE_CELLS),
+          *((w.address,w.address+len(w.new)) for w in recipe.windows if w.owner!=owner)]
+ patches=coalesce(patches,stock,foundation,blocked)
+ for patch in patches:
+  validate_record(patch,stock,foundation,candidate=True)
+  if patch.kind==IMAGE and any(patch.address<hi and lo<patch.address+len(patch.new) for lo,hi,_ in PEER_ARENA):
+   raise ValueError(f'{owner} IMAGE touches a reserved sibling page at {patch.address:#x}')
  if not patches:raise ValueError('empty native component')
  if coalesce_records:
   # Compact the projected records without extending their byte coverage.
@@ -264,17 +250,14 @@ def verify_collection(stock,recipe,components):
              owners=sorted(components),recipe_sha256=sha(recipe.image),exact_projection=True)
 
 
-def _create_catalog(firmware,controls_root,output,*,suite='legacy',foundation_path=FOUNDATION,photo=None,
+def _create_catalog(firmware,controls_root,output,*,foundation_path=FOUNDATION,photo=None,
                     coalesce_records=True, peer_wlms=None):
  stock=Path(firmware).read_bytes();check_main(stock);verify_arena(stock)
- foundation=foundation_gate(stock,foundation_path) if suite=='v051' else None
- peers=()
- if foundation:
-  target=bytes.fromhex(sha(stock))
-  bundles=(read_peers(target) if peer_wlms is None else
-           {path:decode_bundle(path.read_bytes(),target=target) for path in peer_wlms})
-  peers=peer_destinations(bundles)
- selectors=V051_SELECTORS if foundation else SELECTORS
+ foundation=foundation_gate(stock,foundation_path)
+ target=bytes.fromhex(sha(stock))
+ peers=peer_destinations(read_peers(target) if peer_wlms is None else
+                        {path:decode_bundle(path.read_bytes(),target=target) for path in peer_wlms})
+ selectors=V051_SELECTORS
  _spans_disjoint(V051_ARENA_PERMISSIONS,'v0.5.1 IMAGE page permissions')
  controls_root=Path(controls_root).resolve();output=Path(output).resolve()
  if output.exists():raise FileExistsError('new native catalog output required')
@@ -285,34 +268,30 @@ def _create_catalog(firmware,controls_root,output,*,suite='legacy',foundation_pa
  for owner in SLOTS:
   dirname='bridge'if owner=='shared.movie'else'locale'if owner=='shared.locale'else owner
   directory=controls_root/dirname
-  controls[owner]=read_component_elf((directory/'controls.elf').read_bytes(),owner,json.loads((directory/'controls.json').read_text()),suite=suite)
+  controls[owner]=read_component_elf((directory/'controls.elf').read_bytes(),owner,json.loads((directory/'controls.json').read_text()))
  variants={};verification=[];layouts={};full_recipe=None
- if foundation:
-  all_features=sum(BITS.values())
-  without_prores=all_features^BITS['prores']
-  references={mask:compose_recipe_v051(stock,mask,photo) for mask in (without_prores,all_features)}
-  locales=compact_v051_locales(stock,references[without_prores],references[all_features])
-  audit=LocaleAudit()
+ all_features=sum(BITS.values())
+ without_prores=all_features^BITS['prores']
+ references={mask:compose_recipe_v051(stock,mask,photo) for mask in (without_prores,all_features)}
+ locales=compact_v051_locales(stock,references[without_prores],references[all_features])
+ audit=LocaleAudit()
  for mask in range(1,32):
   locale_evidence={}
-  if foundation:
-   recipe=references.pop(mask,None) or compose_recipe_v051(stock,mask,photo)
-   reference=resolve_texts(recipe.image)
-   audit.observe(mask,reference)
-   selector=mask&selectors['shared.locale']
-   recipe=apply_v051_locale(recipe,locales[selector])
-   actual=resolve_texts(recipe.image)
-   ids=reachable_ids(mask)
-   for language,(original,compact) in enumerate(zip(reference,actual)):
-    for ident in ids:
-     if original[ident]!=compact[ident]:
-      raise ValueError(f'compact locale changes mask {mask:#x}, language {language}, ID {ident}')
-   locale_evidence=dict(locale_text_sha256=text_digest(reference,mask),locale_selector=selector,
-                        locale_reachable_ids=len(ids))
-  else:
-   recipe=compose_recipe(stock,mask)
-  layout=text_layout(stock,recipe,suite=suite);layouts[mask]=layout
-  if foundation and layout['text_count']!=TEXT_COUNT:
+  recipe=references.pop(mask,None) or compose_recipe_v051(stock,mask,photo)
+  reference=resolve_texts(recipe.image)
+  audit.observe(mask,reference)
+  selector=mask&selectors['shared.locale']
+  recipe=apply_v051_locale(recipe,locales[selector])
+  actual=resolve_texts(recipe.image)
+  ids=reachable_ids(mask)
+  for language,(original,compact) in enumerate(zip(reference,actual)):
+   for ident in ids:
+    if original[ident]!=compact[ident]:
+     raise ValueError(f'compact locale changes mask {mask:#x}, language {language}, ID {ident}')
+  locale_evidence=dict(locale_text_sha256=text_digest(reference,mask),locale_selector=selector,
+                       locale_reachable_ids=len(ids))
+  layout=text_layout(stock,recipe);layouts[mask]=layout
+  if layout['text_count']!=TEXT_COUNT:
    raise ValueError(f'v0.5.1 locale mask {mask:#x} has {layout["text_count"]} entries')
   selected_owners=[name for name in COMPONENTS if mask&BITS[name]]+['shared.locale','shared.movie']
   selected_owners.extend(name for name in ('shared.menu','shared.quality') if mask&selectors[name])
@@ -320,16 +299,14 @@ def _create_catalog(firmware,controls_root,output,*,suite='legacy',foundation_pa
   for owner in selected_owners:
    selector_mask=selectors.get(owner,0)
    value=mask&selector_mask
-   blob=component_capsule(stock,recipe,owner,controls.get(owner),suite=suite,
+   blob=component_capsule(stock,recipe,owner,controls.get(owner),
                           foundation=foundation,peer_spans=peers,coalesce_records=coalesce_records);key=(owner,value)
    if key in variants and variants[key]['capsule']!=blob:raise ValueError('component changes with unrelated installed plugin: '+owner)
    variants[key]=dict(mask=selector_mask,value=value,capsule=blob)
    collection[owner]=blob
   verification.append(dict(mask=mask,**verify_collection(stock,recipe,collection),**locale_evidence))
-  if foundation and mask==31:
-   full_recipe=recipe.metadata()
- if foundation:
-  locale_audit=audit.verify()
+  if mask==31:full_recipe=recipe.metadata()
+ locale_audit=audit.verify()
  if len({canonical(v)for v in layouts.values()})!=1:raise ValueError('locale descriptor unexpectedly needs conditional entry ELF')
  output.mkdir(parents=True)
  component_rows=[]
@@ -339,8 +316,8 @@ def _create_catalog(firmware,controls_root,output,*,suite='legacy',foundation_pa
    if name!=owner:continue
    filename=str(value)+'.fnc';blob=variant['capsule'];(directory/filename).write_bytes(blob)
    rows.append(dict(mask=variant['mask'],value=value,capsule=owner+'/'+filename,bytes=len(blob),sha256=sha(blob)))
-  component_rows.append(dict(id=owner,version=component_version(suite),selector_bit=BITS.get(owner,0),rank=RANKS[owner],variants=rows))
- result=dict(schema='fenestra.wlm-native-component-catalog/v1',suite=suite,target_main_sha256=sha(stock),arena_profile=arena_profile(),feature_bits=BITS,
+  component_rows.append(dict(id=owner,version=COMPONENT_VERSION,selector_bit=BITS.get(owner,0),rank=RANKS[owner],variants=rows))
+ result=dict(schema='fenestra.wlm-native-component-catalog/v1',suite='v051',target_main_sha256=sha(stock),arena_profile=arena_profile(),feature_bits=BITS,
   components=component_rows,selection_verification=verification,locale_descriptor=next(iter(layouts.values())),
   controls={k:dict(elf_sha256=v['sha256'],entry=hex(v['entry']),exports=v['exports'])for k,v in controls.items()},
   qualification=dict(pinned_recipe_reconstruction=True,all_31_owner_combinations=True,native_transaction_executed=False,physical_camera=False))
@@ -354,28 +331,24 @@ def _create_catalog(firmware,controls_root,output,*,suite='legacy',foundation_pa
  return result
 
 
-def create_catalog(firmware,controls_root,output,*,suite='legacy',foundation=FOUNDATION,photo=None,
+def create_catalog(firmware,controls_root,output,*,foundation=FOUNDATION,photo=None,
                    coalesce_records=True, peer_wlms=None):
- if suite=='v051':
-  from z8_feature_suite_v051 import run_isolated
-  return run_isolated('build_wlm_native_components:_create_catalog',firmware,controls_root,
-                      output,suite=suite,foundation_path=foundation,photo=photo,
-                      coalesce_records=coalesce_records,peer_wlms=peer_wlms)
- if suite!='legacy':raise ValueError('unknown native recipe suite')
- return _create_catalog(firmware,controls_root,output,coalesce_records=coalesce_records)
+ from z8_feature_suite_v051 import run_isolated
+ return run_isolated('build_wlm_native_components:_create_catalog',firmware,controls_root,
+                     output,foundation_path=foundation,photo=photo,
+                     coalesce_records=coalesce_records,peer_wlms=peer_wlms)
 
 
 def main():
  parser=argparse.ArgumentParser(description=__doc__)
  parser.add_argument('--stock',type=Path,required=True);parser.add_argument('--controls',type=Path,required=True);parser.add_argument('--out',type=Path,required=True)
- parser.add_argument('--suite',choices=['legacy','v051'],default='legacy')
  parser.add_argument('--foundation',type=Path,default=FOUNDATION)
  parser.add_argument('--photo',type=Path,help='alternate path to the pinned R10-C1 reference WLM')
  parser.add_argument('--coalesce-records',action=argparse.BooleanOptionalAction,default=True,
                      help='join adjacent capsule records with identical kind, flags and admission policy')
  parser.add_argument('--peer-wlms', type=Path, nargs='*',
-                     help='explicit companion WLMs for overlap checks, before the historical corpus default')
- args=parser.parse_args();result=create_catalog(args.stock,args.controls,args.out,suite=args.suite,
+                     help='explicit companion WLMs for overlap checks, before the pinned manifest default')
+ args=parser.parse_args();result=create_catalog(args.stock,args.controls,args.out,
                                                foundation=args.foundation,photo=args.photo,
                                                coalesce_records=args.coalesce_records,peer_wlms=args.peer_wlms)
  print(json.dumps(dict(passed=True,components=len(result['components']),selections=len(result['selection_verification']),catalog=str(args.out/'catalog.json'))))

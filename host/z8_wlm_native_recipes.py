@@ -6,10 +6,8 @@ resources are explicit owners and conditional variants, never last-writer wins.
 from dataclasses import dataclass, replace
 import binascii
 import hashlib
-import json
 import struct
 from z8_native_profile import BASE, check_main
-from z8_feature_suite import checked_upstream, COMPILED_SHA256
 from z8_native_capsule import _runtime_address, COPY_END_SITE
 
 COMPONENTS=('framing','prores','h265','log_colour','photo_tools')
@@ -66,15 +64,6 @@ def _unit(name):
     return raw,{k:int(v['va'],16)for k,v in metadata['symbols'].items()}
 
 
-def shared_video_code():
-    raw,entries=_unit('shared');code=bytearray(raw)
-    # Exact pinned instructions; preserve all branch destinations and registers.
-    for offset,old,new in ((0x5c,'0c011036','0c011836'),(0x70,'6c000836','6c001036')):
-        if bytes(code[offset:offset+4])!=bytes.fromhex(old):raise ValueError('shared bank instruction preimage differs')
-        code[offset:offset+4]=bytes.fromhex(new)
-    return bytes(code),entries
-
-
 def _shared_video_code_v051():
     raw,entries=_unit('shared')
     code=bytearray(raw)
@@ -124,7 +113,7 @@ def quality_part(eg,prores,h265,prores_ok,h265_ok):
     return kept,detail
 
 
-def _emit_video(img,menu,mask,callbacks,put,*,code_builder=shared_video_code,config=VIDEO_CONFIG):
+def _emit_video(img,menu,mask,callbacks,put,*,code_builder,config):
     from z8patch.image import branch
     if not mask&(BITS['framing']|BITS['prores']|BITS['h265']|BITS['log_colour']):return None
     records={item:(row,pointer)for item,row,pointer in zip(menu.items,menu.rows,menu.pointers)}
@@ -188,53 +177,6 @@ def _projection(stock,mask,img,owners,detail,compiled_sha):
     if bytes(rebuilt)!=image:raise ValueError('recipe does not cover every changed MAIN byte')
     detail.update(compiled_metadata_sha256=compiled_sha,codec_independence=True,shared_bank_bits=BITS,unselected_backend_images_absent=True)
     return NativeRecipe(mask,image,tuple(windows),detail)
-
-
-def compose_recipe(stock,mask):
-    """Project the historical v0.4.0-rc.2 WLM suite."""
-    selected(mask);check_main(stock);checked_upstream()
-    from z8patch.shared import Strings,loader
-
-    img,menu,owners,put,merge=_projector(stock)
-    strings=Strings();detail={};callbacks={}
-    if mask&BITS['framing']:
-        from z8opengate.patcher import build_main
-        code,entries=_unit('opengate');part,detail['opengate']=build_main(img.old,code,entries,strings);merge('framing',part.edits)
-        from z8anamorphic.patcher import build_main
-        code,entries=_unit('anamorphic');part,detail['anamorphic']=build_main(bytes(part.new),code,entries,strings);menu.collect(part,0x310f);merge('framing',part.edits,(0x40960c98,0x40962b58,0x409616a4,0x407138d0));callbacks['anamorphic']=entries['ap_menu_refresh_hook']
-    star,star_entries=_unit('quality');prores_ok=h265_ok=0
-    if mask&BITS['prores']:
-        from z8prores.menu import build_main
-        part,detail['prores']=build_main(img.old,strings,star_entries['tier_hq_ok']);menu.collect(part,0x311b);merge('prores',part.edits);callbacks['prores']=int(detail['prores']['entries']['refresh'],16);prores_ok=int(detail['prores']['entries']['ok'],16)
-    if mask&BITS['h265']:
-        from z8h265.patcher import build_main
-        code,entries=_unit('h265');part,detail['h265']=build_main(img.old,code,entries,strings,star_entries['tier_ok_star']);m=detail['h265']['menu'];menu.add(0x315a,bytes.fromhex(m['row_hex']),int(m['row_table'],16));merge('h265',part.edits);callbacks['h265']=entries['tier_refresh_hook'];h265_ok=entries['tier_ok_hook']
-    if mask&(BITS['prores']|BITS['h265']):
-        edits,detail['quality']=quality_part(img.old,bool(mask&BITS['prores']),bool(mask&BITS['h265']),prores_ok,h265_ok)
-        for e in edits:
-            address=BASE+e['offset'];owner='h265'if address in (0x440c7b58,0x440c7b60,0x40a20000)else'prores'if address==0x440c7b68 else SHARED_QUALITY
-            merge(owner,[e])
-    if mask&BITS['log_colour']:
-        from z8log.patcher import build_main
-        code,entries=_unit('log');part,detail['log_colour']=build_main(img.old,code,entries,strings);menu.collect(part,0x2e38);merge('log_colour',part.edits);callbacks['log']=entries['lg_menu_refresh_hook']
-    if mask&BITS['photo_tools']:
-        from z8precapture.patcher import edits
-        from z8patch.compiled import load
-        code,metadata=load('precapture','prebuilt','clang')
-        for e in edits(code,metadata['symbols']):put(e['offset'],e['new'],e['purpose'],'photo_tools',expect=img.old[e['offset']:e['offset']+len(e['new'])])
-        from z8pixelshift.patcher import build_main
-        code,metadata=load('pixelshift','prebuilt','clang');af,_=load('pixelshift-af','prebuilt','clang');part,detail['pixelshift']=build_main(img.old,code,metadata['symbols'],af,strings);merge('photo_tools',part.edits)
-    first=len(img.edits);detail['strings']=strings.emit(img)
-    for e in img.edits[first:]:owners[e['offset']]=SHARED_LOCALE
-    detail['menu']=_emit_video(img,menu,mask,callbacks,put)
-    legacy=[]
-    if mask&BITS['framing']:legacy.append('framing')
-    if mask&(BITS['prores']|BITS['h265']):legacy.append('video-quality')
-    if mask&BITS['log_colour']:legacy.append('log-colour')
-    if mask&BITS['photo_tools']:legacy.append('photo-tools')
-    first=len(img.edits);detail['loader']=loader(img,legacy)
-    for e in img.edits[first:]:owners[e['offset']]='foundation.reserve-only'
-    return _projection(stock,mask,img,owners,detail,COMPILED_SHA256)
 
 
 def _emit_v051_text(img,strings,put):

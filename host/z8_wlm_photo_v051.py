@@ -17,7 +17,7 @@ from z8_native_capsule import EXEC, IMAGE, decode
 
 
 ROOT = Path(__file__).resolve().parents[1]
-R10_RELEASE = ROOT / "dist/photo-tools-r10-c1-20261120/photo_tools.wlm"
+R10_RELEASE = ROOT / "inputs/r10-c1/photo_tools.wlm"
 R10_SHA256 = "aaefcb935612b0aff2a175d19aaca4c08265095add3c8c854917fca9d6eb9b0a"
 R10_CAPTURE_SHA256 = "6151e2ead32a3f37a37c4be53af908b9a59cfd62a4ee2ceaed5230752466ecc1"
 R10_CONTROL = {0x40920000, 0x40923000}
@@ -305,7 +305,7 @@ def verify_packaged_photo(path, reference_path=R10_RELEASE):
                 preserved_r10_c1_records=len(reference), r10_c1_sha256=R10_SHA256,
                 capture_sha256=R10_CAPTURE_SHA256,
                 pixelshift=dict(bytes=len(psm), sha256=reviewed["sha256"],
-                                **validate_metadata(metadata, v051=True, code=psm)))
+                                **validate_metadata(metadata, code=psm)))
 
 
 def emit_photo(stock_eg, strings, unit, reference_path=R10_RELEASE):
@@ -329,7 +329,7 @@ def emit_photo(stock_eg, strings, unit, reference_path=R10_RELEASE):
     code, metadata = load("pixelshift", "prebuilt", "clang")
     if len(code) != 130664:
         raise ValueError("v0.5.1 Pixel Shift image length differs")
-    abi = validate_metadata({"units": {"pixelshift": metadata}}, v051=True, code=code)
+    abi = validate_metadata({"units": {"pixelshift": metadata}}, code=code)
     af, _ = unit("pixelshift-af")
     psm, psm_detail = build_pixelshift(stock_eg, code, metadata["symbols"], af, strings)
     if {e["offset"] for e in psm.edits} != {_runtime_offset(a) for a in PIXELSHIFT_RECORDS}:

@@ -29,7 +29,7 @@ V051_LAYOUT = (RUNTIME_BYTES, 4704, 10304, 584576, 501696, 145664,
                RUNTIME_OFFSETS["modal_serial"], RUNTIME_OFFSETS["review_serial"])
 
 
-def validate_metadata(metadata, *, v051=True, code=None):
+def validate_metadata(metadata, *, code=None):
     symbols = metadata["units"]["pixelshift"]["symbols"]
     for name, expected in V051_SYMBOLS.items():
         if int(symbols[name]["va"],16) != expected:

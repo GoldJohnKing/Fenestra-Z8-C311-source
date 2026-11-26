@@ -8,22 +8,18 @@ import tempfile
 from zipfile import ZipFile
 
 ROOT = Path(__file__).resolve().parents[1]
-LOCK = ROOT / 'vendor/NikonFirmwarePatch-features.lock.json'
-OUTPUT = ROOT / 'vendor/NikonFirmwarePatch-features'
-PREFIX = 'NikonFirmwarePatch-v0.4.0-rc.2/'
-ARCHIVE_BYTES = 8046605
-V051_LOCK = ROOT / 'vendor/NikonFirmwarePatch-features-v051.lock.json'
-V051_OUTPUT = ROOT / 'vendor/NikonFirmwarePatch-features-v051'
-V051_PREFIX = 'NikonFirmwarePatch-v0.5.1/'
-V051_ARCHIVE_BYTES = 882762
+LOCK = ROOT / 'vendor/NikonFirmwarePatch-features-v051.lock.json'
+OUTPUT = ROOT / 'vendor/NikonFirmwarePatch-features-v051'
+PREFIX = 'NikonFirmwarePatch-v0.5.1/'
+ARCHIVE_BYTES = 882762
 
 
 def sha(data):
     return hashlib.sha256(data).hexdigest()
 
 
-def prepare(toolkit, *, v051=False):
-    lock, output, prefix, size = (V051_LOCK, V051_OUTPUT, V051_PREFIX, V051_ARCHIVE_BYTES) if v051 else (LOCK, OUTPUT, PREFIX, ARCHIVE_BYTES)
+def prepare(toolkit):
+    lock, output, prefix, size = LOCK, OUTPUT, PREFIX, ARCHIVE_BYTES
     lock_data = lock.read_bytes()
     metadata = json.loads(lock_data)
     if output.exists() or output.is_symlink():
@@ -44,8 +40,7 @@ def prepare(toolkit, *, v051=False):
             path = staged / relative
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_bytes(payload)
-        if v051:
-            (staged / 'FENESTRA-PROVENANCE.json').write_bytes(lock_data)
+        (staged / 'FENESTRA-PROVENANCE.json').write_bytes(lock_data)
         staged.rename(output)
     return len(metadata['files'])
 
@@ -53,11 +48,9 @@ def prepare(toolkit, *, v051=False):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('toolkit', type=Path)
-    parser.add_argument('--v051', action='store_true', help='install the v0.5.1 toolkit')
     args = parser.parse_args()
-    count = prepare(args.toolkit, v051=args.v051)
-    output = V051_OUTPUT if args.v051 else OUTPUT
-    print(f'Installed {count} verified files in {output.relative_to(ROOT)}')
+    count = prepare(args.toolkit)
+    print(f'Installed {count} verified files in {OUTPUT.relative_to(ROOT)}')
 
 
 if __name__ == '__main__':

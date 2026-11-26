@@ -1,12 +1,13 @@
 """Offline admission, preimage and page checks for the cold-retry3 WLM port."""
 
+import json
 from bisect import bisect_left
 from pathlib import Path
 
 from z8_native_arena import ARENA_BEGIN, ARENA_END, BASE, COPY_END_NEW, COPY_END_SITE
 from z8_native_arena import INIT_FILE_BEGIN, INIT_FILE_END, INIT_RAM_BEGIN, arena_profile, verify_arena
-from z8_native_capsule import DATA, HOOK, IMAGE, INSTRUCTION, NONE, POINTER, Patch, decode, sha
-from wlm_bundle import decode_bundle
+from z8_native_capsule import (DATA, HOOK, IMAGE, INSTRUCTION, NONE, POINTER, STOCK_SHA256, Patch,
+                               decode, sha)
 from wlm_native import decode_component
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -21,23 +22,17 @@ TEXT_ACCEPTED = (3136, 8192)
 # cold-retry3 fx_z8_capsule_locale_stage: unsigned range check on d.text_count.
 TEXT_RANGE_SITE = 0x401E77AC
 TEXT_RANGE_CODE = bytes.fromhex('0a00841229010a0b0a7882123f010a6b83fcff54')
-PEERS = (
-    'dist/z8-card-wav-20261107/card/FENESTRA/card_wav.wlm',
-    'build/z8-portrait-video-20261124/r4/portrait_video.wlm',
-    'build/z8-portrait-skin-flex-r1-20261112/card/FENESTRA/portrait_skin.wlm',
-    'build/z8-photo-menu-hsfc-gate-20261123/jpeg/jpeg_lut.wlm',
-    'build/lut-preview-r2-publication-20261123/assets/lut_preview.wlm',
-)
-PEER_COMPONENTS = {'card_wav', 'portrait_video', 'portrait_skin', 'jpeg_lut',
-                   'lut_preview', 'z8.photo.menu', 'shared.fxlog'}
+# Pinned destinations of the published standalone peers, SHA-verified in the
+# committed manifest. The whole WLM set updates together with this manifest.
+PEER_MANIFEST = ROOT / 'host/data/peer-destinations-v051.json'
 # Treat whole peer slots as occupied even if a particular variant uses less.
+# z8.photo.menu and shared.fxlog are embedded components of cube_lut.wlm and
+# portrait_video.wlm; their slots are covered only by this reservation.
 PEER_ARENA = (
     (0x40940000, 0x40950000, 'card_wav'),
     (0x40B60000, 0x40B80000, 'z8.photo.menu'),
     (0x40BCF000, 0x40BD0000, 'fxlog'),
     (0x40BE0000, 0x40BE6000, 'portrait_video'),
-    (0x40BE6000, 0x40BF0000, 'jpeg_lut'),
-    (0x40BF0000, REVOKED, 'lut_preview'),
     (REVOKED, ARENA_END, 'loader revocation'),
 )
 CORE_CELLS = ((COUNT_ADDRESS, 4), (0xA02F2AC40, 8), (0xA02F2AC50, 8), (COPY_END_SITE, 8))
@@ -73,15 +68,34 @@ def foundation_gate(stock, path=FOUNDATION):
     return main
 
 
-def read_peers(target):
-    return {
-        path: decode_bundle((ROOT / path).read_bytes(), module_id=Path(path).stem, target=target)
-        for path in PEERS
-    }
+def read_peers(target=None):
+    """Return the committed destination spans of the published peer set.
+
+    The manifest is the SHA-verified default corpus for the pinned stock
+    MAIN; an explicit target must match that MAIN. Live WLM decoding stays
+    available through peer_destinations with decoded bundles.
+    """
+    if target is not None and target != bytes.fromhex(STOCK_SHA256):
+        raise ValueError('pinned peer manifest targets the published stock MAIN')
+    manifest = json.loads(PEER_MANIFEST.read_text())
+    spans = []
+    for plugin in sorted(manifest):
+        spans.extend((int(begin, 16), int(end, 16)) for begin, end in manifest[plugin]['spans'])
+    return spans
 
 
 def peer_destinations(peers):
+    """Merge peer spans with the reserved PEER_ARENA slots.
+
+    peers is either the pinned manifest spans from read_peers or decoded
+    companion bundles; every variant of each decoded component contributes
+    its record destinations. The manifest covers only the three standalone
+    WLMs, so the embedded menu and fxlog slots stay covered by PEER_ARENA.
+    """
     destinations = [(begin, end) for begin, end, _ in PEER_ARENA]
+    if not isinstance(peers, dict):
+        destinations.extend(peers)
+        return destinations
     seen = set()
     for bundle in peers.values():
         for component in bundle['components']:

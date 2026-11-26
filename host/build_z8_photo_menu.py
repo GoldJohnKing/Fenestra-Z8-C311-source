@@ -672,7 +672,7 @@ def build(stock_path, foundation_path, photo_path, output, llvm):
         with redirect_stdout(StringIO()):
             build_rear(stock_path, foundation_path, stage / "rear", llvm)
             rear = bundle_at(stage / "rear/lut_preview.wlm")
-            build_jpeg(stock_path, foundation_path, stage / "jpeg", llvm, linked=True, shared_output=True,
+            build_jpeg(stock_path, foundation_path, stage / "jpeg", llvm, shared_output=True,
                        peer_components=[*photo, *bundle_components(rear), menu])
         jpeg = bundle_at(stage / "jpeg/jpeg_lut.wlm")
         providers = [*bundle_components(jpeg), *bundle_components(rear)]

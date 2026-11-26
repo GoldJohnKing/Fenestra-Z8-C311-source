@@ -59,7 +59,7 @@ class FullMachine(BaseMachine):
                 raise AssertionError('unknown native locale contract for full-core model')
             self.extension_text_base=int(match.group(1))
         else:
-            self.extension_text_base=3225 if self.report.get('feature_suite_backend') else self.ui['text']['base']
+            self.extension_text_base=self.ui['text']['base']
         self.code = (BUILD/'core.bin').read_bytes(); original = ORIGINAL.read_bytes()
         if hashlib.sha256(original).hexdigest() != self.report['base_sha256']:
             raise AssertionError('wrong original UI data fixture')
@@ -328,7 +328,7 @@ class FullLifecycleTests(unittest.TestCase):
         self.assertEqual(m.call('fx_z8_menu_page',2,0x7000),0)
 
     def test_text_bank_allocation_failure_preserves_budget_result_and_step(self):
-        m=FullMachine();m.allocate_fail_at=3 if m.report.get('feature_suite_backend') else 2;m.event('startup_complete')
+        m=FullMachine();m.allocate_fail_at=2;m.event('startup_complete')
         self.assertEqual((m.field('installed'),m.field('installation'),m.field('installation_step')),(0,3,7))
         self.assertEqual(m.field('error'),4) # Public FxResult: FX_BUDGET.
         self.assertEqual(m.create_calls,0)
