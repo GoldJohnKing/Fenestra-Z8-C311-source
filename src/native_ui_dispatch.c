@@ -5,10 +5,6 @@
 #ifdef FX_NATIVE_CAPSULES
 #include "fenestra_pack_registry.h"
 #endif
-#ifdef FX_Z8_FEATURE_SUITE
-extern void fx_z8_suite_gui_poll(void);
-extern uint32_t fx_z8_suite_gui_pending(void);
-#endif
 static uintptr_t current_task(void) {
     uintptr_t context;__asm__ volatile("mrs %0,tpidr_el1":"=r"(context));
     return context?*(const volatile uintptr_t *)context:0u;
@@ -31,9 +27,6 @@ void fx_native_ui_refresh_owner(FxPlatformOwner *owner) {
 uint32_t fx_native_ui_poll_native(void *flags) {
     uint32_t result=((uint32_t (*)(void *))fx_native_ui_dispatch_profile.poll)(flags);
     FxNativeUiDispatch *d=fx_native_ui_dispatch_domain();
-#ifdef FX_Z8_FEATURE_SUITE
-    if(ui_task(d))fx_z8_suite_gui_poll();
-#endif
     #ifdef FX_NATIVE_CAPSULES
     if(ui_task(d))fx_native_pack_gui_poll();
     #endif
@@ -53,10 +46,6 @@ uint32_t fx_native_ui_poll_native(void *flags) {
 uint32_t fx_native_ui_wait_native(void) {
     uint32_t result=((uint32_t (*)(void))fx_native_ui_dispatch_profile.next_wait)();
     FxNativeUiDispatch *d=fx_native_ui_dispatch_domain();
-#ifdef FX_Z8_FEATURE_SUITE
-    if(ui_task(d) && fx_z8_suite_gui_pending() && result>fx_native_ui_dispatch_profile.interval_ms)
-        result=fx_native_ui_dispatch_profile.interval_ms;
-#endif
     #ifdef FX_NATIVE_CAPSULES
     if(ui_task(d) && fx_native_pack_gui_pending() && result>fx_native_ui_dispatch_profile.interval_ms)
         result=fx_native_ui_dispatch_profile.interval_ms;

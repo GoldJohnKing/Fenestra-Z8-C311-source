@@ -223,7 +223,7 @@ def system_events(original):
             'record_bytes': 88, 'message_id_offset': 32, 'source': 'unique original system-event names/table'}
 
 
-def build(firmware, output, *, correspondence=None, ui_profile=None, llvm_bin=None, prores=False, feature_suite=False, native_capsules=False):
+def build(firmware, output, *, correspondence=None, ui_profile=None, llvm_bin=None, prores=False, native_capsules=False):
     profile, original = load(TARGET, firmware)
     if len(original) != MAIN_BYTES or sha(original) != MAIN_SHA256:
         raise ValueError('complete Z8 builder requires pinned MAIN without the component CRC')
@@ -256,8 +256,8 @@ def build(firmware, output, *, correspondence=None, ui_profile=None, llvm_bin=No
         hooks[address] = {'symbol': record['symbol'], 'call': True, 'kind': record['kind']}
     if len(hooks) != 37:
         raise ValueError('complete Z8 core needs exactly 8 entry, 10 UI and 19 font hooks')
-    if sum(map(bool, (prores, feature_suite, native_capsules))) > 1:
-        raise ValueError("ProRes-only, complete feature-suite and native-capsule modes are mutually exclusive")
+    if sum(map(bool, (prores, native_capsules))) > 1:
+        raise ValueError("ProRes-only and native-capsule modes are mutually exclusive")
     arena_profile = None
     arena_change = None
     if native_capsules:
@@ -267,7 +267,6 @@ def build(firmware, output, *, correspondence=None, ui_profile=None, llvm_bin=No
         arena_change = {'address': hex(COPY_END_SITE), 'symbol': 'native.arena.copy-end',
                         'before': COPY_END_OLD.hex(), 'after': COPY_END_NEW.hex(),
                         'kind': 'native-arena-v1', 'preimage_sha256': sha(COPY_END_OLD)}
-    suite_profile = None
     prores_profile = None
     prores_native = {}
     sources = list(SOURCES)
@@ -281,15 +280,6 @@ def build(firmware, output, *, correspondence=None, ui_profile=None, llvm_bin=No
         prores_native = {'fx_z8_prores_'+name: value for name, value in NATIVE.items()}
         sources += ['src/prores.c', PLATFORM+'prores.c', PLATFORM+'prores_hooks.S']
         keep += ['fx_z8_prores_metadata','fx_z8_prores_owner_metadata']
-    if feature_suite:
-        from z8_feature_suite import HOOKS, NATIVE as SUITE_NATIVE, SOURCES as SUITE_SOURCES, KEEP as SUITE_KEEP
-        for address, (symbol, word, call) in HOOKS.items():
-            if address in hooks or struct.unpack_from('<I', original, address-BASE)[0] != word:
-                raise ValueError('feature-suite hook conflict or wrong original preimage')
-            hooks[address] = {'symbol': symbol, 'call': call, 'kind': 'feature-suite-v1'}
-        prores_native.update(SUITE_NATIVE)
-        sources += SUITE_SOURCES
-        keep += SUITE_KEEP + ['fx_z8_framing_metadata']
     if native_capsules:
         sources += ['src/capsule.c', 'src/pack_registry.c', 'src/wlm_native.c', 'src/wlm_bundle.c', PLATFORM+'native_capsules.c', PLATFORM+'capsule_rendezvous.c']
         keep += ['fx_z8_native_arena_dependency', 'fx_z8_native_arena_profile_identity', 'fx_native_capsule_metadata', 'fx_z8_cold_bootstrap_metadata']
@@ -314,9 +304,6 @@ def build(firmware, output, *, correspondence=None, ui_profile=None, llvm_bin=No
     if prores:
         from z8_prores_profile import prepare
         prores_profile = prepare(original, out)
-    if feature_suite:
-        from z8_feature_suite import prepare_core
-        suite_profile = prepare_core(original, out)
     (out/'native-correspondence.input.json').write_bytes(mapping_raw)
     (out/'ui-profile.input.json').write_text(json.dumps(ui, indent=2)+'\n')
     (out/'ui-original-checks.json').write_text(json.dumps(ui_checks, indent=2)+'\n')
@@ -350,9 +337,6 @@ def build(firmware, output, *, correspondence=None, ui_profile=None, llvm_bin=No
         host_inputs.append('host/z8_full_profile.py')
     if prores:host_inputs.append('host/z8_prores_profile.py')
     if native_capsules:host_inputs.append('host/z8_native_arena.py')
-    if feature_suite:
-        from z8_feature_suite import upstream_inputs
-        host_inputs += upstream_inputs()
     inputs = sorted(set([*sources, *host_inputs, 'emulation/z8_core.ld', PLATFORM+'required-addresses.json',
         'src/native_rtos_printf.inc', 'src/native_translation_impl.h', *generated,
         *[p.relative_to(ROOT).as_posix() for p in (ROOT/'include').rglob('*.h')],
@@ -363,7 +347,7 @@ def build(firmware, output, *, correspondence=None, ui_profile=None, llvm_bin=No
     def emit_identity(names):
         nonlocal identity_config
         identity, identity_config = identity_configuration(ROOT, out, names, {'target': TARGET, 'kind': 'source-and-build-configuration/v2',
-            'application': MAIN_SHA256, 'compiler': compiler, 'code_begin': CODE, 'code_end': LIMIT, 'profile': 'complete', 'ptp_capabilities': 355, 'prores_backend': prores, 'feature_suite_backend': feature_suite, 'native_capsules_backend': native_capsules})
+            'application': MAIN_SHA256, 'compiler': compiler, 'code_begin': CODE, 'code_end': LIMIT, 'profile': 'complete', 'ptp_capabilities': 355, 'prores_backend': prores, 'native_capsules_backend': native_capsules})
         array = lambda value: ','.join(map(str, value))
         (out/'z8_debug_identity.h').write_text('static const unsigned char fx_z8_debug_build[32]={'+array(identity)+'};\n'+
             'static const unsigned char fx_z8_debug_application[32]={'+array(bytes.fromhex(MAIN_SHA256))+'};\n')
@@ -382,7 +366,6 @@ def build(firmware, output, *, correspondence=None, ui_profile=None, llvm_bin=No
         if source.endswith('.S'):
             flags = ['--target=aarch64-none-elf', '-I', 'include', '-I', str(out)]
         if prores:flags += ['-DFX_Z8_PRORES=1']
-        if feature_suite:flags += ['-DFX_Z8_FEATURE_SUITE=1']
         if native_capsules:flags += ['-DFX_NATIVE_CAPSULES=1']
         command = [cc, *flags, '-MMD', '-MF', str(dep), '-MT', 'fx_core', '-c', source, '-o', str(obj)]
         run(command); compilations[source] = command; graph[source] = dependencies(dep, ROOT)
@@ -443,7 +426,6 @@ def build(firmware, output, *, correspondence=None, ui_profile=None, llvm_bin=No
         symbol = 'fx_'+('native_load_buffer' if name == 'module_load_buffer' else 'native_load_owner' if name == 'module_load_owner' else name)+'_metadata'
         result[name+'_layout'] = list(struct.unpack_from('<'+str(count)+'I', code, symbols[symbol]-CODE))
     if prores:result['prores_backend'] = prores_profile
-    if feature_suite:result['feature_suite_backend'] = suite_profile
     if native_capsules:result['native_capsules_backend'] = dict(abi=1, arena=arena_profile, package_in_core=False, native_backend_in_core=False)
     (out/'build.json').write_text(json.dumps(result, indent=2)+'\n')
     return result

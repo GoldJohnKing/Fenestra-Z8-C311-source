@@ -233,20 +233,6 @@ def generate(target,firmware,output):
                 '#endif']
         records.append(dict(name='camera.video.prores',kind='device',abi='device',version=1,
                             native_provider=True,conditional='FX_Z8_PRORES',origin='src/platform/z8_c311_full/prores.c'))
-    if target=='z8-c311':
-        providers = [('camera.video.prores', 'fx_z8_suite_video_resource'),
-                     ('camera.video.h265', 'fx_z8_suite_video_resource'),
-                     ('camera.video.log_colour', 'fx_z8_suite_video_resource'),
-                     ('camera.video.framing', 'fx_z8_framing_resource'),
-                     ('camera.photo.tools', 'fx_z8_photo_tools_resource')]
-        for callback in sorted({callback for _,callback in providers}):
-            lines.insert(1, '#ifdef FX_Z8_FEATURE_SUITE\nextern FxResult '+callback+'(void *,uint32_t,const FxNamedBinding *,FxPlatformOwner *,uint64_t,uint64_t *,const FxServiceRequest *,FxServiceReply *);\n#endif')
-        lines.append('#ifdef FX_Z8_FEATURE_SUITE')
-        for name,callback in providers:
-            lines.append('{"'+name+'",FX_BIND_DEVICE,FX_CALL_DEVICE,1,FX_BIND_PROVIDER,FX_SDK_BINDING,0,(uintptr_t)'+callback+',{0}},')
-            records.append(dict(name=name,kind='device',abi='device',version=1,native_provider=True,
-                                conditional='FX_Z8_FEATURE_SUITE',origin='Z8 complete feature suite'))
-        lines.append('#endif')
     if target=='zr-c110':
         # The generic registry routes model providers by the checked profile's
         # callback pointer, not a camera-specific branch in common services.

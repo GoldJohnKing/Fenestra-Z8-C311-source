@@ -18,11 +18,6 @@ extern const uint8_t __fx_core_code_begin[],__fx_core_code_end[];
 #ifdef FX_Z8_PRORES
 #include "fenestra_prores.h"
 #endif
-#ifdef FX_Z8_FEATURE_SUITE
-#include "fenestra_suite_video.h"
-#include "fenestra_framing.h"
-#include "fenestra_photo_tools.h"
-#endif
 #include "fenestra_native_menu.h"
 #include "fenestra_native_text.h"
 #include "fenestra_native_ui_callbacks.h"
@@ -57,8 +52,6 @@ extern const uint8_t __fx_core_code_begin[],__fx_core_code_end[];
 #define WONDER FX_NATIVE_WONDER_PAGE
 #if defined(FX_NATIVE_CAPSULES)
 #define TEXT FX_NATIVE_LOCALE_CORE_TEXT_BASE
-#elif defined(FX_Z8_FEATURE_SUITE)
-#define TEXT 3225u
 #else
 #define TEXT FX_Z8_UI_TEXT_BASE
 #endif
@@ -122,11 +115,6 @@ typedef struct {
     FxProResControl prores;
 #endif
 
-#ifdef FX_Z8_FEATURE_SUITE
-    FxSuiteVideoControl suite_video;
-    FxFramingControl framing;
-    FxPhotoToolsControl photo_tools;
-#endif
     _Atomic uint32_t resume_requested,resume_count,last_system_event,system_sequence,stop_sequence;
     _Atomic uint32_t resume_gui_page,resume_gui_runs;
     _Atomic uint64_t resume_gui_result;
@@ -226,13 +214,6 @@ const uint32_t fx_z8_cold_bootstrap_metadata[]={0x46584342u,1u,offsetof(State,bo
 #ifdef FX_Z8_PRORES
 FxProResControl *fx_z8_prores_control(void){State *s=owner();return s?&s->prores:0;}
 const uint32_t fx_z8_prores_owner_metadata[]={UINT32_C(0x4658504f),1u,offsetof(State,prores)};
-#endif
-#ifdef FX_Z8_FEATURE_SUITE
-FxSuiteVideoControl *fx_z8_suite_video_control(void){State *s=owner();return s?&s->suite_video:0;}
-FxFramingControl *fx_z8_framing_control(void){State *s=owner();return s?&s->framing:0;}
-FxPhotoToolsControl *fx_z8_photo_tools_control(void){State *s=owner();return s?&s->photo_tools:0;}
-void fx_z8_suite_gui_poll(void){State *s=state();if(s)fx_z8_photo_tools_poll(&s->photo_tools);}
-uint32_t fx_z8_suite_gui_pending(void){State *s=state();return s?fx_z8_photo_tools_pending(&s->photo_tools):0u;}
 #endif
 /* 0 live, 1 stopping, 2 private resume publication, 3 a newer stop won.
  * Clear the pending resume BEFORE invalidating its publication gate. */
@@ -915,11 +896,6 @@ static FxResult startup_stop(void *context) {
     if(pack_stop==FX_BUSY || fx_pack_registry_pending(&s->capsules.registry))pending=1;
     else if(pack_stop!=FX_OK)return pack_stop;
 #endif
-#ifdef FX_Z8_FEATURE_SUITE
-    FxResult photo_stop=fx_z8_photo_tools_stop(&s->photo_tools);
-    if(photo_stop==FX_BUSY)pending=1;
-    else if(photo_stop!=FX_OK)return photo_stop;
-#endif
     for(uint32_t i=0;i<atomic_load(&s->modules);++i) {
         fx_z8_worker_shutdown(s->workers[i]);
         uint32_t phase=fx_z8_worker_phase(s->workers[i]);
@@ -1048,15 +1024,6 @@ static int resume_once(State *s) {
     if(native_result==FX_OK)native_result=fx_pack_registry_event(&s->capsules.registry,FX_NATIVE_PACK_RESUME);
     if(native_result!=FX_OK) {
         resume_diagnostic(s,FX_Z8_RESUME_NATIVE,native_result);
-        FN(FX_Z8_ADDR_40d2ffb0,void (*)(void *))(mutex);
-        stop=2u;(void)atomic_compare_exchange_strong(&s->shutdown,&stop,1u);return 0;
-    }
-#endif
-#ifdef FX_Z8_FEATURE_SUITE
-    resume_diagnostic(s,FX_Z8_RESUME_PHOTO,FX_BUSY);
-    FxResult photo_result=fx_z8_photo_tools_resume(&s->photo_tools);
-    if(photo_result!=FX_OK) {
-        resume_diagnostic(s,FX_Z8_RESUME_PHOTO,photo_result);
         FN(FX_Z8_ADDR_40d2ffb0,void (*)(void *))(mutex);
         stop=2u;(void)atomic_compare_exchange_strong(&s->shutdown,&stop,1u);return 0;
     }
@@ -1314,11 +1281,6 @@ static State *prepare(void){
     memset(s,0,sizeof(*s));s->anchor=*d;s->setup=*d;s->magic=MAGIC;s->runtime_generation=1u;
 #ifdef FX_Z8_PRORES
     fx_prores_init(&s->prores,(_Atomic uint8_t *)(uintptr_t)UINT64_C(0xa03d5c029));
-#endif
-#ifdef FX_Z8_FEATURE_SUITE
-    fx_z8_suite_video_init(&s->suite_video);
-    fx_z8_framing_init(&s->framing);
-    fx_z8_photo_tools_init(&s->photo_tools);
 #endif
     s->ui_dispatch.resume_poll=resume_gui;s->ui_dispatch.resume_context=s;
 
@@ -1615,19 +1577,6 @@ static void fx_z8_menu_text_impl(int32_t language, int32_t id, const uint16_t **
         *bytes = n;
         return;
     }
-#ifdef FX_Z8_FEATURE_SUITE
-    /* Upstream deliberately leaves 3136 as a discontinuous offset spacer.
-     * Never compute its byte count. Extended offsets are signed pool-relative. */
-    if(id==3136){static const uint16_t empty[]=u"";*text=empty;*bytes=0u;return;}
-    if(language>=0 && language<(int32_t)LANGUAGES && id>=3137 && id<3225) {
-        const int32_t *offsets=((const int32_t *const *)(uintptr_t)(*(
-            volatile uintptr_t *)(uintptr_t)FX_Z8_ADDR_a02f4ab38))[language];
-        const uint8_t *pool=((const uint8_t *const *)(uintptr_t)(*(
-            volatile uintptr_t *)(uintptr_t)FX_Z8_ADDR_a02f4ab28))[language];
-        *text=(const uint16_t *)(const void *)(pool+offsets[id]);
-        *bytes=(uint32_t)(offsets[id+1]-offsets[id]);return;
-    }
-#endif
 #ifdef FX_NATIVE_CAPSULES
     /* Font capacity admits core/module IDs before the original getter hook.
      * Native offsets remain bounded by a separately staged immutable descriptor. */

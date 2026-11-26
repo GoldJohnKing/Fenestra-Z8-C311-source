@@ -23,7 +23,6 @@ def produce(firmware,build,validation,external_project,work,output):
  require(not output.exists()and not output.is_symlink()and output.parent.is_dir(),'new patch output with existing parent required')
  report=json.loads((build/'build.json').read_text());checked=json.loads(Path(validation).read_text())
  require(report.get('target')=='z8-c311'and report.get('schema')=='fenestra.native-core/v1','complete Z8 core build required; diagnostic core is not admitted')
- require(not report.get('feature_suite_backend'),'feature-suite base requires the complete feature-suite composer/verifier; use host/build_z8_feature_suite.py')
  require(checked.get('passed')is True and checked.get('target')=='z8-c311','complete Z8 independent verification required')
  replacement=(build/'z8-core.main').read_bytes()
  require(len(replacement)==z8_container.IDENTITIES['application']['bytes']and sha(replacement)==report.get('candidate_sha256')==checked.get('candidate_sha256'),'candidate/verification identity differs')

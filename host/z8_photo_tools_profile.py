@@ -16,7 +16,6 @@ RUNTIME_OFFSETS = {
     "targets":496,"attempted":500,"seconds":504,"browser_open":1696,"operation":1700,
     "modal_serial":10464,"result":10468,"review_serial":10484,
 }
-SYMBOLS = {"psm_worker":0x409A44CC,"psm_camera_job":0x40995818}
 V051_SYMBOLS = {
     "psm_menu_action": 0x40990000,
     "psm_photo_entry": 0x4099017C,
@@ -30,17 +29,15 @@ V051_LAYOUT = (RUNTIME_BYTES, 4704, 10304, 584576, 501696, 145664,
                RUNTIME_OFFSETS["modal_serial"], RUNTIME_OFFSETS["review_serial"])
 
 
-def validate_metadata(metadata, *, v051=False, code=None):
+def validate_metadata(metadata, *, v051=True, code=None):
     symbols = metadata["units"]["pixelshift"]["symbols"]
-    expected_symbols = V051_SYMBOLS if v051 else SYMBOLS
-    for name, expected in expected_symbols.items():
+    for name, expected in V051_SYMBOLS.items():
         if int(symbols[name]["va"],16) != expected:
             raise ValueError("photo-tools reviewed symbol mismatch: " + name)
-    if v051:
-        layout = symbols["ps9_runtime_layout"]
-        if (code is None or len(code) != 130664 or layout["bytes"] != 40 or
-                struct.unpack_from("<10I", code, int(layout["va"], 16) - 0x40990000) != V051_LAYOUT):
-            raise ValueError("photo-tools v0.5.1 reviewed runtime layout mismatch")
+    layout = symbols["ps9_runtime_layout"]
+    if (code is None or len(code) != 130664 or layout["bytes"] != 40 or
+            struct.unpack_from("<10I", code, int(layout["va"], 16) - 0x40990000) != V051_LAYOUT):
+        raise ValueError("photo-tools v0.5.1 reviewed runtime layout mismatch")
     return dict(runtime=hex(RUNTIME_ADDRESS), runtime_bytes=RUNTIME_BYTES,
-                permanent_worker=hex(expected_symbols["psm_worker"]),
-                camera_job=hex(expected_symbols["psm_camera_job"]))
+                permanent_worker=hex(V051_SYMBOLS["psm_worker"]),
+                camera_job=hex(V051_SYMBOLS["psm_camera_job"]))

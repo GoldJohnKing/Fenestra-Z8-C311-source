@@ -13,7 +13,7 @@ from z8_ui_profile import get_profile,verify_ui_fields
 def require(ok,message):
  if not ok:raise ValueError(message)
 def sha(data):return hashlib.sha256(data).hexdigest()
-def expected_hooks(prores=False, feature_suite=False):
+def expected_hooks(prores=False):
  fixed={0x403d6618:'fx_z8_menu_page',0x4032e57c:'fx_z8_menu_text',
         0x40d65a98:'fx_z8_system_dispatch',0x403afa44:'fx_z8_menu_navigate',
         0x407e2e0c:'fx_z8_ptp_lookup',0x407e1834:'fx_z8_ptp_session',
@@ -30,9 +30,6 @@ def expected_hooks(prores=False, feature_suite=False):
    0x404f8da0:'fx_z8_prores_shoot_hook',0x4064d054:'fx_z8_prores_play_hook',
    0x410162ec:'fx_z8_prores_bank_hook',0x40cebe3c:'fx_z8_prores_open_hook',0x40ceef10:'fx_z8_prores_close_hook'})
   calls[0x40cee4d0]='fx_z8_prores_label_hook'
- if feature_suite:
-  require(not prores,'overlapping optional video backends')
-  hooks.update({0x40cebe3c:'fx_z8_suite_video_open_hook',0x40ceef10:'fx_z8_suite_video_close_hook'})
  return hooks|calls,set(calls)
 
 def verify(firmware,build,nm=None):
@@ -58,12 +55,10 @@ def verify(firmware,build,nm=None):
  symbols={r[2]:int(r[0],16)for line in subprocess.check_output([str(nm),'--defined-only',str(build/'core.elf')],text=True).splitlines()if len(r:=line.split())==3}
  prores=report.get('prores_backend')
  require(prores is None or (prores.get('abi')==1 and prores.get('hook_sites')==10),'unsupported optional ProRes backend')
- suite=report.get('feature_suite_backend')
- require(suite is None or (suite.get('abi')==1 and suite.get('hook_sites')==2 and suite.get('text_base')==3225),'unsupported feature-suite base core')
  capsule=report.get('native_capsules_backend')
  require(capsule is None or (isinstance(capsule,dict) and capsule.get('abi')==1 and capsule.get('package_in_core') is False and capsule.get('native_backend_in_core') is False),'unsupported native-capsule core')
- require(sum(map(bool,(prores,suite,capsule)))<=1,'overlapping optional native backends')
- expected,call_sites=expected_hooks(bool(prores),bool(suite));changes=report['changes']
+ require(sum(map(bool,(prores,capsule)))<=1,'overlapping optional native backends')
+ expected,call_sites=expected_hooks(bool(prores));changes=report['changes']
  branches=[c for c in changes if c.get('kind')!='native-arena-v1']
  arena_changes=[c for c in changes if c.get('kind')=='native-arena-v1']
  require(len(branches)==len(expected)and {int(c['address'],16):c['symbol']for c in branches}==expected,'full-core hook inventory differs')
