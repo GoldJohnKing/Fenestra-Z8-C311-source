@@ -1,7 +1,6 @@
 """Offline admission, preimage and page checks for the cold-retry3 WLM port."""
 
 from bisect import bisect_left
-import json
 from pathlib import Path
 
 from z8_native_arena import ARENA_BEGIN, ARENA_END, BASE, COPY_END_NEW, COPY_END_SITE
@@ -14,7 +13,6 @@ ROOT = Path(__file__).resolve().parents[1]
 FOUNDATION = ROOT / 'build/cold-retry-20261107/foundation-3/z8-core.main'
 FOUNDATION_SHA = '0e0114267ef82caf78b7795a470192b434528ec0f4a8a6b031d1a003c4c63dfd'
 CORE_ID = 'f06231d84970cda74ff6afcdb2aad7d03f6fe0bc4a3ec76c15a9cfd40654579a'
-CURRENT_MANIFEST_SHA = '263682a97113d3064c4fa34e733934e6377eb1fcdf6632b71bc205c6974a9d14'
 PAGE = 4096
 REVOKED = 0x40BFF000
 COUNT_ADDRESS = 0xA0281CD5C
@@ -178,16 +176,3 @@ def budget(patches, fnc_bytes):
         raise ValueError(f'cold-retry3 budget: {len(patches)} records, {len(pages)} pages, '
                          f'{writes} writes, {fnc_bytes} FNC bytes')
     return dict(records=len(patches), pages=len(pages), write_bytes=writes, fnc_bytes=fnc_bytes)
-
-
-def check_current_delivery():
-    manifest = ROOT / 'dist/current/MANIFEST.json'
-    data = manifest.read_bytes()
-    if sha(data) != CURRENT_MANIFEST_SHA:
-        raise ValueError('dist/current/MANIFEST.json SHA-256 differs')
-    rows = json.loads(data)['files']
-    for name, metadata in rows.items():
-        blob = (manifest.parent / name).read_bytes()
-        if len(blob) != metadata['bytes'] or sha(blob) != metadata['sha256']:
-            raise ValueError(f'dist/current file differs: {name}')
-    return dict(manifest_sha256=sha(data), files=len(rows))

@@ -53,8 +53,8 @@
     },
     {
       "path": "Z8-PORT-INVENTORY.json",
-      "bytes": 71957,
-      "sha256": "3abe18580cd2052df451fcda8217c7942e953f46978b225fec749f2fc2595c8e"
+      "bytes": 71746,
+      "sha256": "a4b5121685895b9e1a9d1cd049c4a6d4381798203e659020527e41140caba3da"
     },
     {
       "path": "docs/api-reference.md",
@@ -328,8 +328,8 @@
     },
     {
       "path": "host/build_z8_photo_menu.py",
-      "bytes": 37841,
-      "sha256": "2b4af70da9f48627f92f9f17128de66bbc9e5f06aef3335a0ddac86eedc718c4"
+      "bytes": 37676,
+      "sha256": "25318fcf074ebde481c8ae4cff3a6e6fc14a6d6d26d660e9e37b4597c61256c3"
     },
     {
       "path": "host/build_z8_portrait_video.py",
@@ -383,13 +383,8 @@
     },
     {
       "path": "host/fxlog.py",
-      "bytes": 11455,
-      "sha256": "289c9b160ddb600677a65c385d6163adcb855071f0c4f763db4b4d26b1a9d9df"
-    },
-    {
-      "path": "host/generate_scene_font.py",
-      "bytes": 6870,
-      "sha256": "7e1ae5bdcbd3ddbb156c8370ef0abe113b2589fa641473dd6243b7256e553259"
+      "bytes": 1257,
+      "sha256": "c70acfac3fedfe281f75e25265c9aa7cc486648da079eca49766c05c77b3c606"
     },
     {
       "path": "host/generate_z8_diag_bindings.py",
@@ -718,8 +713,8 @@
     },
     {
       "path": "host/z8_wlm_native_recipes.py",
-      "bytes": 27380,
-      "sha256": "c2d8a051fac2111a1e6f11208b9d4bc7ac9f2db29f88c2416a39cc60812f21a0"
+      "bytes": 27372,
+      "sha256": "97c0d295b00b7a5636c0d2a3d8b26bd56696b0f925a429b6c58bd844ff308008"
     },
     {
       "path": "host/z8_wlm_photo_v051.py",
@@ -733,8 +728,8 @@
     },
     {
       "path": "host/z8_wlm_v051_validation.py",
-      "bytes": 9331,
-      "sha256": "5b8b115e1551bee321a5dbaac60a831fa0e270527d0d5a998e69882709f95081"
+      "bytes": 8665,
+      "sha256": "16b2c4577367585c0817870cbeb0e13c755fd0b89fa214d6cc054053c27927a1"
     },
     {
       "path": "host/z9_update_codec.py",
@@ -1790,11 +1785,6 @@
       "path": "requirements-host.txt",
       "bytes": 83,
       "sha256": "136c896fb866366910a99ea2465d661860e75904aa27e957cb6d4b45ab71d0ee"
-    },
-    {
-      "path": "requirements-standalone.lock.txt",
-      "bytes": 110,
-      "sha256": "e25a775f68371a67e816cd761104bde8682dc0ca2f4718282511532406bb7514"
     },
     {
       "path": "requirements-z8.txt",

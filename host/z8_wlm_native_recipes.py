@@ -9,7 +9,7 @@ import hashlib
 import json
 import struct
 from z8_native_profile import BASE, check_main
-from z8_feature_suite import checked_upstream, VENDOR, COMPILED_SHA256
+from z8_feature_suite import checked_upstream, COMPILED_SHA256
 from z8_native_capsule import _runtime_address, COPY_END_SITE
 
 COMPONENTS=('framing','prores','h265','log_colour','photo_tools')

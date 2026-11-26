@@ -219,7 +219,7 @@ def preimages(stock, foundation):
                 hooks=[dict(address=hex(address), bytes=len(old), preimage=old.hex()) for address, old in checks])
 
 
-def parent_tables(foundation, released_patches, selection, *, v051=False):
+def parent_tables(foundation, released_patches, selection):
     photo = bool(selection & BURST)
     patch_view = released_patches if photo else ()
     first_rows = projected(foundation, patch_view, PARENT_ORIG_ROWS, 47 * ROW_BYTES)
@@ -232,10 +232,8 @@ def parent_tables(foundation, released_patches, selection, *, v051=False):
     require(first_rows == expected_rows and first_pointers == stock_pointers, "effective parent rows or pointers differ")
     require(unpack("Q", first_pointers, PIXEL_ROW * 8)[0] == PIXEL_EVENT, "Pixel Shift row event pointer differs")
     if photo:
-        from z8_photo_tools_profile import V051_SYMBOLS
-
-        action = V051_SYMBOLS["psm_menu_action"] if v051 else 0x40990000
-        available = V051_SYMBOLS["psm_menu_available"] if v051 else 0x40992240
+        action = 0x40990000
+        available = 0x40992240
         for index, event in PARENT_ACTIVATIONS.items():
             on_card = projected(foundation, patch_view, PIXEL_EVENT + index * EVENT_BYTES, EVENT_BYTES)
             require(unpack("4Q", on_card) == (event, action, available, 0x1D),
