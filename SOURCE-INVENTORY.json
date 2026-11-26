@@ -43,8 +43,8 @@
     },
     {
       "path": "README.md",
-      "bytes": 2943,
-      "sha256": "3cf888234d5817bd3da83d6f775d89a90128612ad3e0d77e1ea7f22edded5a7d"
+      "bytes": 2654,
+      "sha256": "569b4cc91dbd72ef1b3620974e3b86dbbe27d5f4d4ce1b35b6cde1424ebef70b"
     },
     {
       "path": "Start-Z8-Debug.cmd",
@@ -53,8 +53,8 @@
     },
     {
       "path": "Z8-PORT-INVENTORY.json",
-      "bytes": 68515,
-      "sha256": "8f4a5cf79fd26b581cdb4ee0c9a51aab9cbd985c3ef7dc2ff0f77e3fce537930"
+      "bytes": 68183,
+      "sha256": "4112a5355612787d51924e7e55216d4e28d662064b7ceff848f7aa2f4bb5ffee"
     },
     {
       "path": "docs/api-reference.md",
@@ -88,43 +88,38 @@
     },
     {
       "path": "docs/plugins/card_wav.md",
-      "bytes": 1304,
-      "sha256": "e9352754c8810946085b0d7dd83f8d3e3891ba6c8421ad32db3f74826eefb8ea"
+      "bytes": 1359,
+      "sha256": "af52af147de711bd3a89486d91cfa4833aff41446045626e9afaf5554e5dfce1"
     },
     {
       "path": "docs/plugins/framing.md",
-      "bytes": 1280,
-      "sha256": "199e3a7e6e30845ed41f31327a434a205ff1054d02ac1112080b6f2fbfb90e78"
+      "bytes": 1451,
+      "sha256": "267a5e93d3d0425b09304ba4a6f03e20b59a4aa283e38224e79d0838369337d1"
     },
     {
       "path": "docs/plugins/h265.md",
-      "bytes": 971,
-      "sha256": "f7978601ae035c9f2c929d4972ff4c7bf276e9a9ebaf58bba1b39085fdb611fb"
+      "bytes": 1025,
+      "sha256": "0aba1971943e2b4c67ba951d455a59ff5440ecb92d897e4f853f0cc156b882b8"
     },
     {
       "path": "docs/plugins/log_colour.md",
-      "bytes": 1404,
-      "sha256": "7ed188d85ed090d053974e9c063bf06bb5bab3f425f7ff9d4bcd86f41a30ffe9"
-    },
-    {
-      "path": "docs/plugins/lut_preview.md",
-      "bytes": 2288,
-      "sha256": "5c0d7b25e1e2113e3973c2064d0b38f75c1262a2d3cc2e98e24a00a8d78e05c8"
+      "bytes": 1452,
+      "sha256": "dbda6bccbeb79ece72ce275674c43602a51ec504143f6286a4a940c12b5e4400"
     },
     {
       "path": "docs/plugins/photo_tools.md",
-      "bytes": 4837,
-      "sha256": "a94dedc9d4bd7ea1c725c5f137aeaf7aa2edccd9cdc9336e0eb1a47d1fe3acd1"
+      "bytes": 4862,
+      "sha256": "ecdec0601b6e9f59c5cde5ce5aaaeaf7e6bf4fcee0c13f8042460e5f46e8472d"
     },
     {
       "path": "docs/plugins/portrait_video.md",
-      "bytes": 928,
-      "sha256": "a682f36811d16f9d90a16a6df2dad2ffe206f86b39efbe12841f5b9dac637e98"
+      "bytes": 974,
+      "sha256": "3b59f47c48e242a700537340acda829a8249381c5534990659a5bb980f45e62f"
     },
     {
       "path": "docs/plugins/prores.md",
-      "bytes": 1018,
-      "sha256": "05fb4e2ccb098fd57caa22ec8ada7bb327cdbf61eb671f1154cde005b953183c"
+      "bytes": 1070,
+      "sha256": "321a3234a952a6eca61da1f104fdde2e75fe9296286039a32a28fb499c0c6290"
     },
     {
       "path": "docs/porting.md",
@@ -135,16 +130,6 @@
       "path": "docs/publication.md",
       "bytes": 3567,
       "sha256": "f84060dd10164db001f23016573b7f8c60a9cdb1004bbc4aa82482256bbbbd89"
-    },
-    {
-      "path": "docs/releases/lut-preview-20261123.md",
-      "bytes": 1930,
-      "sha256": "819ec83e87d4ce1953b17165f317821eb85636e19ee6a089989a28590ad7326a"
-    },
-    {
-      "path": "docs/releases/lut-preview-r2-20261123.md",
-      "bytes": 1505,
-      "sha256": "8ebfb697f19e835ae3ca2b36c55fda7db55d74940adca3caf8c0e48aa25a2e8d"
     },
     {
       "path": "docs/releases/photo-tools-r10-c1-20261120.md",
@@ -168,13 +153,13 @@
     },
     {
       "path": "docs/wlm-current-build.zh-CN.md",
-      "bytes": 4017,
-      "sha256": "6c565648fd225b27d65378900713c5d64fd1ead1108642f4a3cb440ea7fe47dd"
+      "bytes": 3956,
+      "sha256": "fcf64762afc6c44cc8fb57061e116553797862a110ff8aff9723bce65dd21789"
     },
     {
       "path": "docs/z8-build.zh-CN.md",
-      "bytes": 5639,
-      "sha256": "b76f0d05b2a2ad66fa3186e47003a2fadaca65b9943ed092ffd72d87eaf99e4c"
+      "bytes": 3917,
+      "sha256": "047ed819eb8d838d2b07a1465f7a4ef46552b65242bba323b014789814f94553"
     },
     {
       "path": "docs/z8-sdk.md",
@@ -183,8 +168,8 @@
     },
     {
       "path": "docs/z8-usage.zh-CN.md",
-      "bytes": 11016,
-      "sha256": "310071cb66f0f02477c7d3cedcdedcc50d6fa62a76166d2ff50ac3ffe1f1635d"
+      "bytes": 11473,
+      "sha256": "d1782d5bb2202d3102a5a590fc6b0b9777d6ad25eeea157bd525d89acec1227d"
     },
     {
       "path": "emulation/c110_menu.ld",
@@ -638,8 +623,8 @@
     },
     {
       "path": "host/z8_full_correspondence.py",
-      "bytes": 38907,
-      "sha256": "a8555551cf573e830bced3f0e80cc8fd228fef61ab3de639396be2542c7bf745"
+      "bytes": 39143,
+      "sha256": "6c438a6450e8b47a01e3a97b03ab87645c4ba708de47c97bdfdc5bf87af8b307"
     },
     {
       "path": "host/z8_full_profile.py",
@@ -688,8 +673,8 @@
     },
     {
       "path": "host/z8_wlm_native_recipes.py",
-      "bytes": 23297,
-      "sha256": "948616d78d92ed0f9e2e04a6b82de73516020d960990f8d267605c73509b34dc"
+      "bytes": 23254,
+      "sha256": "670b38eb4f043a459b074391fd2fb1299410bcda2d5c574077c5568338458a79"
     },
     {
       "path": "host/z8_wlm_photo_v051.py",
@@ -1213,8 +1198,8 @@
     },
     {
       "path": "include/fenestra_prores.h",
-      "bytes": 642,
-      "sha256": "300f39ef8e5b384fbaccec77722ef68a0c56bc1a8dfa48605e2ba74b1275630b"
+      "bytes": 613,
+      "sha256": "32d784f64df8acb90dab5f26457dda3ae1b3982a5fdb031b26a41b19b1c9cab5"
     },
     {
       "path": "include/fenestra_ptp.h",
@@ -1538,8 +1523,8 @@
     },
     {
       "path": "modules/photo_tools/README.md",
-      "bytes": 3906,
-      "sha256": "ff9b5d96ba7b0995af584c45470c400f0768d6821481089270b27d253f24a48a"
+      "bytes": 4029,
+      "sha256": "98dbf7ad06993dc3f1a49510c7602663c6a82751446fb504622c213cb9b52a71"
     },
     {
       "path": "modules/photo_tools/r10/module.c",

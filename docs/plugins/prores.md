@@ -2,7 +2,7 @@
 
 **文件** `prores.wlm`，**入口** 设定菜单 → Z8Mouldes → ProRes 品质 → 品质。
 
-配套 Nikon Z 8 C3.11 的 `cold-retry3`。复制到卡根目录的 `FENESTRA/` 后完整冷启动。[下载 prores.wlm](https://github.com/PIPA12344/Fenestra-Z8-C311-source/releases/download/wlm-2026.11.10-r10/prores.wlm) · [安装和停用](../z8-usage.zh-CN.md#安装插件)
+配套 Nikon Z 8 C3.11 的 `cold-retry3`。`prores.wlm` 在 [2026-11-26 插件整合包](https://github.com/PIPA12344/Fenestra-Z8-C311-source/releases/tag/wlm-2026.11.26-current) 的 ZIP 内，用 `SHA256SUMS.txt` 核对后复制到卡根目录的 `FENESTRA/`，再完整冷启动。[安装和停用](../z8-usage.zh-CN.md#安装插件)
 
 ## 选择 ProRes 档位
 
@@ -10,4 +10,4 @@
 
 ## 功能来源与移植
 
-本插件使用 NikonFirmwarePatch v0.4.0-rc.2 的对应功能实现，并适配为 Fenestra WLM。[对应源码](https://github.com/XinmiaoZhao/NikonFirmwarePatch/tree/a21fc8c04b6dd863439c4192d387b755633287f6)
+本插件使用 NikonFirmwarePatch v0.5.1 的对应功能实现，并适配为 Fenestra WLM。[对应源码](https://github.com/XinmiaoZhao/NikonFirmwarePatch/tree/25fefa1e17f321ee285bea77b3c54427f9912e4b)

@@ -1,8 +1,6 @@
 # Fenestra Z8 C3.11 使用手册
 
-这份手册对应 `wlm-2026.11.10-r10` 的七个 WLM，其中照片工具已于 2026 年 11 月 20 日更新为 **r10-c1 正式版**。相机需为 Nikon Z 8，配套底座为 **`cold-retry3`**。可下载 WLM 和预编译差分补丁，底座文件在本地生成。Fenestra 仍处于实验阶段，WonderLantern/Fenestra 已提示潜在变砖风险。[照片工具 r10-c1](https://github.com/PIPA12344/Fenestra-Z8-C311-source/releases/tag/wlm-2026.11.20-r10-c1) · [七个 WLM 和底座补丁](https://github.com/PIPA12344/Fenestra-Z8-C311-source/releases/tag/wlm-2026.11.10-r10) · [Fenestra 项目说明](https://github.com/WonderLantern/Fenestra)
-
-2026 年 11 月 23 日的 LUT 预览 r2 在 C15、C30、C60、C120 下使用原厂取景和 JPEG 色彩，可从照片拍摄菜单选择普通档位使用的 LUT。[下载安装](plugins/lut_preview.md) · [更新日志](releases/lut-preview-r2-20261123.md)
+这份手册对应 `wlm-2026.11.26-current` 整合包的 8 个 WLM。相机需为 Nikon Z 8，配套底座为 **`cold-retry3`**。可下载整合包 ZIP 和预编译差分补丁，底座文件在本地生成。Fenestra 仍处于实验阶段，WonderLantern/Fenestra 已提示潜在变砖风险。[插件整合包](https://github.com/PIPA12344/Fenestra-Z8-C311-source/releases/tag/wlm-2026.11.26-current) · [Fenestra 项目说明](https://github.com/WonderLantern/Fenestra)
 
 ## 准备底座
 
@@ -60,44 +58,48 @@ Get-FileHash -Algorithm SHA256 -LiteralPath build/cold-retry3/Z_8_0311.bin
 
 ## 安装插件
 
-1. 从 Release 下载需要的 `.wlm`，用对应的 `SHA256SUMS.txt` 核对文件。照片工具选 r10-c1，其余六个插件可使用 11 月 10 日版，插件可以任选组合。[照片工具 r10-c1](https://github.com/PIPA12344/Fenestra-Z8-C311-source/releases/tag/wlm-2026.11.20-r10-c1) · [其他 WLM 下载](https://github.com/PIPA12344/Fenestra-Z8-C311-source/releases/tag/wlm-2026.11.10-r10)
-2. 正常关机并等卡访问灯熄灭，再把 WLM 按原名复制到启动卡根目录的 `FENESTRA/`。两个卡槽都有这个目录时，底座优先选 CFexpress/XQD 卡槽 A。只用 SD 时，在卡槽 B 的卡上建目录。
+1. 从 [2026-11-26 插件整合包](https://github.com/PIPA12344/Fenestra-Z8-C311-source/releases/tag/wlm-2026.11.26-current) 下载 ZIP，解压后用其中的 `SHA256SUMS.txt` 核对文件。把要用的 `.wlm` 按原名复制到启动卡根目录的 `FENESTRA/`。`framing`、`prores`、`h265`、`log_colour`、`photo_tools` 共用同一批组件，这五个成员须来自同一整合包，并在同一次冷启动前一起放入。有意禁用某个插件时，保留它的 `.wlm.disabled` 后缀，同一插件只留一个副本。
+2. 正常关机并等卡访问灯熄灭，再复制文件。两个卡槽都有 `FENESTRA/` 目录时，底座优先选 CFexpress/XQD 卡槽 A。只用 SD 时，在卡槽 B 的卡上建目录。
 3. 换好卡后做一次完整冷启动。关机、等访问灯熄灭、断开 USB，再取下电池片刻，装回后开机。普通的快速关开可能恢复原来的内存状态，冷启动才会重新读取卡上的插件。
 4. 在扳手设定菜单打开 **Fenestra**。`Status` 显示 `Ready` 时可按 `Activate`，变成 `Active` 后，从设定菜单并列的 **Z8Mouldes** 打开插件页。希望启动后自动激活时，在 Fenestra 里把 `Auto activate` 设为 `On`。
 
-目录示例，卡内 WAV 音频和 WLM 分开存放。
+目录示例，卡内 WAV 音频、Cube LUT 文件和 WLM 分开存放。
 
 ```text
 存储卡根目录/
 ├─ FENESTRA/
 │  ├─ framing.wlm
-│  └─ card_wav.wlm
+│  ├─ card_wav.wlm
+│  ├─ Portrait.cube
+│  └─ LUTS/
+│     └─ Film/
+│        └─ Warm.cube
 └─ CUSTOM_SOUND/
    └─ shutter.wav
 ```
+
+`Portrait.cube` 和 `Warm.cube` 是自备 LUT 的文件名示例。前者直接放在 `FENESTRA/`，机内出现在「根目录 LUT」；后者放在 `FENESTRA/LUTS/<分类>/`，机内按分类显示，菜单读取一层分类。分类名和去掉扩展名的文件名各可用 1 至 26 个英文字母、数字、连字符或下划线，`.cube` 扩展名大小写均可。支持每轴 2 至 33 个采样点的 3D CUBE 文件，单个文件最大 2 MiB。选择列表一次最多显示 20 个条目，可用「上一页」「下一页」翻页。
 
 `Auto activate` 关闭时，`Ready` 表示插件页面还等着手动激活。底座已经在冷启动时装入启用的原生组件，所以部分尼康原厂菜单项在 `Ready` 时就可能出现。
 
 ### 更新、停用和移除
 
-- 更新时用同名新文件替换旧文件，再完整冷启动。备份放在 `FENESTRA/` 外。每个 ID 只保留一个版本，`prores.wlm` 和 `prores.wlm.disabled` 也只留其一。
+- 更新时用同名新文件替换旧文件，再完整冷启动。备份放在 `FENESTRA/` 外。每个 ID 只保留一个版本，`prores.wlm` 和 `prores.wlm.disabled` 也只留其一。停用或移除 `photo_tools.wlm` 前，先把原厂照片菜单的图像区域切回 FX。
 - 在 **Fenestra → Modules** 关闭插件，或在关机后用读卡器把扩展名改为 `.wlm.disabled`。要移除则把该文件移出目录。冷启动后按卡上的新状态装载。
 - 录像、合并和写卡结束后再关机、换卡或修改插件。切换视频档位也应在停止录制后进行。
-
-<a id="七个插件怎么用"></a>
 
 ## 插件怎么用
 
 | 插件 | 功能与使用说明 |
 | --- | --- |
-| `framing.wlm` | [画幅与 N-RAW](plugins/framing.md) · FX 3:2 开放画幅、N-RAW 品质与变形镜头还原 |
+| `framing.wlm` | [画幅与 N-RAW](plugins/framing.md) · N-RAW 3:2 开放画幅、N-RAW 品质与变形镜头还原 |
 | `prores.wlm` | [ProRes 品质](plugins/prores.md) · ProRes 422 的 HQ、标准、LT 和 Proxy |
 | `h265.wlm` | [H.265 码率](plugins/h265.md) · 选择五档目标码率 |
 | `log_colour.wlm` | [Log 色彩](plugins/log_colour.md) · 选择 Log 曲线和色域，按对应输入处理素材 |
-| `photo_tools.wlm` | [照片工具](plugins/photo_tools.md) · r10 的 C40、DX C60、C120/C140 RAW 和像素位移合并 |
+| `photo_tools.wlm` | [照片工具](plugins/photo_tools.md) · 高速 RAW、像素位移合并、照片裁切与 10 位 SDR HEIF |
 | `card_wav.wlm` | [卡内 WAV 快门声](plugins/card_wav.md) · 使用存储卡上的 WAV 作为快门声 |
 | `portrait_video.wlm` | [竖拍自动旋转](plugins/portrait_video.md) · 按开录时的机身方向写入视频旋转信息 |
-| `lut_preview.wlm` | [LUT 预览](plugins/lut_preview.md) · 在照片拍摄菜单选取卡内 LUT，用于后屏、取景器和 JPEG |
+| `cube_lut.wlm` | [Cube LUT](releases/wlm-current-20261126.md) · 在照片拍摄菜单选取卡内 LUT，用于 S、CL、CH 档的后屏、取景器和 JPEG |
 
 ## 使用 Windows 调试工作台
 
@@ -114,7 +116,7 @@ Get-FileHash -Algorithm SHA256 -LiteralPath build/cold-retry3/Z_8_0311.bin
 
 ## 已知问题
 
-- **高速 RAW 解码。** 照片工具 r10-c1 补齐 NEF 的 MakerNote `0x008C`，用户已实拍确认 Capture One 兼容修复。FX C120 的原尺寸 NEF 仍有 Adobe 解码限制。[照片工具的兼容性说明](plugins/photo_tools.md#raw-解码兼容性)
+- **高速 RAW 解码。** 照片工具的高速 RAW 路径在机内生成 NEF 时写入原厂格式的 MakerNote `0x008C`，Capture One 兼容性已由用户实拍确认。FX C120 的原尺寸 NEF 在 Adobe DNG Converter 仍有解码限制。[照片工具的兼容性说明](plugins/photo_tools.md#raw-解码兼容性)
 - **快速关开机可能卡死。** 如果快速关机再开机后机身卡死，把电源开关拨到 OFF，等存储卡访问灯熄灭后取下电池，片刻后装回，再开机完成冷启动。
 
 ## 常见情况
@@ -126,11 +128,11 @@ Get-FileHash -Algorithm SHA256 -LiteralPath build/cold-retry3/Z_8_0311.bin
 | 替换文件后还是旧行为 | 核对启动卡和文件名，移走同名旧版或禁用副本，等写卡结束后做一次完整冷启动。 |
 | 原厂菜单项出现，但 `Z8Mouldes` 还没展开 | 原生菜单项随冷启动装入，插件页在激活后显示。 |
 | 选项显示「功能未准备完成」或「录制中，已锁定」 | 先停录、等文件写完，再核对底座、插件启用状态及对应的录像类型。 |
-| `Card error` 或插件显示 `Invalid` | 记下完整错误码，检查卡槽、`FENESTRA/`、SHA-256 和同名文件。使用同一 Release 的插件组合。 |
+| `Card error` 或插件显示 `Invalid` | 记下完整错误码，检查卡槽、`FENESTRA/`、SHA-256 和同名文件。使用同一整合包的插件组合。 |
 
 ## 功能来源与移植
 
-部分 WLM 基于其他项目的功能实现移植开发。**画幅 / N-RAW、ProRes 品质、H.265 码率、Log 色彩、照片工具**使用 NikonFirmwarePatch **v0.4.0-rc.2** 的对应功能实现，本项目将它们适配为 Fenestra WLM，并接入本项目的模块界面和加载方式。[NikonFirmwarePatch 固定源码](https://github.com/XinmiaoZhao/NikonFirmwarePatch/tree/a21fc8c04b6dd863439c4192d387b755633287f6)
+部分 WLM 基于其他项目的功能实现移植开发。**画幅 / N-RAW、ProRes 品质、H.265 码率、Log 色彩、照片工具**使用 NikonFirmwarePatch **v0.5.1** 的对应功能实现，本项目将它们适配为 Fenestra WLM，并接入本项目的模块界面和加载方式。[NikonFirmwarePatch 固定源码](https://github.com/XinmiaoZhao/NikonFirmwarePatch/tree/25fefa1e17f321ee285bea77b3c54427f9912e4b)
 
 **卡内 WAV** 将 z8-card-wav **v0.1.1** 适配为 WLM，其快门声实现源自 s3lemming 的 Z9 卡内 WAV 方案。独立组件按各自的许可分发。[z8-card-wav v0.1.1](https://github.com/PIPA12344/z8-card-wav/releases/tag/v0.1.1) · [Z9 实现](https://github.com/s3lemming/z9-firmware-patch/tree/88a6f3e5195d7f38792dc8eddeb1526fde4096dc) · [来源与许可记录](../vendor/NikonFirmwarePatch-container/z8cardwav/NOTICE)
 

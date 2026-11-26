@@ -1,6 +1,6 @@
 # 复建 2026-11-26 插件整合包
 
-使用这个 Release 的源码标签、Python 3.11+ 和 Windows x64 LLVM 19.1.5。准备以下本地输入。
+使用本仓库源码、Python 3.11+ 和 Windows x64 LLVM 19.1.5。准备以下本地输入。
 
 - Nikon Z 8 C3.11 原厂 MAIN。按[提取步骤](z8-build.zh-CN.md)生成 `inputs/z8-c311-main.bin`，SHA-256 为 `2b43a31c9de838f84b12416de4348a7004e65be07f853ec56ec2b10f3a8e3853`。
 - `cold-retry3` MAIN。按[底座复建说明](z8-usage.zh-CN.md#从源码重新编译)用固定标签单独生成，SHA-256 为 `0e0114267ef82caf78b7795a470192b434528ec0f4a8a6b031d1a003c4c63dfd`。
@@ -19,14 +19,14 @@ $photo = 'inputs/r10-c1/photo_tools.wlm'
 $work = 'build/current-wlm'
 $env:FENESTRA_V051_CLANG = Join-Path $llvm 'clang.exe'
 
-python -B scripts/prepare_z8_feature_toolkit.py --v051 inputs/NikonFirmwarePatch-v0.5.1-toolkit.zip
+python -B scripts/prepare_z8_feature_toolkit.py inputs/NikonFirmwarePatch-v0.5.1-toolkit.zip
 python -B host/build_z8_card_wav.py --stock $stock --foundation $foundation --llvm-bin $llvm --output "$work/wav"
 python -B host/build_z8_portrait_video.py --stock $stock --foundation $foundation --llvm-bin $llvm --output "$work/portrait"
 python -B host/build_z8_photo_menu.py --stock $stock --foundation $foundation --photo-tools $photo --llvm-bin $llvm --output "$work/cube"
 
-python -B nativepacks/wlm_controls/build.py --component all --suite v051 --llvm $llvm --out "$work/controls"
-python -B nativepacks/wlm_controls/build.py --component locale --suite v051 --llvm $llvm --out "$work/controls/locale"
-python -B host/build_wlm_native_components.py --suite v051 --stock $stock --foundation $foundation --photo $photo --controls "$work/controls" --out "$work/catalog" --no-coalesce-records --peer-wlms "$work/cube/cube_lut.wlm" "$work/portrait/portrait_video.wlm" "$work/wav/card_wav.wlm"
+python -B nativepacks/wlm_controls/build.py --component all --llvm $llvm --out "$work/controls"
+python -B nativepacks/wlm_controls/build.py --component locale --llvm $llvm --out "$work/controls/locale"
+python -B host/build_wlm_native_components.py --stock $stock --foundation $foundation --photo $photo --controls "$work/controls" --out "$work/catalog" --no-coalesce-records --peer-wlms "$work/cube/cube_lut.wlm" "$work/portrait/portrait_video.wlm" "$work/wav/card_wav.wlm"
 python -B host/package_wlm_native_components.py --catalog "$work/catalog" --out "$work/components"
 
 $ids = 'framing', 'prores', 'h265', 'log_colour', 'photo_tools'

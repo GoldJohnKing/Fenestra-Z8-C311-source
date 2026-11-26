@@ -10,10 +10,6 @@ Fenestra 的 Nikon Z 8 C3.11 移植。这里提供核心、WLM SDK、功能插�
 2. **下载整套插件。** 在 [2026-11-26 插件整合包](https://github.com/PIPA12344/Fenestra-Z8-C311-source/releases/tag/wlm-2026.11.26-current) 下载一个 ZIP，把所需的 WLM 更新到启动卡的 `FENESTRA/` 后冷启动。[8 项功能和整包替换步骤](docs/releases/wlm-current-20261126.md) · [复建插件](docs/wlm-current-build.zh-CN.md)
 3. **机内使用。** 在设定菜单进入 Fenestra 激活，插件界面在并列的 **Z8Mouldes**。Cube LUT 入口在照片拍摄菜单。
 
-## 历史版本 · LUT 预览 r2
-
-11 月 23 日发布的 `lut_preview.wlm` 是整合包之前的 LUT 插件。更新到 `cube_lut.wlm` 时，请按整包说明移走旧版。[历史 Release](https://github.com/PIPA12344/Fenestra-Z8-C311-source/releases/tag/wlm-2026.11.23-lut-preview-r2)
-
 ## 调试与开发
 
 - Windows 调试工作台由 `Start-Z8-Debug.cmd` 启动，可查看状态和构建身份，执行 RTOS 命令并读取寄存器和内存。[工作台用法](docs/z8-usage.zh-CN.md#使用-windows-调试工作台)

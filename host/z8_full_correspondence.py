@@ -1,5 +1,9 @@
 """Whole-code Z9 C5.32 -> Z8 C3.11 static correspondences, never an ABI proof.
 
+This script generates the address map published as targets/z8-c311-native.json
+(its build/z8-full-port/correspondence/address-map.json output). For a new
+firmware version, update PINS, CODE_END and EXTRA for that version, then re-run.
+
 Inputs are exact original applications. Searches are restricted to initialized
 code before file offset 0x1164000; data is never a normalized-code candidate.
 RAM/data addresses are recovered from paired instructions, not a uniform delta.
