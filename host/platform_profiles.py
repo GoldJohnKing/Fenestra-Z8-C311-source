@@ -226,13 +226,6 @@ def generate(target,firmware,output):
     lines.append('{"core.capacity",FX_BIND_DEVICE,FX_CALL_DEVICE,1,FX_BIND_PROVIDER,FX_SDK_QUERY,0,(uintptr_t)fx_capacity_resource,{0}},')
     records.append(dict(name='core.capacity',kind='device',abi='device',version=1,native_provider=True,
                         origin='src/capacity.c:fx_capacity_resource'))
-    if target=='z8-c311':
-        lines.insert(1,'#ifdef FX_Z8_PRORES\nextern FxResult fx_z8_prores_resource(void *,uint32_t,const FxNamedBinding *,FxPlatformOwner *,uint64_t,uint64_t *,const FxServiceRequest *,FxServiceReply *);\n#endif')
-        lines+=['#ifdef FX_Z8_PRORES',
-                '{"camera.video.prores",FX_BIND_DEVICE,FX_CALL_DEVICE,1,FX_BIND_PROVIDER,FX_SDK_BINDING,0,(uintptr_t)fx_z8_prores_resource,{0}},',
-                '#endif']
-        records.append(dict(name='camera.video.prores',kind='device',abi='device',version=1,
-                            native_provider=True,conditional='FX_Z8_PRORES',origin='src/platform/z8_c311_full/prores.c'))
     if target=='zr-c110':
         # The generic registry routes model providers by the checked profile's
         # callback pointer, not a camera-specific branch in common services.

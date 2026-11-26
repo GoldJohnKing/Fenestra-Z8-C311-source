@@ -11,11 +11,10 @@ python fenestra_z8.py extract --firmware inputs/Z_8_0311.bin --external-project 
 
 ## 底座
 
-第一条编译并离线验证普通底座。后两种配置分别带 ProRes 后端或通用原生 WLM 加载器，选项互斥。
+底座有普通和 WLM 加载器两种配置。第一条命令编译并离线验证普通底座。后两条命令用 `--native-capsules` 构建通用原生 WLM 加载器底座，再离线验证产物。
 
 ```sh
 python fenestra.py build --target z8-c311 --firmware inputs/z8-c311-main.bin --output build/local-core
-python host/build_z8_core.py --firmware inputs/z8-c311-main.bin --prores-backend --output-dir build/local-prores-core
 python host/build_z8_core.py --firmware inputs/z8-c311-main.bin --native-capsules --output-dir build/local-native-core
 python host/verify_z8_core.py --firmware inputs/z8-c311-main.bin --build build/local-native-core --output build/local-native-core/verification.json
 ```

@@ -223,7 +223,7 @@ def system_events(original):
             'record_bytes': 88, 'message_id_offset': 32, 'source': 'unique original system-event names/table'}
 
 
-def build(firmware, output, *, correspondence=None, ui_profile=None, llvm_bin=None, prores=False, native_capsules=False):
+def build(firmware, output, *, correspondence=None, ui_profile=None, llvm_bin=None, native_capsules=False):
     profile, original = load(TARGET, firmware)
     if len(original) != MAIN_BYTES or sha(original) != MAIN_SHA256:
         raise ValueError('complete Z8 builder requires pinned MAIN without the component CRC')
@@ -256,8 +256,6 @@ def build(firmware, output, *, correspondence=None, ui_profile=None, llvm_bin=No
         hooks[address] = {'symbol': record['symbol'], 'call': True, 'kind': record['kind']}
     if len(hooks) != 37:
         raise ValueError('complete Z8 core needs exactly 8 entry, 10 UI and 19 font hooks')
-    if sum(map(bool, (prores, native_capsules))) > 1:
-        raise ValueError("ProRes-only and native-capsule modes are mutually exclusive")
     arena_profile = None
     arena_change = None
     if native_capsules:
@@ -267,19 +265,8 @@ def build(firmware, output, *, correspondence=None, ui_profile=None, llvm_bin=No
         arena_change = {'address': hex(COPY_END_SITE), 'symbol': 'native.arena.copy-end',
                         'before': COPY_END_OLD.hex(), 'after': COPY_END_NEW.hex(),
                         'kind': 'native-arena-v1', 'preimage_sha256': sha(COPY_END_OLD)}
-    prores_profile = None
-    prores_native = {}
     sources = list(SOURCES)
     keep = list(KEEP)
-    if prores:
-        from z8_prores_profile import SITES, NATIVE
-        for address, (symbol, word, call) in SITES.items():
-            if address in hooks or struct.unpack_from('<I', original, address-BASE)[0] != word:
-                raise ValueError('ProRes hook conflict or wrong original preimage')
-            hooks[address] = {'symbol': symbol, 'call': call, 'kind': 'prores-v1'}
-        prores_native = {'fx_z8_prores_'+name: value for name, value in NATIVE.items()}
-        sources += ['src/prores.c', PLATFORM+'prores.c', PLATFORM+'prores_hooks.S']
-        keep += ['fx_z8_prores_metadata','fx_z8_prores_owner_metadata']
     if native_capsules:
         sources += ['src/capsule.c', 'src/pack_registry.c', 'src/wlm_native.c', 'src/wlm_bundle.c', PLATFORM+'native_capsules.c', PLATFORM+'capsule_rendezvous.c']
         keep += ['fx_z8_native_arena_dependency', 'fx_z8_native_arena_profile_identity', 'fx_native_capsule_metadata', 'fx_z8_cold_bootstrap_metadata']
@@ -301,9 +288,6 @@ def build(firmware, output, *, correspondence=None, ui_profile=None, llvm_bin=No
     if native_capsules:
         from z8_native_arena import arena_header
         (out/'z8_native_arena_profile.h').write_text(arena_header(arena_profile))
-    if prores:
-        from z8_prores_profile import prepare
-        prores_profile = prepare(original, out)
     (out/'native-correspondence.input.json').write_bytes(mapping_raw)
     (out/'ui-profile.input.json').write_text(json.dumps(ui, indent=2)+'\n')
     (out/'ui-original-checks.json').write_text(json.dumps(ui_checks, indent=2)+'\n')
@@ -335,7 +319,6 @@ def build(firmware, output, *, correspondence=None, ui_profile=None, llvm_bin=No
         host_inputs.append(original_mapping.relative_to(ROOT).as_posix())
     if (ROOT/'host/z8_full_profile.py').is_file():
         host_inputs.append('host/z8_full_profile.py')
-    if prores:host_inputs.append('host/z8_prores_profile.py')
     if native_capsules:host_inputs.append('host/z8_native_arena.py')
     inputs = sorted(set([*sources, *host_inputs, 'emulation/z8_core.ld', PLATFORM+'required-addresses.json',
         'src/native_rtos_printf.inc', 'src/native_translation_impl.h', *generated,
@@ -347,7 +330,7 @@ def build(firmware, output, *, correspondence=None, ui_profile=None, llvm_bin=No
     def emit_identity(names):
         nonlocal identity_config
         identity, identity_config = identity_configuration(ROOT, out, names, {'target': TARGET, 'kind': 'source-and-build-configuration/v2',
-            'application': MAIN_SHA256, 'compiler': compiler, 'code_begin': CODE, 'code_end': LIMIT, 'profile': 'complete', 'ptp_capabilities': 355, 'prores_backend': prores, 'native_capsules_backend': native_capsules})
+            'application': MAIN_SHA256, 'compiler': compiler, 'code_begin': CODE, 'code_end': LIMIT, 'profile': 'complete', 'ptp_capabilities': 355, 'native_capsules_backend': native_capsules})
         array = lambda value: ','.join(map(str, value))
         (out/'z8_debug_identity.h').write_text('static const unsigned char fx_z8_debug_build[32]={'+array(identity)+'};\n'+
             'static const unsigned char fx_z8_debug_application[32]={'+array(bytes.fromhex(MAIN_SHA256))+'};\n')
@@ -365,7 +348,6 @@ def build(firmware, output, *, correspondence=None, ui_profile=None, llvm_bin=No
             '-DFX_NATIVE_SCENE=1', '-DFX_Z8_C311_FULL=1', '-DFX_NATIVE_TASKS=1', '-DFX_NATIVE_UI_INPUT=1', '-I', 'include', '-I', str(out/'bindings'), '-I', str(out)]
         if source.endswith('.S'):
             flags = ['--target=aarch64-none-elf', '-I', 'include', '-I', str(out)]
-        if prores:flags += ['-DFX_Z8_PRORES=1']
         if native_capsules:flags += ['-DFX_NATIVE_CAPSULES=1']
         command = [cc, *flags, '-MMD', '-MF', str(dep), '-MT', 'fx_core', '-c', source, '-o', str(obj)]
         run(command); compilations[source] = command; graph[source] = dependencies(dep, ROOT)
@@ -373,7 +355,6 @@ def build(firmware, output, *, correspondence=None, ui_profile=None, llvm_bin=No
     elf, binary = out/'core.elf', out/'core.bin'
     run([ld, '-m', 'aarch64elf', '--defsym=FX_Z8_CODE_BEGIN='+hex(CODE), '--defsym=FX_Z8_CODE_END='+hex(LIMIT),
         '-T', 'emulation/z8_core.ld', '--gc-sections', *['--undefined='+x for x in [*[h['symbol'] for h in hooks.values()], *keep]],
-        *['--defsym='+name+'='+hex(value) for name,value in prores_native.items()],
         *objects, '-o', str(elf)])
     run([objcopy, '-O', 'binary', str(elf), str(binary)])
     symbols = {fields[2]: int(fields[0], 16) for line in subprocess.check_output([nm, '--defined-only', str(elf)], text=True).splitlines()
@@ -425,7 +406,6 @@ def build(firmware, output, *, correspondence=None, ui_profile=None, llvm_bin=No
         'native_font_index': 14, 'native_ui_dispatch': 10, 'native_ui_topology': 10, 'ui_controls': 15, 'native_ui_pager': 19}.items():
         symbol = 'fx_'+('native_load_buffer' if name == 'module_load_buffer' else 'native_load_owner' if name == 'module_load_owner' else name)+'_metadata'
         result[name+'_layout'] = list(struct.unpack_from('<'+str(count)+'I', code, symbols[symbol]-CODE))
-    if prores:result['prores_backend'] = prores_profile
     if native_capsules:result['native_capsules_backend'] = dict(abi=1, arena=arena_profile, package_in_core=False, native_backend_in_core=False)
     (out/'build.json').write_text(json.dumps(result, indent=2)+'\n')
     return result
@@ -438,10 +418,9 @@ def main():
     parser.add_argument('--correspondence')
     parser.add_argument('--ui-profile')
     parser.add_argument('--llvm-bin')
-    parser.add_argument('--prores-backend', action='store_true', help='include the opt-in C3.11 ProRes provider and 10 checked native hooks')
     parser.add_argument('--native-capsules', action='store_true', help='include only generic resident native-capsule loader and empty arena prerequisite')
     args = parser.parse_args()
-    result = build(args.firmware, args.output_dir, correspondence=args.correspondence, ui_profile=args.ui_profile, llvm_bin=args.llvm_bin, prores=args.prores_backend, native_capsules=args.native_capsules)
+    result = build(args.firmware, args.output_dir, correspondence=args.correspondence, ui_profile=args.ui_profile, llvm_bin=args.llvm_bin, native_capsules=args.native_capsules)
     print(json.dumps({key: result[key] for key in ('target', 'profile', 'code_bytes', 'candidate_sha256', 'flashable')}))
 
 

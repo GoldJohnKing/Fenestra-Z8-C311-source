@@ -53,8 +53,8 @@
     },
     {
       "path": "Z8-PORT-INVENTORY.json",
-      "bytes": 69869,
-      "sha256": "ca47768bf566550e599bb7e9c1ec1b5688d34f4e1eda5f843510c5df58ee4a27"
+      "bytes": 69161,
+      "sha256": "4034a99d9e39cd3e63533a66c14aca3e1f353befffdbe6c0b9e4b02ac4892d41"
     },
     {
       "path": "docs/api-reference.md",
@@ -173,8 +173,8 @@
     },
     {
       "path": "docs/z8-build.zh-CN.md",
-      "bytes": 5685,
-      "sha256": "b7ea40817763457319f8c737d1a47409626f65f2e505bd4ace46ee8405929394"
+      "bytes": 5639,
+      "sha256": "b76f0d05b2a2ad66fa3186e47003a2fadaca65b9943ed092ffd72d87eaf99e4c"
     },
     {
       "path": "docs/z8-sdk.md",
@@ -303,8 +303,8 @@
     },
     {
       "path": "host/build_z8_core.py",
-      "bytes": 26927,
-      "sha256": "fa636e890294af853c07a8621c6bcb7f213a7814b699642674d715dd7278e2a1"
+      "bytes": 25533,
+      "sha256": "2db058ab98b136eb7a0f611acf871b2f40f3d37741c9fd6d3a081b931cafd12a"
     },
     {
       "path": "host/build_z8_diag.py",
@@ -438,8 +438,8 @@
     },
     {
       "path": "host/platform_profiles.py",
-      "bytes": 23310,
-      "sha256": "0a4cd0952d1a26e73748728930c2d6f1426fa848f76e868f952f87e6c51ab376"
+      "bytes": 22643,
+      "sha256": "5d0be1530acddaee898ce6f7fc4fde4741bfa406635aa0e498f8052e018455a2"
     },
     {
       "path": "host/ptp_client.py",
@@ -563,8 +563,8 @@
     },
     {
       "path": "host/verify_z8_core.py",
-      "bytes": 10220,
-      "sha256": "bdb5eb5d5b9af74a405c3ca0def8d2bbda563ab67b70f7e95bf20f3ccc924dd1"
+      "bytes": 9463,
+      "sha256": "0436af503c82bfc9149a579865ad64191b53ebe9dabdd1439b9d9078b726354c"
     },
     {
       "path": "host/verify_z8_file_abi.py",
@@ -675,11 +675,6 @@
       "path": "host/z8_port.py",
       "bytes": 4800,
       "sha256": "52bf237d452272c4c65dd0c2d52156b90b1fbefd39e9681e5ea9741c09517201"
-    },
-    {
-      "path": "host/z8_prores_profile.py",
-      "bytes": 3182,
-      "sha256": "de04ffcf0092d5dcc9fc0bde799e4faf5f1f7e0574a14ecba197bf5a70a85dec"
     },
     {
       "path": "host/z8_repack.py",
@@ -2113,8 +2108,8 @@
     },
     {
       "path": "src/platform/z8_c311_full/menu.c",
-      "bytes": 97600,
-      "sha256": "cbcf5d074b9a9878f4d0f34a42d27b17d88938ca9da1bed5b95cf641c5b245bf"
+      "bytes": 97171,
+      "sha256": "b26f5b27d114283dd9ca6ac34f355c597be686f4336c59a114a9faf20cc6c406"
     },
     {
       "path": "src/platform/z8_c311_full/menu_data.h",
@@ -2175,16 +2170,6 @@
       "path": "src/platform/z8_c311_full/private_call.S",
       "bytes": 5829,
       "sha256": "dffa68c02a1290b13faa97642179576617ac355883248076125b7cdd54ce4466"
-    },
-    {
-      "path": "src/platform/z8_c311_full/prores.c",
-      "bytes": 1788,
-      "sha256": "29d23b69be5d6c418845e8ae3c1e00460edc4cc63014298513277543357b131c"
-    },
-    {
-      "path": "src/platform/z8_c311_full/prores_hooks.S",
-      "bytes": 4274,
-      "sha256": "91227ba4f0af6e7b7cf7d3b1dd83c1ec39de64a983b3f6830fdd140adcb6d73f"
     },
     {
       "path": "src/platform/z8_c311_full/ptp.c",
@@ -2632,11 +2617,6 @@
       "sha256": "5c163b7ef90d0bd9b2e10734154a661be5d937c6b8fa2e9e39adfafc649089c9"
     },
     {
-      "path": "src/prores.c",
-      "bytes": 4794,
-      "sha256": "bc9babf7bce0f6527b2d131bf27c394909c03f76cc9211dc5c2aa36f0f76f739"
-    },
-    {
       "path": "src/ptp.c",
       "bytes": 11998,
       "sha256": "6972fa9fd8d1aa6e776e759f8bdb4d4efbe6eaba4e10bed17d8c2089d5c35746"
@@ -2930,21 +2910,6 @@
       "path": "tests/test_photo_tools_module.c",
       "bytes": 6112,
       "sha256": "2567001ea5b6a346d102f10ed4c8af0d528157f037810c9947355f396481abe4"
-    },
-    {
-      "path": "tests/test_prores.c",
-      "bytes": 4234,
-      "sha256": "3e1bf7e17abbdfa768ba7ee3d0b26b6e9edbeb0cf6c58a0046ef1baedb33264e"
-    },
-    {
-      "path": "tests/test_prores.py",
-      "bytes": 1454,
-      "sha256": "410e12054b3bd2f456466a9b41ac6e29cecb1cfe25b48a697ee1b59bd797b076"
-    },
-    {
-      "path": "tests/test_prores_module.c",
-      "bytes": 5103,
-      "sha256": "3e700f8ab9f1751a1fdc0ba0d914b8ad1eaee44e1dc5801c6c978714935f4d9c"
     },
     {
       "path": "tests/test_ptp.c",

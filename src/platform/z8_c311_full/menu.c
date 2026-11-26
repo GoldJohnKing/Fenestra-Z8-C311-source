@@ -15,9 +15,6 @@ extern const uint8_t __fx_core_code_begin[],__fx_core_code_end[];
 #include "fenestra_wlm_bundle.h"
 #include "cold_bootstrap.h"
 #endif
-#ifdef FX_Z8_PRORES
-#include "fenestra_prores.h"
-#endif
 #include "fenestra_native_menu.h"
 #include "fenestra_native_text.h"
 #include "fenestra_native_ui_callbacks.h"
@@ -110,9 +107,6 @@ typedef struct {
     FxZ8Capsules capsules;
     FxColdBootstrap bootstrap;
     FxFrozenModules frozen_modules;
-#endif
-#ifdef FX_Z8_PRORES
-    FxProResControl prores;
 #endif
 
     _Atomic uint32_t resume_requested,resume_count,last_system_event,system_sequence,stop_sequence;
@@ -210,10 +204,6 @@ const uint32_t fx_z8_cold_bootstrap_metadata[]={0x46584342u,1u,offsetof(State,bo
     offsetof(FxColdBootstrap,phase),offsetof(FxColdBootstrap,error),offsetof(FxColdBootstrap,generation),offsetof(FxColdBootstrap,attempts),
     offsetof(State,storage),offsetof(FxZ8Storage,selected),offsetof(FxZ8Storage,native_error),offsetof(FxZ8Storage,attempts),offsetof(FxZ8Storage,latched_error),
     offsetof(FxColdBootstrap,retries)};
-#endif
-#ifdef FX_Z8_PRORES
-FxProResControl *fx_z8_prores_control(void){State *s=owner();return s?&s->prores:0;}
-const uint32_t fx_z8_prores_owner_metadata[]={UINT32_C(0x4658504f),1u,offsetof(State,prores)};
 #endif
 /* 0 live, 1 stopping, 2 private resume publication, 3 a newer stop won.
  * Clear the pending resume BEFORE invalidating its publication gate. */
@@ -1279,9 +1269,6 @@ static State *prepare(void){
        d->rows!=FX_Z8_ADDR_4317e420 || d->events!=FX_Z8_ADDR_4317ebe0)return 0;
     s=allocate((uint32_t)sizeof(*s));if(!s)return 0;
     memset(s,0,sizeof(*s));s->anchor=*d;s->setup=*d;s->magic=MAGIC;s->runtime_generation=1u;
-#ifdef FX_Z8_PRORES
-    fx_prores_init(&s->prores,(_Atomic uint8_t *)(uintptr_t)UINT64_C(0xa03d5c029));
-#endif
     s->ui_dispatch.resume_poll=resume_gui;s->ui_dispatch.resume_context=s;
 
 #ifdef FX_NATIVE_CAPSULES
