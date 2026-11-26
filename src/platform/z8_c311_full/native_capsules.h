@@ -55,7 +55,6 @@ enum {FX_Z8_CAPSULE_COMMIT,FX_Z8_CAPSULE_DISARM,FX_Z8_CAPSULE_REARM};
 FxResult fx_z8_capsule_locale_stage(FxZ8Capsules *);
 int fx_z8_capsule_locale_span(FxZ8Capsules *,uintptr_t,uint32_t);
 FxResult fx_z8_wlm_native_boot(FxZ8Capsules *,const FxPlatform *,FxNativeMappingRegistry *,const FxWlmNativeView *,uint32_t);
-FxResult fx_z8_capsule_boot(FxZ8Capsules *,const FxPlatform *,FxNativeMappingRegistry *,char drive);
 /* Loader task only, after every native owner acknowledged STOP. Restores all
  * HOOK preimages so a retained-RAM boot never enters IMAGE with reset heap or
  * task state, then seals the revocation record. No transaction: OK. */

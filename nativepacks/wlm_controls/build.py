@@ -97,7 +97,7 @@ def build(component, out, llvm, locale=None, *, suite='legacy'):
     else:
         sources=[PACK+'backend.c','src/suite_video.c','src/memory.c'];entry_name='fx_wlm_pack_entry';rank=10+list(FEATURES).index(component)
         if component=='framing': sources+=['src/framing.c']
-        if component=='photo_tools': sources+=['nativepacks/feature_controls/photo_backend.c','nativepacks/feature_controls/precapture_subscription.c','src/photo_tools.c']
+        if component=='photo_tools': sources+=['nativepacks/wlm_controls/photo_backend.c','nativepacks/wlm_controls/precapture_subscription.c','src/photo_tools.c']
     commands=[];inputs=set(sources);objects=[]
     def run(command):
         subprocess.run(command,cwd=ROOT,check=True,timeout=60);commands.append(command)

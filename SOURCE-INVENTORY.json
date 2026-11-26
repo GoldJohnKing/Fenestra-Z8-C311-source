@@ -53,8 +53,8 @@
     },
     {
       "path": "Z8-PORT-INVENTORY.json",
-      "bytes": 71746,
-      "sha256": "a4b5121685895b9e1a9d1cd049c4a6d4381798203e659020527e41140caba3da"
+      "bytes": 70637,
+      "sha256": "cdfda5c86f87e9ed341d480856e244e720aa0aedd56a7353ddf46b0388ae417d"
     },
     {
       "path": "docs/api-reference.md",
@@ -673,8 +673,8 @@
     },
     {
       "path": "host/z8_native_capsule.py",
-      "bytes": 52619,
-      "sha256": "d5a467006c517c20e8dc2c9f775151ee3bf11dae6d897b90e798f05fe5142af4"
+      "bytes": 16319,
+      "sha256": "0fe3313466706e148e0127aaebfaf7c72904c95d49a70b7af424d688d184498c"
     },
     {
       "path": "host/z8_native_profile.py",
@@ -1607,71 +1607,6 @@
       "sha256": "8e6d34460b39644b89162c18b8a81f8ddf224d3715201a8cda1ed17fa27a9196"
     },
     {
-      "path": "nativepacks/feature_controls/README.md",
-      "bytes": 8158,
-      "sha256": "516f93e320c8ef3f4c1e8c3ce309a20cab69e09ce9b2f1b4f4170dbbc151fd73"
-    },
-    {
-      "path": "nativepacks/feature_controls/backend.c",
-      "bytes": 13363,
-      "sha256": "acc655b9f9b22a504100f1afd7fb9c367b227843384203d08072c7355156dcc2"
-    },
-    {
-      "path": "nativepacks/feature_controls/build.py",
-      "bytes": 8642,
-      "sha256": "a331bbb90350e72583bfa9715ac775af86c0bbd20ac5e79bc5634ddec8c03db3"
-    },
-    {
-      "path": "nativepacks/feature_controls/controls.ld",
-      "bytes": 657,
-      "sha256": "b6b6f47a2c33f5792d1c82c9aa697e2831d25d375b9bd9dc71bb99e86c4ab9e8"
-    },
-    {
-      "path": "nativepacks/feature_controls/hooks.S",
-      "bytes": 1420,
-      "sha256": "54855fbfe14ef173358b7905e01f458bfe3469906b0cd6170faf2d514cf7bc0d"
-    },
-    {
-      "path": "nativepacks/feature_controls/internal.h",
-      "bytes": 2200,
-      "sha256": "a9b04f5734c0aeb186dea3a6ceca97c08f5473915cf2a2e41ab1e69bef65daff"
-    },
-    {
-      "path": "nativepacks/feature_controls/photo_backend.c",
-      "bytes": 7742,
-      "sha256": "646bfb5a920a1fb796157986d5887fe3b158f7e59e26fede36b22bd2055be164"
-    },
-    {
-      "path": "nativepacks/feature_controls/precapture_subscription.c",
-      "bytes": 3795,
-      "sha256": "4fd3138b1827c20daf0e569c3fbcce3083f0429422713978a92a95df9be0f626"
-    },
-    {
-      "path": "nativepacks/feature_controls/precapture_subscription_preimages.h",
-      "bytes": 2777,
-      "sha256": "00f11ed594f4a424ed8c13eef8bdfeb2cd78e04c80c6235b525d989c22cdb471"
-    },
-    {
-      "path": "nativepacks/feature_controls/tests/check_precapture_arm.py",
-      "bytes": 7861,
-      "sha256": "8a16d7b80b91492ebac1f23fbea095bb2b191e895e26e479adec01fd0e175e58"
-    },
-    {
-      "path": "nativepacks/feature_controls/tests/run_checks.py",
-      "bytes": 10157,
-      "sha256": "c1a99a713e3f963843962003c4241ec5b4698e2417ae63a77f41f0963500d4c2"
-    },
-    {
-      "path": "nativepacks/feature_controls/tests/test_backend.c",
-      "bytes": 11363,
-      "sha256": "d88619b7fa57538d5d416b09bf0dc400f6dd64320971942cb6ea218d17dac5b8"
-    },
-    {
-      "path": "nativepacks/feature_controls/tests/test_precapture_subscription.c",
-      "bytes": 3150,
-      "sha256": "e652f9f1f33a86f1180de0ccb54dada9f69456a18c070c91268c90e73ef8bff5"
-    },
-    {
       "path": "nativepacks/wlm_controls/README.md",
       "bytes": 3109,
       "sha256": "194555642bd25a1d6fad7d4b895c57403700665334ff1f1d007ae844f0830203"
@@ -1683,8 +1618,8 @@
     },
     {
       "path": "nativepacks/wlm_controls/build.py",
-      "bytes": 12844,
-      "sha256": "88a2ad7291ad328da4303b7b3d80fd6b7d547f2329babe41ec23c77c9e4459cd"
+      "bytes": 12836,
+      "sha256": "878db7b809bde61df2bde09304242a78f030b821b4157ba9fb6e2ed88b8568fe"
     },
     {
       "path": "nativepacks/wlm_controls/controls-legacy.ld",
@@ -1702,6 +1637,11 @@
       "sha256": "f3b1ce8f3411221eb6744729d7cb76c8324b3506e8751d8a1f30f9c602c622e7"
     },
     {
+      "path": "nativepacks/wlm_controls/internal.h",
+      "bytes": 2200,
+      "sha256": "a9b04f5734c0aeb186dea3a6ceca97c08f5473915cf2a2e41ab1e69bef65daff"
+    },
+    {
       "path": "nativepacks/wlm_controls/locale.c",
       "bytes": 1378,
       "sha256": "1aab54c9f8f7c83dc2f7c0fb8a771bef32e16f708ffd120a199eb4468e061d94"
@@ -1712,9 +1652,24 @@
       "sha256": "b1b2dd50a3eb8213a4e52331c9a62cf0cb4c16c1aa9597087cd9f80a35a460e2"
     },
     {
+      "path": "nativepacks/wlm_controls/photo_backend.c",
+      "bytes": 7742,
+      "sha256": "646bfb5a920a1fb796157986d5887fe3b158f7e59e26fede36b22bd2055be164"
+    },
+    {
+      "path": "nativepacks/wlm_controls/precapture_subscription.c",
+      "bytes": 3795,
+      "sha256": "4fd3138b1827c20daf0e569c3fbcce3083f0429422713978a92a95df9be0f626"
+    },
+    {
+      "path": "nativepacks/wlm_controls/precapture_subscription_preimages.h",
+      "bytes": 2777,
+      "sha256": "00f11ed594f4a424ed8c13eef8bdfeb2cd78e04c80c6235b525d989c22cdb471"
+    },
+    {
       "path": "nativepacks/wlm_controls/tests/run_checks.py",
-      "bytes": 17341,
-      "sha256": "002958a77a7a5d5dbadc84063aaf78eb97c3e18e931e562d7b71cca022ce5b37"
+      "bytes": 17347,
+      "sha256": "35435752f67740744e39434ab9cc19d752cf748d33d2192380feb0d7e423d009"
     },
     {
       "path": "nativepacks/wlm_controls/tests/test_build.py",
@@ -1723,8 +1678,8 @@
     },
     {
       "path": "nativepacks/wlm_controls/wlm_controls.h",
-      "bytes": 660,
-      "sha256": "ec4dcb86b3a9c832e8e8c1f6a841cfe6b5cc4efd1a1a2f140ac37a8950d095b4"
+      "bytes": 640,
+      "sha256": "e92c66488e3bbfe26dee224f34a978a7fa21fa3ffb23f72f12732d8008d1681a"
     },
     {
       "path": "nativepacks/z8_photo_menu/photo_catalog.c",
@@ -2218,13 +2173,13 @@
     },
     {
       "path": "src/platform/z8_c311_full/native_capsules.c",
-      "bytes": 35918,
-      "sha256": "05d782602fc39299b3b0e2bdc44ca8f39a51e82b66c7da7812a1f973dc3f1879"
+      "bytes": 33620,
+      "sha256": "be996d1e1ab32446098f896d743b494943684e92877a74256323fe0126cea7ed"
     },
     {
       "path": "src/platform/z8_c311_full/native_capsules.h",
-      "bytes": 4131,
-      "sha256": "e8be389d154bc9e0e49908420c266afd73dd78206cffe360a3db31216f1c80d8"
+      "bytes": 4030,
+      "sha256": "72b8e011e7880baa42776837f2f4e936b86c1a5377984c1db9cde827eced012a"
     },
     {
       "path": "src/platform/z8_c311_full/photo_tools.c",
@@ -3193,8 +3148,8 @@
     },
     {
       "path": "tests/test_z8_native_capsule.py",
-      "bytes": 22515,
-      "sha256": "570b7a7478d436be1d9080354cf9549b20f8a2f8cfb1a59b39a91e460393db35"
+      "bytes": 3061,
+      "sha256": "470f118d8654efb30243af787814c9792fdd74103fd50c0db5d4a1cc833541df"
     },
     {
       "path": "tests/test_z8_native_profile.py",
@@ -3248,8 +3203,8 @@
     },
     {
       "path": "tests/test_z8_wlm_native_recipes.py",
-      "bytes": 3522,
-      "sha256": "af373027b005fe60c8e126972e5c282d534a71a4a7cdb44ef681cee1d962cf7a"
+      "bytes": 2686,
+      "sha256": "1cbaeda3a1a533570b79675d5bea4eec8bd3502c3541eac6bc8ec8312ae51943"
     },
     {
       "path": "tests/test_z8_wlm_native_routes.py",

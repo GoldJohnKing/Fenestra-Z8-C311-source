@@ -431,24 +431,6 @@ static FxResult plan(FxZ8Capsules *s) {
     }
     return FX_OK;
 }
-static FxResult file_exact(FxZ8Capsules *s,char drive,const char *leaf,uint8_t *out,uint32_t n,uint32_t absent_ok) {
-    char path[32]="A:\\FENESTRA\\";path[0]=drive;uint32_t at=12u;
-    for(uint32_t i=0u;leaf[i] && at<sizeof(path)-1u;++i)path[at++]=leaf[i];path[at]=0;
-    if(boot_cancelled(s))return FX_INTERRUPTED;
-    int32_t fd=((int32_t (*)(const char *,uint32_t,uint32_t))(uintptr_t)FX_Z8_ADDR_402dc960)(path,0u,0u);
-    if(fd<0)return absent_ok?FX_EMPTY:FX_IO;
-    uint32_t got=0u;FxResult result=FX_OK;
-    while(got<n) {
-        if(boot_cancelled(s)){result=FX_INTERRUPTED;break;}
-        uint32_t take=n-got;if(take>32768u)take=32768u;uint32_t done=0u;
-        result=fx_z8_file_read(fd,out+got,take,&done);if(result!=FX_OK || !done){if(result==FX_OK)result=FX_BOUNDS;break;}got+=done;
-    }
-    if(result==FX_OK && boot_cancelled(s))result=FX_INTERRUPTED;
-    if(result==FX_OK){uint8_t extra;uint32_t done=0u;result=fx_z8_file_read(fd,&extra,1u,&done);if(result==FX_OK && done)result=FX_BOUNDS;}
-    uint32_t closed=((uint32_t (*)(int32_t))(uintptr_t)FX_Z8_ADDR_402dc9c0)(fd);if(closed)result=FX_CLOSE;
-    else if(result==FX_OK && boot_cancelled(s))result=FX_INTERRUPTED;
-    return result;
-}
 static FxResult boot_package(FxZ8Capsules *s,const FxPlatform *base,uint32_t bytes,const uint8_t hash[32]) {
     FxResult result;
     const FxNamedBinding *mmu=binding(base,"rtos.mmu.context");
@@ -479,20 +461,6 @@ static FxResult boot_package(FxZ8Capsules *s,const FxPlatform *base,uint32_t byt
     result=fx_z8_capsule_rendezvous_run(&s->rendezvous,commit,s);s->parked=0u;
     /* A native dispatch failure after commit cannot be relabelled READY. */
     if(result!=FX_OK && s->control.status.phase==FX_CAPSULE_READY){s->control.status.phase=FX_CAPSULE_RETAINED;atomic_store(&s->registry.stopping,1u);}
- done:s->error=(uint32_t)result;return result;
-}
-FxResult fx_z8_capsule_boot(FxZ8Capsules *s,const FxPlatform *base,FxNativeMappingRegistry *mappings,char drive) {
-    if(!s || !base || !mappings || (drive!='A' && drive!='B'))return FX_ARGUMENT;
-    uint32_t zero=0u;if(!atomic_compare_exchange_strong(&s->boot_attempted,&zero,1u))return (FxResult)s->error;
-    s->base=base;s->mappings=mappings;
-    uint8_t index[56];FxResult result=file_exact(s,drive,"BOOT.IDX",index,sizeof(index),1u);
-    if(result==FX_EMPTY){s->error=FX_OK;return FX_OK;}
-    if(result!=FX_OK)goto done;s->present=1u;
-    uint32_t abi=0u,n=0u;uint64_t bytes=0u;memcpy(&abi,index+8u,4u);memcpy(&n,index+12u,4u);memcpy(&bytes,index+16u,8u);
-    if(memcmp(index,"FNCIDX01",8u) || abi!=1u || n!=56u || bytes<128u || bytes>FX_CAPSULE_MAX_PACKAGE){result=FX_INTEGRITY;goto done;}
-    s->package=allocate((uint32_t)bytes);if(!s->package){result=FX_BUDGET;goto done;}
-    result=file_exact(s,drive,"BOOT.FNC",s->package,(uint32_t)bytes,0u);if(result!=FX_OK)goto done;
-    return boot_package(s,base,(uint32_t)bytes,index+24u);
  done:s->error=(uint32_t)result;return result;
 }
 static FxResult disarm_work(void *context){FxZ8Capsules *s=context;return fx_capsule_disarm(&s->control);}

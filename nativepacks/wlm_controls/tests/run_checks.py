@@ -224,10 +224,10 @@ def check_negatives(metas):
 
 def main():
  ap=argparse.ArgumentParser(description=__doc__);ap.add_argument('--out',type=Path,required=True);ap.add_argument('--skip-build',action='store_true');args=ap.parse_args();out=args.out.resolve();out.mkdir(parents=True,exist_ok=True)
- if not args.skip_build:subprocess.run([sys.executable,str(ROOT/'nativepacks/wlm_controls/build.py'),'--component','all','--out',str(out/'components')],cwd=ROOT,check=True,capture_output=True,text=True,timeout=90)
- sys.path.insert(0,str(ROOT/'host'));from z8_native_capsule import pinned_native_text_layout
- locale=pinned_native_text_layout(15)
- if not args.skip_build:subprocess.run([sys.executable,str(ROOT/'nativepacks/wlm_controls/build.py'),'--component','locale','--out',str(out/'components/locale'),'--text-count',str(locale['text_count']),'--languages',str(locale['languages']),'--offsets-directory',hex(locale['offsets_directory']),'--pools-directory',hex(locale['pools_directory'])],cwd=ROOT,check=True,capture_output=True,text=True,timeout=60)
+ if not args.skip_build:subprocess.run([sys.executable,str(ROOT/'nativepacks/wlm_controls/build.py'),'--component','all','--suite','v051','--out',str(out/'components')],cwd=ROOT,check=True,capture_output=True,text=True,timeout=90)
+ sys.path.insert(0,str(ROOT/'host'));from z8_wlm_native_recipes import V051_LOCALE
+ locale=V051_LOCALE
+ if not args.skip_build:subprocess.run([sys.executable,str(ROOT/'nativepacks/wlm_controls/build.py'),'--component','locale','--suite','v051','--out',str(out/'components/locale'),'--text-count',str(locale['text_count']),'--languages',str(locale['languages']),'--offsets-directory',hex(locale['offsets_directory']),'--pools-directory',hex(locale['pools_directory'])],cwd=ROOT,check=True,capture_output=True,text=True,timeout=60)
  metas={name:json.loads((out/'components'/name/'controls.json').read_text(encoding='utf-8')) for name in build.BASES};assert check_metadata(metas)
  masks=[]
  for mask in range(1,32):masks.append(check_mask(metas,mask));print(json.dumps(dict(mask=mask,passed=True)),flush=True)

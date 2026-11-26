@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
 #ifndef FX_WLM_CONTROLS_H
 #define FX_WLM_CONTROLS_H
-#include "../feature_controls/internal.h"
+#include "internal.h"
 #define FX_WLM_FRAMING 1u
 #define FX_WLM_PRORES 2u
 #define FX_WLM_H265 4u
