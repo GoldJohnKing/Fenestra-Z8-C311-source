@@ -42,7 +42,7 @@ Supply the original Z8 C3.11 update package and a NikonFirmwarePatch reader/writ
 python fenestra.py make-patch --target z8-c311 --firmware inputs/Z_8_0311.bin --external-project vendor/NikonFirmwarePatch-container --work build/z8-local --output build/Fenestra-Z8.fxpatch
 ```
 
-`build/z8-local` must not already exist. The generator verifies the original package, extracted application, and rebuilt container before compiling and independently checking the core. It then derives the ciphertext replacement ranges. A failed run does not produce a final usable patch. Intermediate files remain available for local troubleshooting and must not be published.
+`build/z8-local` must not already exist. The generator verifies the original package and extracted application, compiles and independently checks the core, verifies the rebuilt container, and then derives the ciphertext replacement ranges. A failed run does not produce a final usable patch. Intermediate files remain available for local troubleshooting and must not be published.
 
 ## 4. Apply a patch
 
