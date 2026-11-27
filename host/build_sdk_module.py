@@ -23,6 +23,29 @@ def sdk_profiles():
     return profiles
 
 
+def module_sources(target, source=None, support=(), dependencies=()):
+    # Per-target source hash manifest: the module's own compiled inputs plus
+    # the shared host files. -MMD already records every actual owned
+    # transitive include; unrelated profile/UI headers are not inputs to this
+    # module and must not invalidate its compiled source identity merely
+    # because another adapter changed. A platform adapter file only enters
+    # its own target's manifest.
+    sources = []
+    if source is not None:
+        sources.append(source)
+    sources.extend(support)
+    sources.extend(sorted(dependencies))
+    sources += [ROOT / 'host/build_sdk_module.py', ROOT / 'host/pack_module.py',
+                ROOT/'host/module_header.py', ROOT/'host/platform_profiles.py', ROOT/'src/memory.c']
+    if target == 'z8-c311':
+        sources += [ROOT/'host/z8_port.py', ROOT/'host/z8_container.py', ROOT/'targets/nikon-z8-c311.json',
+                    ROOT/'host/z8_full_profile.py', ROOT/'host/z8_ui_profile.py', ROOT/'targets/z8-c311-native.json']
+    elif target == 'zr-c110':
+        # ZR adapter hashing stays until the zr-c110 target itself retires.
+        sources.append(ROOT/'host/target_c110.py')
+    return sources
+
+
 def main(argv=None):
     profiles = sdk_profiles()
     p = argparse.ArgumentParser(description=__doc__)
@@ -98,15 +121,7 @@ def main(argv=None):
     preflight=validate_package(data,bytes.fromhex(identity))
     row.update(sha256=hashlib.sha256(data).hexdigest(), bytes=len(data))
     (out / row['file']).write_bytes(data)
-    # -MMD already records every actual owned transitive include. Unrelated
-    # profile/UI headers are not inputs to this module and must not invalidate
-    # its compiled source identity merely because another adapter changed.
-    sources = [source,*support,*sorted(dependencies),
-               ROOT / 'host/build_sdk_module.py', ROOT / 'host/pack_module.py',
-               ROOT / 'host/target_c110.py',ROOT/'host/module_header.py',ROOT/'host/platform_profiles.py',ROOT/'src/memory.c']
-    if args.target == 'z8-c311':
-        sources += [ROOT/'host/z8_port.py', ROOT/'host/z8_container.py', ROOT/'targets/nikon-z8-c311.json',
-                    ROOT/'host/z8_full_profile.py',ROOT/'host/z8_ui_profile.py',ROOT/'targets/z8-c311-native.json']
+    sources = module_sources(args.target, source, support, dependencies)
     report = dict(modules=[row], target=args.target, preflight=preflight, simd=args.simd, optimize=args.optimize,
                   sources={str(f.relative_to(ROOT)).replace('\\', '/'): hashlib.sha256(f.read_bytes()).hexdigest() for f in sources})
     if args.target == 'z8-c311':

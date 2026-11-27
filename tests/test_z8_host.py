@@ -142,6 +142,12 @@ class Z8HostTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'checksum'):
             validate_package(changed, IDENTITY)
 
+    def test_module_sources_exclude_retired_platform_files(self):
+        root = Path(build_sdk_module.__file__).resolve().parents[1]
+        paths = {p.relative_to(root).as_posix() for p in build_sdk_module.module_sources('z8-c311')}
+        self.assertNotIn('host/target_c110.py', paths)
+        self.assertFalse(any('c110' in p or 'z9_update' in p or 'zr_plain' in p for p in paths))
+
     def test_host_imports_do_not_load_usb_or_com_or_open_devices(self):
         script = r'''
 import importlib, importlib.abc, sys

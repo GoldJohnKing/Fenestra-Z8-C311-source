@@ -54,7 +54,7 @@
     {
       "path": "Z8-PORT-INVENTORY.json",
       "bytes": 68183,
-      "sha256": "9659f0c5c7e655756f2a34253fd8dbd914694a18f6600f4d1912cba760c6dd25"
+      "sha256": "f10e1c2cc2f5f02058237cd95787f39c84c2abaae7b5a0f404c29d88e6092939"
     },
     {
       "path": "docs/api-reference.md",
@@ -268,8 +268,8 @@
     },
     {
       "path": "host/build_sdk_module.py",
-      "bytes": 7541,
-      "sha256": "8b5e54154a20fcc6200d91a11cb08cd3f573547bd972b022e24c8227df355273"
+      "bytes": 8099,
+      "sha256": "bffb7a3262e3cc6830b4e210271be6e5a8b69f95e89cc5b7246ba3cb7f0463db"
     },
     {
       "path": "host/build_wlm_native_components.py",
@@ -3028,8 +3028,8 @@
     },
     {
       "path": "tests/test_z8_host.py",
-      "bytes": 7415,
-      "sha256": "6296cadecec65ca0aab9cc881e2797729ebd3323665133bc7520613557da75ce"
+      "bytes": 7803,
+      "sha256": "86167dfb41e9f0421be0cd8fd48927bacbaa69fd1266710619ac51c8d7277f65"
     },
     {
       "path": "tests/test_z8_lut_release.c",
