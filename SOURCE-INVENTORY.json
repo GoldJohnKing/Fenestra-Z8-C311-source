@@ -54,7 +54,7 @@
     {
       "path": "Z8-PORT-INVENTORY.json",
       "bytes": 56855,
-      "sha256": "82dd4e5de0ceb6f686372207c8c567aeecee9fee661a778efaaf264a819f3991"
+      "sha256": "d84b029b051ec224f7e5bf6173a6fa55034bb792b722b1bd0daa5b086a89cb98"
     },
     {
       "path": "docs/api-reference.md",
@@ -223,8 +223,8 @@
     },
     {
       "path": "fenestra.py",
-      "bytes": 2447,
-      "sha256": "45c0a9579a142bdf7e7923e776bf5b6d7728b4af5d9b2d8a1379d76783e59e79"
+      "bytes": 1616,
+      "sha256": "1d6610c9391dd82028aa51aa897a7f9ef2b52835f5c1b560e3749cbf97e0f2f9"
     },
     {
       "path": "fenestra_z8.py",
@@ -243,8 +243,8 @@
     },
     {
       "path": "host/build_sdk_module.py",
-      "bytes": 8099,
-      "sha256": "bffb7a3262e3cc6830b4e210271be6e5a8b69f95e89cc5b7246ba3cb7f0463db"
+      "bytes": 7819,
+      "sha256": "d52b7a11d925c8abfba59418b42d8307980b0b0fda34eafe01dc0c5b45675bef"
     },
     {
       "path": "host/build_wlm_native_components.py",
@@ -358,8 +358,8 @@
     },
     {
       "path": "host/platform_profiles.py",
-      "bytes": 22643,
-      "sha256": "5d0be1530acddaee898ce6f7fc4fde4741bfa406635aa0e498f8052e018455a2"
+      "bytes": 17651,
+      "sha256": "695b717f4ac1cce91aca2daf0196896bf680377f42745117b3fc9c5521df3144"
     },
     {
       "path": "host/ptp_client.py",
@@ -368,8 +368,8 @@
     },
     {
       "path": "host/ptp_contract.py",
-      "bytes": 2510,
-      "sha256": "c671e28c3c196321f9498bdefc56518f79b4c2c9c82228ce5d2cb2916e7fd750"
+      "bytes": 2465,
+      "sha256": "f7c18bfac48c4f271a37f9273a24d7b2811de49275b8bb2172ca4c6335ddc863"
     },
     {
       "path": "host/ptp_frame_sample.py",
@@ -433,8 +433,8 @@
     },
     {
       "path": "host/repack.py",
-      "bytes": 8503,
-      "sha256": "1f5fe408e4dae714ecc2fe4b14549dba24b68dfc0adf185b1454a2af8d789574"
+      "bytes": 1679,
+      "sha256": "d41c4119a31f46bfde6d73aeeee15ec5f38a49f66032982625e82aa275e5d661"
     },
     {
       "path": "host/repack_wlm_records.py",
@@ -448,18 +448,18 @@
     },
     {
       "path": "host/verify_build_identity.py",
-      "bytes": 3697,
-      "sha256": "0d583216e85165ef88d0159799b8c2e84d21490d0b41b3cd95315bfa25306693"
+      "bytes": 3394,
+      "sha256": "a16c80145286cd79b03b2db8c587e45f302c7c76a85d82bec3e4a45173e1de8c"
     },
     {
       "path": "host/verify_native_namespace.py",
-      "bytes": 5627,
-      "sha256": "4e1cd0b951cd6ef41613c934de33e3cd535370e80f45440bb383467592e87678"
+      "bytes": 5275,
+      "sha256": "3970a6c2868030016468e765baa0ef852f01ea6f3593317547af99b46da3e16c"
     },
     {
       "path": "host/verify_platform_build.py",
-      "bytes": 7680,
-      "sha256": "0a223c97d9fb747268b81d8c807695ac8a81c4e8357b79ad17285ba1b35f7604"
+      "bytes": 645,
+      "sha256": "b61ee4a289a899164b657e2e2f4dd373ac42cb1aa2fe7d66f252e1a019eb9eb4"
     },
     {
       "path": "host/verify_wlm_native.py",
@@ -2393,8 +2393,8 @@
     },
     {
       "path": "tests/test_ptp_usb.py",
-      "bytes": 7120,
-      "sha256": "f42ed2ae4ae95c71eb01f857a3f84159ca4a0c66c188d5c363e8eba9ffbb4c33"
+      "bytes": 7123,
+      "sha256": "cb15d85713f0121429ca604c9775dea63a685c9b53369405cdcd2e6e422f6781"
     },
     {
       "path": "tests/test_rear_color_neon.py",
@@ -2503,8 +2503,8 @@
     },
     {
       "path": "tests/test_z8_host.py",
-      "bytes": 7803,
-      "sha256": "86167dfb41e9f0421be0cd8fd48927bacbaa69fd1266710619ac51c8d7277f65"
+      "bytes": 7822,
+      "sha256": "b23851e7f19c2f5ee25b53ba6ea63801e4421d37923a751f8e1c9148ed824b42"
     },
     {
       "path": "tests/test_z8_lut_release.c",

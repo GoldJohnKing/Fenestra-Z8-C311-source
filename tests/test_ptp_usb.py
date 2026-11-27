@@ -12,7 +12,7 @@ from ptp_client import PtpError
 
 def container(kind,code,tid,data=b''):return HEADER.pack(12+len(data),kind,code,tid)+data
 def string(text):return bytes([len(text)+1])+text.encode('utf-16-le')+b'\0\0'
-def info(version='1.10',model='ZR'):
+def info(version='3.11',model='Z 8'):
     return struct.pack('<HIH',100,10,100)+string('Nikon')+b'\0\0'+bytes(20)+b''.join(map(string,('Nikon Corporation',model,version,'serial')))
 
 
@@ -22,7 +22,7 @@ class Interface(list):
         super().__init__([types.SimpleNamespace(bmAttributes=2,bEndpointAddress=e,wMaxPacketSize=512) for e in (0x81,2)])
 class Device:
     def __init__(self):
-        self.incoming=[];self.writes=[];self.version='1.10';self.model='ZR';self.kernel=False;self.open_code=0x2001
+        self.incoming=[];self.writes=[];self.version='3.11';self.model='Z 8';self.kernel=False;self.open_code=0x2001
         self.fragment=4096;self.vendor_data=b'hello';self.response_code=0x2001;self.bad_tid=False;self.fail_write=False
     def get_active_configuration(self):return [Interface()]
     def is_kernel_driver_active(self,i):return self.kernel
@@ -64,7 +64,7 @@ class UsbTests(unittest.TestCase):
         self.addCleanup(self.patch.stop)
     def opcodes(self):return [HEADER.unpack_from(raw)[2] for raw in self.device.writes if raw]
     def test_dataset_bounds_and_identity(self):
-        self.assertEqual(device_info(info())['model'],'ZR')
+        self.assertEqual(device_info(info())['model'],'Z 8')
         for raw in (info()[:-1],info()+b'0',b'\0'*8+b'\xff'):
             with self.assertRaises(ValueError):device_info(raw)
     def test_fragmentation_coalescing_and_complete_close(self):

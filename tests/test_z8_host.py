@@ -85,7 +85,8 @@ class Z8HostTests(unittest.TestCase):
 
     def test_upstream_model_aliases_preserved(self):
         self.assertEqual(identify('Z 9', 'V5.32'), 'z9-c532')
-        self.assertEqual(identify('ZR', '1.10'), 'zr-c110')
+        with self.assertRaises(ValueError):
+            identify('ZR', '1.10')
 
     def test_fxi1_application_and_module_target_match_application(self):
         identity = parse_identity(endpoint_identity())
