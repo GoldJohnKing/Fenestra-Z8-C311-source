@@ -53,8 +53,8 @@
     },
     {
       "path": "Z8-PORT-INVENTORY.json",
-      "bytes": 68183,
-      "sha256": "039324b3ee622f15ee4f7d066b2adb9b2a6b2f006d926fa05e25a252f6cf3c5e"
+      "bytes": 56855,
+      "sha256": "82dd4e5de0ceb6f686372207c8c567aeecee9fee661a778efaaf264a819f3991"
     },
     {
       "path": "docs/api-reference.md",
@@ -172,21 +172,6 @@
       "sha256": "d1782d5bb2202d3102a5a590fc6b0b9777d6ad25eeea157bd525d89acec1227d"
     },
     {
-      "path": "emulation/c110_menu.ld",
-      "bytes": 735,
-      "sha256": "701c8e01967bec05689fe5ced8ae5351d2e8658c5830ae773733680520c0c3e4"
-    },
-    {
-      "path": "emulation/native_font_sites.py",
-      "bytes": 2523,
-      "sha256": "eff7ef689b82fab201b17bd97ebf55cbcfcce0614409bd9f80b686c8eb4dce51"
-    },
-    {
-      "path": "emulation/native_ui_dispatch_sites.py",
-      "bytes": 3590,
-      "sha256": "b4932075f507332506828d64fda853cdcb8c5b762537e49cf191447feb679743"
-    },
-    {
       "path": "emulation/z8_core.ld",
       "bytes": 513,
       "sha256": "a6ced2957798a400fe624422e10361b6911b02eb057ffd341ee3a0f1d96d236b"
@@ -195,11 +180,6 @@
       "path": "emulation/z8_diag.ld",
       "bytes": 612,
       "sha256": "ca7b0a84299613aaa6d6888e5b061bedf0e3047e9fb32a19d22029f528bcdf58"
-    },
-    {
-      "path": "emulation/z9_core.ld",
-      "bytes": 503,
-      "sha256": "3b16b7b7db078e793ea6391203fe87763cf5cce839f120173d796174de37a18d"
     },
     {
       "path": "examples/framing/module.c",
@@ -257,11 +237,6 @@
       "sha256": "48d40f37336c8725f5ac15e69c844547925ec5b6fba3e207d46d98e4e57a35cb"
     },
     {
-      "path": "host/build_c110_menu.py",
-      "bytes": 36325,
-      "sha256": "725606f3fc75b88ddd2b086be90aa750b52a875a150d27ebaf5403894c61b7e7"
-    },
-    {
       "path": "host/build_linux_agent.py",
       "bytes": 1735,
       "sha256": "d7e8293bc0e4b6bdca5c7f5feba47460d968530b809cd551b01a1db07a2590d4"
@@ -312,21 +287,6 @@
       "sha256": "ed196a0701355bf36660966ba6f2edffb1a389e10e0a65fd49802f4223c27d80"
     },
     {
-      "path": "host/build_z9_core.py",
-      "bytes": 12820,
-      "sha256": "9b14b40c49787c2f294aedaa4e0320a670ac85a88e4f7d58af4a681b59720d69"
-    },
-    {
-      "path": "host/c110_capture_trampolines.py",
-      "bytes": 6010,
-      "sha256": "50a4dda250c9e3d7a04d114ef76cb6b08612cb6b072695bf84fa32ca1533e7fb"
-    },
-    {
-      "path": "host/c110_event_sites.py",
-      "bytes": 8784,
-      "sha256": "39c4db1026c96378dbd7ab8ff458f1694bb943fb420d307f3081def16a4867ab"
-    },
-    {
       "path": "host/card_upload.py",
       "bytes": 34114,
       "sha256": "f1e801b53814d7a3b516a9ecb4e4b4dd646e70313b2a2790796af3f3c15f3933"
@@ -357,11 +317,6 @@
       "sha256": "65c514a8a94149bba97d4155ab6ed8a7f917a15d79768fd27c0485541dd92b8b"
     },
     {
-      "path": "host/displaced.py",
-      "bytes": 1115,
-      "sha256": "b85a2281c7aea03028fd607f72aab07f7195d07ee8d757c5dfa40b1a41a984b4"
-    },
-    {
       "path": "host/fxlog.py",
       "bytes": 1257,
       "sha256": "c70acfac3fedfe281f75e25265c9aa7cc486648da079eca49766c05c77b3c606"
@@ -370,16 +325,6 @@
       "path": "host/generate_z8_diag_bindings.py",
       "bytes": 2366,
       "sha256": "fb1cf53edf891d98aa315a11ba21b1e3e98292fcaf0b7498fa9e56a4c8f0813d"
-    },
-    {
-      "path": "host/inspect_c110_display_abi.py",
-      "bytes": 4905,
-      "sha256": "f47752e07176a27252635dc89d51a6bd39e2e3d18cf44ba62b07188a29737365"
-    },
-    {
-      "path": "host/inspect_c110_file_abi.py",
-      "bytes": 2390,
-      "sha256": "f85f88e558238c9e514d71768c09439c337e4ee8f70c5abb7f7afafbd5c47869"
     },
     {
       "path": "host/linux_debug.py",
@@ -395,16 +340,6 @@
       "path": "host/module_header.py",
       "bytes": 4972,
       "sha256": "a4aa528d76bb401a43031903e14400d460cffe22f0ad02f51ae565a4e0a37ca3"
-    },
-    {
-      "path": "host/native_binding_check.py",
-      "bytes": 1985,
-      "sha256": "bd8c8b7a4c57bd8ee7e8c834c5e4c7fe59aafef08c2fcd9ee9b0dd12f9838d2f"
-    },
-    {
-      "path": "host/native_binding_inventory.py",
-      "bytes": 1498,
-      "sha256": "5d54f8d0319e6084700b16e78c3bae54f25b2c0e1f998846c36f15b4e276ddd6"
     },
     {
       "path": "host/pack_module.py",
@@ -435,11 +370,6 @@
       "path": "host/ptp_contract.py",
       "bytes": 2510,
       "sha256": "c671e28c3c196321f9498bdefc56518f79b4c2c9c82228ce5d2cb2916e7fd750"
-    },
-    {
-      "path": "host/ptp_event_trace.py",
-      "bytes": 29952,
-      "sha256": "cd60a46ec2e2f8e660cda163e462758c04e129026699a51198a5b7d3ccadd696"
     },
     {
       "path": "host/ptp_frame_sample.py",
@@ -502,11 +432,6 @@
       "sha256": "5d9de2be336d9484daef9cdb2f5f835b3348fbcc56f5589e0d02d062da95cf9e"
     },
     {
-      "path": "host/release_exact.py",
-      "bytes": 4037,
-      "sha256": "73486af87dd7977f2fdd3ccd8c9d743fb0e86877b0f15a4562d12bd538c6ac39"
-    },
-    {
       "path": "host/repack.py",
       "bytes": 8503,
       "sha256": "1f5fe408e4dae714ecc2fe4b14549dba24b68dfc0adf185b1454a2af8d789574"
@@ -515,11 +440,6 @@
       "path": "host/repack_wlm_records.py",
       "bytes": 4383,
       "sha256": "815428b7bd4348362575d4de3bf81453d987d5762c162629fb792b661233a439"
-    },
-    {
-      "path": "host/target_c110.py",
-      "bytes": 2236,
-      "sha256": "768e929c0f8275da57f162f15314fb086af11ea7eb7c32cc7f18f5cfe1487078"
     },
     {
       "path": "host/validate_z8_diag.py",
@@ -692,21 +612,6 @@
       "sha256": "e10e1bf984702ae306dfffe50ecc761c5163bf6909e7e1fac8488c8a0317eeaa"
     },
     {
-      "path": "host/z9_update_codec.py",
-      "bytes": 4321,
-      "sha256": "80d8e88c0cdf83ceb666e27ffd72a80140d569f60a2fe41ea8d6c4204249a112"
-    },
-    {
-      "path": "host/z9_update_envelope.py",
-      "bytes": 2359,
-      "sha256": "1df272e985effc1d9c4306da633bee23faa5e87275ff9636826c70426a702d03"
-    },
-    {
-      "path": "host/zr_plain_container.py",
-      "bytes": 5968,
-      "sha256": "6ed94c22c9d0e774882ec5b1bc31ee65337fc783b307d1661dea6c5b621ad430"
-    },
-    {
       "path": "include/fenestra.h",
       "bytes": 4220,
       "sha256": "b9404d88f77467ca36610443458b6a09d45d8edf1f7572a766c112531f344a6f"
@@ -745,71 +650,6 @@
       "path": "include/fenestra_bus_sdk.h",
       "bytes": 2680,
       "sha256": "383ea43bde8213984473a7600d9d635dcc0680b9bda70ea6cceef1ea4b6b32b4"
-    },
-    {
-      "path": "include/fenestra_c110_capture.h",
-      "bytes": 909,
-      "sha256": "5b35152825e1c4219955e173735adec537f30eb19c555f9d3a72faabb92af092"
-    },
-    {
-      "path": "include/fenestra_c110_capture_hooks.h",
-      "bytes": 2424,
-      "sha256": "3bb985a29e69299533fe0720734860fe230074264d61e581f0634a91d44e7695"
-    },
-    {
-      "path": "include/fenestra_c110_capture_menu.h",
-      "bytes": 2495,
-      "sha256": "bb8cbd7baca1dbe92fb8f090099d4210a1d41a3402e6446520e30f48b7d5a179"
-    },
-    {
-      "path": "include/fenestra_c110_capture_quick.h",
-      "bytes": 1697,
-      "sha256": "48c3190079eedd818cf7afb76b2487f7914f75211cec3285eabc475ce87bc010"
-    },
-    {
-      "path": "include/fenestra_c110_demo.h",
-      "bytes": 1406,
-      "sha256": "7dbbae36e0adb7a2c25d8d1049848f8fbf82583ea44686416d9f8e01d4616ada"
-    },
-    {
-      "path": "include/fenestra_c110_display.h",
-      "bytes": 1412,
-      "sha256": "74b5322047d691becbc829c820203fbc8c7540d2c47181aae19161d27d5287a3"
-    },
-    {
-      "path": "include/fenestra_c110_observation.h",
-      "bytes": 728,
-      "sha256": "c4e0c0fb59cd120c46900ecf4b7cec05109c98b27060bd13a342c937a7aa0af8"
-    },
-    {
-      "path": "include/fenestra_c110_panic.h",
-      "bytes": 241,
-      "sha256": "6e67060fb17488bf2e48c316ccc7c7df6f51d4ad6a39af9cf973b93c1e82a960"
-    },
-    {
-      "path": "include/fenestra_c110_rtos.h",
-      "bytes": 1033,
-      "sha256": "57f657c751742e3c1360c06b53b347c8c9dc7d5da141e667209d0843b318c782"
-    },
-    {
-      "path": "include/fenestra_c110_scene.h",
-      "bytes": 537,
-      "sha256": "3c99d6a58df4aa15b0a8617820f0540e90012667ed00c56ad248b0ddf3ba55bc"
-    },
-    {
-      "path": "include/fenestra_c110_services.h",
-      "bytes": 1294,
-      "sha256": "1afe82bad790e42510eeeb4e9ba42dda80cf94b61b3337bb985c8fe251390e6d"
-    },
-    {
-      "path": "include/fenestra_c110_startup.h",
-      "bytes": 1142,
-      "sha256": "39a2727fd029111862c902aee2c0113de0ca9f72adf3b11dc60199c7f1b6c0d6"
-    },
-    {
-      "path": "include/fenestra_c110_usb.h",
-      "bytes": 397,
-      "sha256": "c2bff3bc09dfb24a2b21d2a8fc62a75835b4d61b48cd7655993835c5e5cb838b"
     },
     {
       "path": "include/fenestra_canvas.h",
@@ -1677,11 +1517,6 @@
       "sha256": "e4aa18db805ddebc41506567be5e9a3dc682d53c02521b70924d5b0ba6c1a699"
     },
     {
-      "path": "releases/r3.json",
-      "bytes": 1420,
-      "sha256": "b4f9eb2a50afb6add58c552c4bcd18f7d86f9d1c999012d944d659c7e81f21e5"
-    },
-    {
       "path": "requirements-host.txt",
       "bytes": 83,
       "sha256": "136c896fb866366910a99ea2465d661860e75904aa27e957cb6d4b45ab71d0ee"
@@ -2227,356 +2062,6 @@
       "sha256": "5ba1da9068d4ba16118b8449a9e677b6ee3dd9efa004530ceee419ccaed169dd"
     },
     {
-      "path": "src/platform/z9_c532/address_space.c",
-      "bytes": 3400,
-      "sha256": "cce95cff716cd405b8bee9f0ba320fa8aa0291acdb03604d8fc910d2196f2121"
-    },
-    {
-      "path": "src/platform/z9_c532/address_space.h",
-      "bytes": 1032,
-      "sha256": "6a970e8d5aaabe15f8f267d369cebba8e3f93fae3ca5a5988b0b190da6555c0b"
-    },
-    {
-      "path": "src/platform/z9_c532/card.c",
-      "bytes": 2441,
-      "sha256": "7f1a11cdc1f3a8bb8f2ce4cb7944d52e92c8e30c2b9d53a762698cebd328d58e"
-    },
-    {
-      "path": "src/platform/z9_c532/card.h",
-      "bytes": 334,
-      "sha256": "35d92b3d21c70b61a472c53c90bd0f9ee8f8946af268536daebb781c8b7426da"
-    },
-    {
-      "path": "src/platform/z9_c532/display_profile.c",
-      "bytes": 2890,
-      "sha256": "d4cd5eab05d705271dba509c13d9afd46f7cc6533273369cd2d03fc1ac1bd1f2"
-    },
-    {
-      "path": "src/platform/z9_c532/exec_context.c",
-      "bytes": 2043,
-      "sha256": "a1bedf7d56c78c19ae014d5275dc4144fffdef5012052992e10256ab7d5bb0e9"
-    },
-    {
-      "path": "src/platform/z9_c532/exec_context.h",
-      "bytes": 2161,
-      "sha256": "613ccd77454d627f199a820bdfceb525c998b5b8eac4ca43242cc7f5283443f5"
-    },
-    {
-      "path": "src/platform/z9_c532/menu.c",
-      "bytes": 62423,
-      "sha256": "2e885ba05782489005b70045a381d3bbcefb2b4daaad81f409160a61e4678a62"
-    },
-    {
-      "path": "src/platform/z9_c532/menu_data.h",
-      "bytes": 1853,
-      "sha256": "16d180c9baa36a1236e31ddf13edd42f826f18bfe088919d85cb06f2577ea878"
-    },
-    {
-      "path": "src/platform/z9_c532/module_session.c",
-      "bytes": 14543,
-      "sha256": "e2b0df89c41981b65f1e5f25638357588c5824bf359e5f641243827ab2d454be"
-    },
-    {
-      "path": "src/platform/z9_c532/module_session.h",
-      "bytes": 2982,
-      "sha256": "a64b3afed6750a73fe2931970e0d8ab3d26ceec39ee530854a547a93db2df303"
-    },
-    {
-      "path": "src/platform/z9_c532/module_stage.c",
-      "bytes": 3460,
-      "sha256": "fc8b632a4d8da34c899a510e3973b2aea3b7104fbdacff55b31293d709a3a7c2"
-    },
-    {
-      "path": "src/platform/z9_c532/module_stage.h",
-      "bytes": 1161,
-      "sha256": "5750708be21b000026ceef9261976d4da42b77e9098149dfe2e28d240f0451a3"
-    },
-    {
-      "path": "src/platform/z9_c532/module_worker.c",
-      "bytes": 13761,
-      "sha256": "b15319f3fad4af1d0bd545e356c60f5a395f2fb89fe4ea6516c51e5ce69811a0"
-    },
-    {
-      "path": "src/platform/z9_c532/module_worker.h",
-      "bytes": 1958,
-      "sha256": "09acfd5ce57c1a69d4521017bbcec9d221c4f035f29460e57ad0a5fa92b35e9c"
-    },
-    {
-      "path": "src/platform/z9_c532/private_call.S",
-      "bytes": 5825,
-      "sha256": "a221edb694e03d528d7482297b5626eb3f7e349a1e328183fd483a1d57f42dd2"
-    },
-    {
-      "path": "src/platform/z9_c532/ptp.c",
-      "bytes": 3101,
-      "sha256": "88ccf811f95c6ecd19ebb314b31c88dd84202a2bb9b4b673fa554e179702c0e0"
-    },
-    {
-      "path": "src/platform/z9_c532/ptp.h",
-      "bytes": 219,
-      "sha256": "2062aa589e98f8c5ca81f4ae5e31c58d5a722abe3cfff4e4de360e0723b77a8b"
-    },
-    {
-      "path": "src/platform/z9_c532/ptp_trampoline.S",
-      "bytes": 735,
-      "sha256": "995bedd657ccb67d35acb851f3eb96a32666e643b3471fd68f83ff59c042344e"
-    },
-    {
-      "path": "src/platform/z9_c532/rtos.c",
-      "bytes": 540,
-      "sha256": "3ac0378dbe8dd0ff63c04d593357374ed5659d8fad66149dfffad4f7625b05c7"
-    },
-    {
-      "path": "src/platform/z9_c532/rtos_printf.S",
-      "bytes": 341,
-      "sha256": "738cdbc00960315cefae99bf8286e4be0875ee417d6473509caae025b808fa12"
-    },
-    {
-      "path": "src/platform/z9_c532/services.c",
-      "bytes": 945,
-      "sha256": "ccb7a248afb4114629eac08a7cc727ebeb5c7dc2ab23d5c3017f5bf6462cf8e1"
-    },
-    {
-      "path": "src/platform/z9_c532/services.h",
-      "bytes": 480,
-      "sha256": "341479927b747a128f7ada1288828475773c3d0d7c7d6b3a15d6fdb402920661"
-    },
-    {
-      "path": "src/platform/z9_c532/startup_files.c",
-      "bytes": 725,
-      "sha256": "b032d990ee8fa53e58c48a4eac00736c3e3be2d38912a010bd80f94f26846e59"
-    },
-    {
-      "path": "src/platform/z9_c532/startup_trampoline.S",
-      "bytes": 407,
-      "sha256": "a6d87e3d7b1a523d6e3099812d0f452266baa7d7110be1d59bcf0ed302101d21"
-    },
-    {
-      "path": "src/platform/z9_c532/task.c",
-      "bytes": 1704,
-      "sha256": "ccc7c3de25c4820945389a9c734be08318cfede59d71f708d338290eb2060e3b"
-    },
-    {
-      "path": "src/platform/z9_c532/task.h",
-      "bytes": 735,
-      "sha256": "278ad2dd06353db5ec6fb76d15111f9858844a6154ac0ae562924f9d7e1b6820"
-    },
-    {
-      "path": "src/platform/z9_c532/ui_dispatch_profile.c",
-      "bytes": 194,
-      "sha256": "420630237ae79c922c7c12f925356a2354470594714314a52a1ea6b7f6d1cbc8"
-    },
-    {
-      "path": "src/platform/z9_c532/usb_debug.c",
-      "bytes": 1130,
-      "sha256": "b8840b7cbe8bb0a47ccaf1c906e8e03aecec6af89d5d87717e9dcae7d2882fc3"
-    },
-    {
-      "path": "src/platform/z9_c532/user_call.S",
-      "bytes": 2802,
-      "sha256": "a0869c8ed868287d3852812eead93b784e8e4f4583e45963339c7b200d41b4da"
-    },
-    {
-      "path": "src/platform/zr_c110/capture_hooks.c",
-      "bytes": 14710,
-      "sha256": "080882bc56c828c5626bee33c822deb63ea29c51fddc753df2e7e221a50922a5"
-    },
-    {
-      "path": "src/platform/zr_c110/capture_menu.c",
-      "bytes": 22745,
-      "sha256": "e5b41800cec49c266bc5779cfb6a9d7d4ad2b0767fae1b26e8b82342b30970db"
-    },
-    {
-      "path": "src/platform/zr_c110/capture_projection.c",
-      "bytes": 455,
-      "sha256": "282c8eb8efe19cd6542e7c3d19999094f96546667edabd61922c0457ee41f699"
-    },
-    {
-      "path": "src/platform/zr_c110/capture_quick.c",
-      "bytes": 13425,
-      "sha256": "c703c367badf7e897fe0620b7f5760334144d678afe3f999a33e36108dd73c88"
-    },
-    {
-      "path": "src/platform/zr_c110/demo_worker.c",
-      "bytes": 68114,
-      "sha256": "d69252f8e18c71cfa9c1a9c25bf8c479b08612dcafe3a07362523f682a83c500"
-    },
-    {
-      "path": "src/platform/zr_c110/display.c",
-      "bytes": 8894,
-      "sha256": "1cbc2c93d4a8e6051e150db9fbf30794b664f5c56a35688fde63f13f913ff375"
-    },
-    {
-      "path": "src/platform/zr_c110/display_profile.c",
-      "bytes": 2890,
-      "sha256": "533105db50cee4c81845c7e4c9a841e2cb645338a37777cdcbc5ffc470535e7e"
-    },
-    {
-      "path": "src/platform/zr_c110/event_trace.c",
-      "bytes": 13078,
-      "sha256": "d2e347d08172c2008f6f960766b02c279dcb1b1c38235ae9e5e5984e3b958f90"
-    },
-    {
-      "path": "src/platform/zr_c110/event_trace.h",
-      "bytes": 1915,
-      "sha256": "56c0cf9d5e61c3880051874fd2811895ef0a60b37e9ce9d246fde3113aa29be9"
-    },
-    {
-      "path": "src/platform/zr_c110/event_trace_native.c",
-      "bytes": 17022,
-      "sha256": "375be47b21deb3a6ca3bf5fd658f224426df543e30ae4b1d4b05ddfe6702fa6a"
-    },
-    {
-      "path": "src/platform/zr_c110/event_trace_native.h",
-      "bytes": 644,
-      "sha256": "94db8e9011d5d033a3b610ec551899514a27ae90aed4afbcce644a29ed618a0b"
-    },
-    {
-      "path": "src/platform/zr_c110/frame_debug.c",
-      "bytes": 9960,
-      "sha256": "90be6454be964e429a0db8365bec86ef0fe1ff2048db4d340361542102eca51f"
-    },
-    {
-      "path": "src/platform/zr_c110/frame_sample.h",
-      "bytes": 8443,
-      "sha256": "a17d91b9b150850097ad71de2ee70ad42d71070eef356d639426083dc5c00675"
-    },
-    {
-      "path": "src/platform/zr_c110/frame_sample_native.h",
-      "bytes": 453,
-      "sha256": "4e2077df9ac9373bcc90d5b58345749f99dc50874ba86e691b2b4f217643ccdd"
-    },
-    {
-      "path": "src/platform/zr_c110/menu.c",
-      "bytes": 68791,
-      "sha256": "1b86df2487ac4dc5bf175b6c89592a9cb17f45f9cf95bf5bd904ae76a52976cd"
-    },
-    {
-      "path": "src/platform/zr_c110/observation.c",
-      "bytes": 7946,
-      "sha256": "5c61cff4e6b3dda49ab76a7c45aa66c8a0577966e9c70836b2e41fa6ac39ef91"
-    },
-    {
-      "path": "src/platform/zr_c110/original_text.S",
-      "bytes": 308,
-      "sha256": "3c04bbf6b4baa27f27efebd2504f7ec76b4e69d0f7e53374c3ef5b405a7ac27c"
-    },
-    {
-      "path": "src/platform/zr_c110/panic.c",
-      "bytes": 163,
-      "sha256": "28196e5f48f4654014950dce036b251c376f20eb93d4720d3eb17d1c66fce889"
-    },
-    {
-      "path": "src/platform/zr_c110/private_call.S",
-      "bytes": 5610,
-      "sha256": "f20b15876d88d3a854e49abdabb2f3d78add970b1d21c316e360e5d0230ef00c"
-    },
-    {
-      "path": "src/platform/zr_c110/ptp.c",
-      "bytes": 3578,
-      "sha256": "2e2b389becf11f807f9c71cac871f23011e69c033dee10ab867a9288b0220dc3"
-    },
-    {
-      "path": "src/platform/zr_c110/ptp_device_info.c",
-      "bytes": 275,
-      "sha256": "ff1b0afa830e670a306c90ce01a05f3cc7deaea7d05381b05b9c63777b1b2d9e"
-    },
-    {
-      "path": "src/platform/zr_c110/ptp_trampoline.S",
-      "bytes": 851,
-      "sha256": "a8064caaa1a5deeff38a5b4e99f1a721a10237d2ca038317938fcee6ca1a2f8e"
-    },
-    {
-      "path": "src/platform/zr_c110/rtos_debug.c",
-      "bytes": 770,
-      "sha256": "82661a801fa9c7214602a2a2e154b4b0995b884444a9700c96021980c5d31494"
-    },
-    {
-      "path": "src/platform/zr_c110/rtos_printf.S",
-      "bytes": 600,
-      "sha256": "ef608ab38a818819516b6f15f7024934d330d3adf05bc5689110db051aeab8ba"
-    },
-    {
-      "path": "src/platform/zr_c110/rtos_shell.c",
-      "bytes": 1032,
-      "sha256": "c0c0512e88447a9b0e16b26b5ca753d54d2d1a6cf49fe9550cfcbcbb7ce97396"
-    },
-    {
-      "path": "src/platform/zr_c110/scene.c",
-      "bytes": 1338,
-      "sha256": "17357aa182d94813696bb243abec97294bc2baf70b7577943058f25dcbce31c5"
-    },
-    {
-      "path": "src/platform/zr_c110/sensor_trace.c",
-      "bytes": 12285,
-      "sha256": "44eba596b883b649652b438a0f9a999ea5877eabcb18bd2963470a29a35632e8"
-    },
-    {
-      "path": "src/platform/zr_c110/sensor_trace.h",
-      "bytes": 1901,
-      "sha256": "d6da1a2ea3d194ca0d188eb3a712a9cb180b520a6e2a9882de17994004d747f4"
-    },
-    {
-      "path": "src/platform/zr_c110/sensor_trace_gate.S",
-      "bytes": 2459,
-      "sha256": "1c15ec0021d4414576cbd62eb88d5d602b9589e1b594e2638b29d2b55199746a"
-    },
-    {
-      "path": "src/platform/zr_c110/sensor_trace_native.c",
-      "bytes": 4582,
-      "sha256": "866eb000b10dbf4cb7f142391d13504afebfcd28e02817822fcf9b24142dee3e"
-    },
-    {
-      "path": "src/platform/zr_c110/sensor_trace_native.h",
-      "bytes": 740,
-      "sha256": "c2f815ed0c823d8d2e869ef80eabc7a8dc2116303324fa2dcf9d524f1ef1182c"
-    },
-    {
-      "path": "src/platform/zr_c110/services.c",
-      "bytes": 16673,
-      "sha256": "b0876c9201f0611e54ad112fd2225358ab6db935ba6342fa941f3d48bd781458"
-    },
-    {
-      "path": "src/platform/zr_c110/startup.c",
-      "bytes": 7443,
-      "sha256": "8101601f79739ceaeae39ab199a452a9711b6993791b08563cb8e9c8e2aae536"
-    },
-    {
-      "path": "src/platform/zr_c110/startup_files.c",
-      "bytes": 944,
-      "sha256": "f0382ad47adb4e49160a7587c6b4db0ffcea37272af2a8ba84620355056f24ad"
-    },
-    {
-      "path": "src/platform/zr_c110/startup_trampoline.S",
-      "bytes": 425,
-      "sha256": "844865a400191a88c28ce0fc7f0aca2ab3d7eec9c8a1840c023a5c2e7cc57ad3"
-    },
-    {
-      "path": "src/platform/zr_c110/text.c",
-      "bytes": 3311,
-      "sha256": "f253b60749fc706dec6759ccb1adee136e01ea9e5c232b883c8f2a5424eeb92c"
-    },
-    {
-      "path": "src/platform/zr_c110/ui_dispatch_profile.c",
-      "bytes": 194,
-      "sha256": "78134c8ab3f83881cac361306c81545e1d011118e9e099eb3661cec79fdfdccb"
-    },
-    {
-      "path": "src/platform/zr_c110/usb_debug.c",
-      "bytes": 1501,
-      "sha256": "7a5db0b3c1004a374ccbfd790003749d2a460448865651f4539956020fb91a28"
-    },
-    {
-      "path": "src/platform/zr_c110/user_call.S",
-      "bytes": 2815,
-      "sha256": "b31af5c6fa6c5e72027fdd39568cce945b8417a7e0cda9d9fdb00ec8e6d59247"
-    },
-    {
-      "path": "src/platform/zr_c110/vg_call.S",
-      "bytes": 215,
-      "sha256": "893180da33d35592f726859e58db8a4ab813614f1cc9d08cd5e6cdd4e26ce5aa"
-    },
-    {
       "path": "src/platform_native.c",
       "bytes": 8534,
       "sha256": "5c163b7ef90d0bd9b2e10734154a661be5d937c6b8fa2e9e39adfafc649089c9"
@@ -2715,11 +2200,6 @@
       "path": "targets/nikon-z8-c311.json",
       "bytes": 8005,
       "sha256": "944e95bed8a665076be854e8cae51f57c99e8147b9522c95d78d4f79cdab83f3"
-    },
-    {
-      "path": "targets/nikon-zr.json",
-      "bytes": 256,
-      "sha256": "13144d6ba5907f98533c3e378b54b2de5f4bae79baba8f8d883cb382e214f933"
     },
     {
       "path": "targets/z8-c311-native.json",
@@ -2920,11 +2400,6 @@
       "path": "tests/test_rear_color_neon.py",
       "bytes": 7202,
       "sha256": "f93f0bdbfb059f0c3f47afb1414f3a9aa88a43e393a315f29f2802471c7d3850"
-    },
-    {
-      "path": "tests/test_release_exact.py",
-      "bytes": 2705,
-      "sha256": "a9b2c40f2c66d663a04de69ecfad7df907db9a0434af7f12594cafcdd8746436"
     },
     {
       "path": "tests/test_suite_video.c",
