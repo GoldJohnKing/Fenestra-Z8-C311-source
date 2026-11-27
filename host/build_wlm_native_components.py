@@ -220,7 +220,7 @@ def component_capsule(stock,recipe,owner,controls=None,*,foundation,peer_spans=(
  return encode(patches,int.from_bytes(identity[:8],'little')or 1,dependency,controls['entry']if controls else 0)
 
 
-def verify_collection(stock,recipe,components):
+def verify_collection(stock,recipe,components,peer_spans=()):
  destinations=[];records=[]
  for owner,blob in components.items():
   decoded=decode(blob)
@@ -228,6 +228,11 @@ def verify_collection(stock,recipe,components):
    address=row.address;old=row.old;new=row.new
    destinations.append((address,address+len(new)));records.append((address,old,new,owner))
  _spans_disjoint(destinations,'selected component destination')
+ for address,old,new,owner in records:
+  end=address+len(new)
+  for begin,stop in peer_spans:
+   if address<stop and begin<end:
+    raise ValueError(f'{owner} record at {address:#x}+{len(new):#x} overlaps peer destination {begin:#x}-{stop:#x}')
  records.sort()
  starts=[r[0] for r in records]
  for window in recipe.windows:
@@ -304,7 +309,7 @@ def _create_catalog(firmware,controls_root,output,*,foundation_path=FOUNDATION,p
    if key in variants and variants[key]['capsule']!=blob:raise ValueError('component changes with unrelated installed plugin: '+owner)
    variants[key]=dict(mask=selector_mask,value=value,capsule=blob)
    collection[owner]=blob
-  verification.append(dict(mask=mask,**verify_collection(stock,recipe,collection),**locale_evidence))
+  verification.append(dict(mask=mask,**verify_collection(stock,recipe,collection,peer_spans=peers),**locale_evidence))
   if mask==31:full_recipe=recipe.metadata()
  locale_audit=audit.verify()
  if len({canonical(v)for v in layouts.values()})!=1:raise ValueError('locale descriptor unexpectedly needs conditional entry ELF')
