@@ -53,8 +53,8 @@
     },
     {
       "path": "Z8-PORT-INVENTORY.json",
-      "bytes": 56855,
-      "sha256": "9533a1bb1238992d6a8b5ee1ec5d2c3b60f52254854c4324261ff747aa94ef41"
+      "bytes": 57796,
+      "sha256": "c0d08109262ce07f7c669297c5bf4a20e20d0a55ac2e694c1f2e39e1a5f96ba1"
     },
     {
       "path": "docs/api-reference.md",
@@ -2207,6 +2207,41 @@
       "sha256": "eb68afc59cbdc8491ad350a796d3f8cc743019b4a8952308f452f1f053389bf1"
     },
     {
+      "path": "tests/data/golden-z8-native/bindings.json",
+      "bytes": 24551,
+      "sha256": "988ea36a27803d5bbe975d002e5314aecc64631aa2c06ecfed9fe53647ae5339"
+    },
+    {
+      "path": "tests/data/golden-z8-native/card-capacity.json",
+      "bytes": 224,
+      "sha256": "9ac2fb3f6ef31c1ffa02328742b5a3844d77b283f9df0d8cbd41e03f9a91e5cc"
+    },
+    {
+      "path": "tests/data/golden-z8-native/core-roots.json",
+      "bytes": 104,
+      "sha256": "706a4d27209191af94881b16ec018e5b1889375dac93ddb3409187405331933b"
+    },
+    {
+      "path": "tests/data/golden-z8-native/platform-bindings.h",
+      "bytes": 17237,
+      "sha256": "0a750805054f4cdb17dc5eb19897200e87498dfa27717ed816eaef417878696b"
+    },
+    {
+      "path": "tests/data/golden-z8-native/profile.json",
+      "bytes": 4275,
+      "sha256": "c1b5727b70f61ab573991ca7cf43fb825aeee3b9c7b9882e4449ac958782fe74"
+    },
+    {
+      "path": "tests/data/golden-z8-native/z8-full-bindings.h",
+      "bytes": 29811,
+      "sha256": "4506f85e2500d458753dcd5cecf14d1679b78d873daafa9daba8bef6b983b405"
+    },
+    {
+      "path": "tests/data/golden-z8-native/z8-full-ui.h",
+      "bytes": 1517,
+      "sha256": "1550ec01b37327288d3c108066a5358b57f79f61f77ce7c541628829f0344064"
+    },
+    {
       "path": "tests/test_capsule.c",
       "bytes": 20341,
       "sha256": "7f6e7024a1eea7bad0b94eb8ed5920417130095b29eb9ba27b0de435ee95beec"
@@ -2520,6 +2555,11 @@
       "path": "tests/test_z8_native_capsule.py",
       "bytes": 3061,
       "sha256": "470f118d8654efb30243af787814c9792fdd74103fd50c0db5d4a1cc833541df"
+    },
+    {
+      "path": "tests/test_z8_native_golden.py",
+      "bytes": 2348,
+      "sha256": "b6f93fd1811acead13845542c6e32bbba8f2e6c4b2e67e06aef9a725f8711927"
     },
     {
       "path": "tests/test_z8_native_profile.py",

@@ -1,0 +1,133 @@
+{
+  "model": "Nikon Z8",
+  "version": "C 3.11",
+  "bytes": 81807709,
+  "sha256": "2b43a31c9de838f84b12416de4348a7004e65be07f853ec56ec2b10f3a8e3853",
+  "module_identity": "2b43a31c9de838f84b12416de4348a7004e65be07f853ec56ec2b10f3a8e3853",
+  "functions": {
+    "rtos.memory.allocate": 1087554568,
+    "rtos.task.create": 1075335268,
+    "rtos.task.resume": 1075336672,
+    "rtos.task.delay": 1075346176,
+    "camera.card.open": 1076745464,
+    "camera.card.read": 1076745928,
+    "camera.card.close": 1076745560,
+    "camera.card.seek64": 1076746472,
+    "camera.menu.page.get": 1077786260,
+    "camera.menu.text.get": 1077076272,
+    "camera.ui.editor.init": 1080096088,
+    "camera.ui.editor.read": 1080104532,
+    "camera.ui.editor.insert-byte": 1080110068,
+    "camera.ui.editor.delete-byte": 1080104888,
+    "camera.ui.editor.hit": 1080110488,
+    "camera.ui.text.measure": 1077011504,
+    "camera.ui.text.align": 1077877188,
+    "camera.ui.bounds.get": 1077011212,
+    "camera.ui.bounds.set": 1077011112,
+    "camera.card.directory.open": 1076747372,
+    "camera.card.directory.next": 1076747548,
+    "camera.card.directory.close": 1076747628,
+    "camera.card.rename": 1076746748,
+    "camera.card.write": 1076746124,
+    "rtos.memory.release": 1087554632,
+    "rtos.mmu.map": 1075243880,
+    "rtos.mmu.unmap": 1075243936,
+    "rtos.mmu.protect": 1075243788,
+    "rtos.mmu.context.map": 1075260296,
+    "rtos.mmu.context.unmap": 1075258240,
+    "rtos.mmu.context.protect": 1075261888,
+    "rtos.mmu.context.walk": 1075258888,
+    "rtos.mmu.context.translate": 1075261592,
+    "rtos.mmu.context.attributes": 1075261700,
+    "rtos.mmu.translate": 1075244708,
+    "rtos.mmu.attributes": 1075245300,
+    "rtos.mmu.mapped": 1075245244,
+    "rtos.mmu.invalidate": 1075245432,
+    "rtos.mmu.invalidate-all": 1075245520,
+    "rtos.irq.register": 1075235060,
+    "rtos.irq.register-affinity": 1075235096,
+    "rtos.irq.unregister": 1075235128,
+    "rtos.irq.disable": 1075235268,
+    "rtos.irq.enable": 1075235300,
+    "rtos.irq.status": 1075235332,
+    "rtos.irq.priority-levels": 1075235448,
+    "rtos.irq.limit": 1075235496,
+    "rtos.irq.priority.get": 1075235520,
+    "rtos.irq.priority.set": 1075235620,
+    "rtos.irq.trigger.get": 1075235656,
+    "rtos.irq.trigger.set": 1075235740,
+    "rtos.irq.pending.set": 1075235884,
+    "rtos.irq.pending.clear": 1075235816,
+    "rtos.irq.pending.is-set": 1075235952,
+    "rtos.irq.affinity.set": 1075236216,
+    "rtos.irq.affinity.get": 1075236292,
+    "rtos.mutex.create": 1075312860,
+    "rtos.mutex.delete": 1075313360,
+    "rtos.mutex.lock": 1075313956,
+    "rtos.mutex.try-lock": 1075314692,
+    "rtos.mutex.lock-timeout": 1075315192,
+    "rtos.mutex.unlock": 1075316108,
+    "rtos.spinlock.init": 1075264412,
+    "rtos.spinlock.try-lock": 1075264608,
+    "rtos.spinlock.unlock": 1075264772,
+    "rtos.semaphore.create": 1075318352,
+    "rtos.semaphore.delete": 1075318828,
+    "rtos.semaphore.signal": 1075319272,
+    "rtos.semaphore.signal-irq": 1075319780,
+    "rtos.semaphore.wait": 1075320268,
+    "rtos.semaphore.poll": 1075320672,
+    "rtos.semaphore.wait-timeout": 1075320960,
+    "rtos.context.is-irq": 1075328144,
+    "rtos.event.create": 1075294804,
+    "rtos.event.delete": 1075295264,
+    "rtos.event.set": 1075295708,
+    "rtos.event.set-irq": 1075296156,
+    "rtos.event.clear-keep": 1075296604,
+    "rtos.event.clear-keep-irq": 1075296884,
+    "rtos.event.wait": 1075298368
+  },
+  "tables": {
+    "camera.ui.editor.template": [
+      42992686272,
+      96
+    ],
+    "rtos.irq.controller": [
+      43028650016,
+      9016
+    ],
+    "rtos.mmu.context": [
+      43028679936,
+      88
+    ],
+    "camera.menu.page-roots": [
+      43002843336,
+      56
+    ],
+    "camera.locale.font-root": [
+      42999131200,
+      8
+    ]
+  },
+  "native_pages": {
+    "first": 79691040,
+    "stop": 1676,
+    "kinds": {
+      "2": 1360,
+      "0": 3,
+      "3": 131,
+      "5": 181
+    }
+  },
+  "abi_evidence": [
+    "host/z8_ui_profile.py",
+    "host/verify_z8_native_abi.py",
+    "host/verify_z8_core.py",
+    "host/verify_native_namespace.py"
+  ],
+  "port_scope": "complete-native-core",
+  "physical_qualified": false,
+  "runtime_ready": false,
+  "blockers": [
+    "Physical camera qualification remains outstanding."
+  ]
+}

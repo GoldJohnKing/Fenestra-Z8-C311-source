@@ -1,0 +1,944 @@
+{
+  "schema": "fenestra.named-platform/v1",
+  "target": "z8-c311",
+  "model": "Nikon Z8",
+  "version": "C 3.11",
+  "application_sha256": "2b43a31c9de838f84b12416de4348a7004e65be07f853ec56ec2b10f3a8e3853",
+  "module_identity": "2b43a31c9de838f84b12416de4348a7004e65be07f853ec56ec2b10f3a8e3853",
+  "bindings": [
+    {
+      "name": "rtos.memory.allocate",
+      "kind": "function",
+      "abi": "aapcs64-u64x8",
+      "address": "0x40d2c408",
+      "original": "f37bbfa908b987d20864a0f24801c0f2",
+      "version": 1
+    },
+    {
+      "name": "rtos.task.create",
+      "kind": "function",
+      "abi": "aapcs64-u64x8",
+      "address": "0x40185064",
+      "original": "ffc302d1fc6f05a9fa6706a9f85f07a9",
+      "version": 1
+    },
+    {
+      "name": "rtos.task.resume",
+      "kind": "function",
+      "abi": "aapcs64-u64x8",
+      "address": "0x401855e0",
+      "original": "f553bea9f37b01a928423bd5087d4092",
+      "version": 1
+    },
+    {
+      "name": "rtos.task.delay",
+      "kind": "function",
+      "abi": "aapcs64-u64x8",
+      "address": "0x40187b00",
+      "original": "f75bbda9f55301a9f37b02a928423bd5",
+      "version": 1
+    },
+    {
+      "name": "camera.card.open",
+      "kind": "function",
+      "abi": "aapcs64-u64x8",
+      "address": "0x402dd4f8",
+      "original": "f60f1df8f55301a9f37b02a916bb83d2",
+      "version": 1
+    },
+    {
+      "name": "camera.card.read",
+      "kind": "function",
+      "abi": "aapcs64-u64x8",
+      "address": "0x402dd6c8",
+      "original": "f963bca9f75b01a9f55302a9f37b03a9",
+      "version": 1
+    },
+    {
+      "name": "camera.card.close",
+      "kind": "function",
+      "abi": "aapcs64-u64x8",
+      "address": "0x402dd558",
+      "original": "f40f1ef8f37b01a914bb83d2145da0f2",
+      "version": 1
+    },
+    {
+      "name": "camera.card.seek64",
+      "kind": "function",
+      "abi": "aapcs64-u64x8",
+      "address": "0x402dd8e8",
+      "original": "f75bbda9f55301a9f37b02a917bb83d2",
+      "version": 1
+    },
+    {
+      "name": "camera.menu.page.get",
+      "kind": "function",
+      "abi": "aapcs64-u64x8",
+      "address": "0x403db694",
+      "original": "1f1800714801005408198ad26865a0f2",
+      "version": 1
+    },
+    {
+      "name": "camera.menu.text.get",
+      "kind": "function",
+      "abi": "aapcs64-u64x8",
+      "address": "0x4032e130",
+      "original": "098995d288ab99d2495ea0f22850a0f2",
+      "version": 1
+    },
+    {
+      "name": "camera.ui.editor.init",
+      "kind": "function",
+      "abi": "aapcs64-u64x8",
+      "address": "0x4060f558",
+      "original": "fc6fbaa9fa6701a9f85f02a9f65703a9",
+      "version": 1
+    },
+    {
+      "name": "camera.ui.editor.read",
+      "kind": "function",
+      "abi": "aapcs64-u64x8",
+      "address": "0x40611654",
+      "original": "f40f1ef8f37b01a914e192d2f466a0f2",
+      "version": 1
+    },
+    {
+      "name": "camera.ui.editor.insert-byte",
+      "kind": "function",
+      "abi": "aapcs64-u64x8",
+      "address": "0x40612bf4",
+      "original": "f40f1ef8f37b01a9f303002ae0030032",
+      "version": 1
+    },
+    {
+      "name": "camera.ui.editor.delete-byte",
+      "kind": "function",
+      "abi": "aapcs64-u64x8",
+      "address": "0x406117b8",
+      "original": "f37bbfa913e192d2f366a0f25301c0f2",
+      "version": 1
+    },
+    {
+      "name": "camera.ui.editor.hit",
+      "kind": "function",
+      "abi": "aapcs64-u64x8",
+      "address": "0x40612d98",
+      "original": "f75bbda9f55301a9f37b02a916e192d2",
+      "version": 1
+    },
+    {
+      "name": "camera.ui.text.measure",
+      "kind": "function",
+      "abi": "aapcs64-u64x8",
+      "address": "0x4031e430",
+      "original": "f40f1ef8f37b01a9f40300aaf30301aa",
+      "version": 1
+    },
+    {
+      "name": "camera.ui.text.align",
+      "kind": "function",
+      "abi": "aapcs64-u64x8",
+      "address": "0x403f19c4",
+      "original": "081840b91f01016b80000054e8030032",
+      "version": 1
+    },
+    {
+      "name": "camera.ui.bounds.get",
+      "kind": "function",
+      "abi": "aapcs64-u64x8",
+      "address": "0x4031e30c",
+      "original": "080c4178e90300aa2a4d40780b044079",
+      "version": 1
+    },
+    {
+      "name": "camera.ui.bounds.set",
+      "kind": "function",
+      "abi": "aapcs64-u64x8",
+      "address": "0x4031e2a8",
+      "original": "e90301aae80300322a4d40782b004079",
+      "version": 1
+    },
+    {
+      "name": "camera.card.directory.open",
+      "kind": "function",
+      "abi": "aapcs64-u64x8",
+      "address": "0x402ddc6c",
+      "original": "f553bea9f37b01a915bb83d2155da0f2",
+      "version": 1
+    },
+    {
+      "name": "camera.card.directory.next",
+      "kind": "function",
+      "abi": "aapcs64-u64x8",
+      "address": "0x402ddd1c",
+      "original": "f553bea9f37b01a915bb83d2155da0f2",
+      "version": 1
+    },
+    {
+      "name": "camera.card.directory.close",
+      "kind": "function",
+      "abi": "aapcs64-u64x8",
+      "address": "0x402ddd6c",
+      "original": "f40f1ef8f37b01a914bb83d2145da0f2",
+      "version": 1
+    },
+    {
+      "name": "camera.card.rename",
+      "kind": "function",
+      "abi": "aapcs64-u64x8",
+      "address": "0x402dd9fc",
+      "original": "f553bea9f37b01a915bb83d2155da0f2",
+      "version": 1
+    },
+    {
+      "name": "camera.card.write",
+      "kind": "function",
+      "abi": "aapcs64-u64x8",
+      "address": "0x402dd78c",
+      "original": "ff8301d1fb6b01a9f96302a9f75b03a9",
+      "version": 1
+    },
+    {
+      "name": "rtos.memory.release",
+      "kind": "function",
+      "abi": "aapcs64-u64x8",
+      "address": "0x40d2c448",
+      "original": "09b987d20964a0f24901c0f2e80300aa",
+      "version": 1
+    },
+    {
+      "name": "rtos.mmu.map",
+      "kind": "function",
+      "abi": "aapcs64-u64x8",
+      "address": "0x4016eb68",
+      "original": "0aa091d2aa96a0f24a01c0f2e80302aa",
+      "version": 1
+    },
+    {
+      "name": "rtos.mmu.unmap",
+      "kind": "function",
+      "abi": "aapcs64-u64x8",
+      "address": "0x4016eba0",
+      "original": "09a091d2a996a0f24901c0f2e80301aa",
+      "version": 1
+    },
+    {
+      "name": "rtos.mmu.protect",
+      "kind": "function",
+      "abi": "aapcs64-u64x8",
+      "address": "0x4016eb0c",
+      "original": "e80301aa4374011242012836e9fb9f52",
+      "version": 1
+    },
+    {
+      "name": "rtos.mmu.context.map",
+      "kind": "function",
+      "abi": "aapcs64-u64x8",
+      "address": "0x40172b88",
+      "original": "ff8302d1fc6f04a9fa6705a9f85f06a9",
+      "version": 1
+    },
+    {
+      "name": "rtos.mmu.context.unmap",
+      "kind": "function",
+      "abi": "aapcs64-u64x8",
+      "address": "0x40172380",
+      "original": "ffc301d1f96303a9f75b04a9f55305a9",
+      "version": 1
+    },
+    {
+      "name": "rtos.mmu.context.protect",
+      "kind": "function",
+      "abi": "aapcs64-u64x8",
+      "address": "0x401731c0",
+      "original": "ff0302d1fb6b03a9f96304a9f75b05a9",
+      "version": 1
+    },
+    {
+      "name": "rtos.mmu.context.walk",
+      "kind": "function",
+      "abi": "aapcs64-u64x8",
+      "address": "0x40172608",
+      "original": "08cc268b08010191df00007108b0889a",
+      "version": 1
+    },
+    {
+      "name": "rtos.mmu.context.translate",
+      "kind": "function",
+      "abi": "aapcs64-u64x8",
+      "address": "0x40173098",
+      "original": "ffc300d1f40b00f9f37b02a9f30302aa",
+      "version": 1
+    },
+    {
+      "name": "rtos.mmu.context.attributes",
+      "kind": "function",
+      "abi": "aapcs64-u64x8",
+      "address": "0x40173104",
+      "original": "ff8300d1f37b01a9f30302aa06008012",
+      "version": 1
+    },
+    {
+      "name": "rtos.mmu.translate",
+      "kind": "function",
+      "abi": "aapcs64-u64x8",
+      "address": "0x4016eea4",
+      "original": "e80301aa480100b409a091d2a996a0f2",
+      "version": 1
+    },
+    {
+      "name": "rtos.mmu.attributes",
+      "kind": "function",
+      "abi": "aapcs64-u64x8",
+      "address": "0x4016f0f4",
+      "original": "e80301aa480100b409a091d2a996a0f2",
+      "version": 1
+    },
+    {
+      "name": "rtos.mmu.mapped",
+      "kind": "function",
+      "abi": "aapcs64-u64x8",
+      "address": "0x4016f0bc",
+      "original": "fe0f1ff809a091d2a996a0f24901c0f2",
+      "version": 1
+    },
+    {
+      "name": "rtos.mmu.invalidate",
+      "kind": "function",
+      "abi": "aapcs64-u64x8",
+      "address": "0x4016f178",
+      "original": "082c40920801018b0900082a3f2d40f2",
+      "version": 1
+    },
+    {
+      "name": "rtos.mmu.invalidate-all",
+      "kind": "function",
+      "abi": "aapcs64-u64x8",
+      "address": "0x4016f1d0",
+      "original": "9f3f03d51f8308d59f3f03d5df3f03d5",
+      "version": 1
+    },
+    {
+      "name": "rtos.irq.register",
+      "kind": "function",
+      "abi": "aapcs64-u64x8",
+      "address": "0x4016c8f4",
+      "original": "080483d2a896a0f24801c0f20800e0f2",
+      "version": 1
+    },
+    {
+      "name": "rtos.irq.register-affinity",
+      "kind": "function",
+      "abi": "aapcs64-u64x8",
+      "address": "0x4016c918",
+      "original": "080483d2a896a0f24801c0f20800e0f2",
+      "version": 1
+    },
+    {
+      "name": "rtos.irq.unregister",
+      "kind": "function",
+      "abi": "aapcs64-u64x8",
+      "address": "0x4016c938",
+      "original": "080483d2a896a0f24801c0f20800e0f2",
+      "version": 1
+    },
+    {
+      "name": "rtos.irq.disable",
+      "kind": "function",
+      "abi": "aapcs64-u64x8",
+      "address": "0x4016c9c4",
+      "original": "080483d2a896a0f24801c0f20800e0f2",
+      "version": 1
+    },
+    {
+      "name": "rtos.irq.enable",
+      "kind": "function",
+      "abi": "aapcs64-u64x8",
+      "address": "0x4016c9e4",
+      "original": "080483d2a896a0f24801c0f20800e0f2",
+      "version": 1
+    },
+    {
+      "name": "rtos.irq.status",
+      "kind": "function",
+      "abi": "aapcs64-u64x8",
+      "address": "0x4016ca04",
+      "original": "080483d2a896a0f24801c0f20800e0f2",
+      "version": 1
+    },
+    {
+      "name": "rtos.irq.priority-levels",
+      "kind": "function",
+      "abi": "aapcs64-u64x8",
+      "address": "0x4016ca78",
+      "original": "080483d2a896a0f24801c0f20800e0f2",
+      "version": 1
+    },
+    {
+      "name": "rtos.irq.limit",
+      "kind": "function",
+      "abi": "aapcs64-u64x8",
+      "address": "0x4016caa8",
+      "original": "080483d2a896a0f24801c0f20800e0f2",
+      "version": 1
+    },
+    {
+      "name": "rtos.irq.priority.get",
+      "kind": "function",
+      "abi": "aapcs64-u64x8",
+      "address": "0x4016cac0",
+      "original": "f40f1ef8f37b01a9e803002af30301aa",
+      "version": 1
+    },
+    {
+      "name": "rtos.irq.priority.set",
+      "kind": "function",
+      "abi": "aapcs64-u64x8",
+      "address": "0x4016cb24",
+      "original": "080483d2a896a0f24801c0f20800e0f2",
+      "version": 1
+    },
+    {
+      "name": "rtos.irq.trigger.get",
+      "kind": "function",
+      "abi": "aapcs64-u64x8",
+      "address": "0x4016cb48",
+      "original": "f37bbfa9e803002af30301aae07b1b32",
+      "version": 1
+    },
+    {
+      "name": "rtos.irq.trigger.set",
+      "kind": "function",
+      "abi": "aapcs64-u64x8",
+      "address": "0x4016cb9c",
+      "original": "e803012ae903002ae07b1b32e901f837",
+      "version": 1
+    },
+    {
+      "name": "rtos.irq.pending.set",
+      "kind": "function",
+      "abi": "aapcs64-u64x8",
+      "address": "0x4016cc2c",
+      "original": "e803002ae07b1b32c801f837090483d2",
+      "version": 1
+    },
+    {
+      "name": "rtos.irq.pending.clear",
+      "kind": "function",
+      "abi": "aapcs64-u64x8",
+      "address": "0x4016cbe8",
+      "original": "e803002ae07b1b32c801f837090483d2",
+      "version": 1
+    },
+    {
+      "name": "rtos.irq.pending.is-set",
+      "kind": "function",
+      "abi": "aapcs64-u64x8",
+      "address": "0x4016cc70",
+      "original": "e803002ae0031f2ac801f837090483d2",
+      "version": 1
+    },
+    {
+      "name": "rtos.irq.affinity.set",
+      "kind": "function",
+      "abi": "aapcs64-u64x8",
+      "address": "0x4016cd78",
+      "original": "e803002ae07b1b321f810071eb010054",
+      "version": 1
+    },
+    {
+      "name": "rtos.irq.affinity.get",
+      "kind": "function",
+      "abi": "aapcs64-u64x8",
+      "address": "0x4016cdc4",
+      "original": "f37bbfa9e803002af30301aae07b1b32",
+      "version": 1
+    },
+    {
+      "name": "rtos.mutex.create",
+      "kind": "function",
+      "abi": "aapcs64-u64x8",
+      "address": "0x4017f8dc",
+      "original": "28423bd5087d4092090179b229421bd5",
+      "version": 1
+    },
+    {
+      "name": "rtos.mutex.delete",
+      "kind": "function",
+      "abi": "aapcs64-u64x8",
+      "address": "0x4017fad0",
+      "original": "f963bca9f75b01a9f55302a9f37b03a9",
+      "version": 1
+    },
+    {
+      "name": "rtos.mutex.lock",
+      "kind": "function",
+      "abi": "aapcs64-u64x8",
+      "address": "0x4017fd24",
+      "original": "ff4302d1f96305a9f75b06a9f55307a9",
+      "version": 1
+    },
+    {
+      "name": "rtos.mutex.try-lock",
+      "kind": "function",
+      "abi": "aapcs64-u64x8",
+      "address": "0x40180004",
+      "original": "ffc301d1f55305a9f37b06a929423bd5",
+      "version": 1
+    },
+    {
+      "name": "rtos.mutex.lock-timeout",
+      "kind": "function",
+      "abi": "aapcs64-u64x8",
+      "address": "0x401801f8",
+      "original": "ff4302d1f82b00f9f75b06a9f55307a9",
+      "version": 1
+    },
+    {
+      "name": "rtos.mutex.unlock",
+      "kind": "function",
+      "abi": "aapcs64-u64x8",
+      "address": "0x4018058c",
+      "original": "f60f1df8f55301a9f37b02a929423bd5",
+      "version": 1
+    },
+    {
+      "name": "rtos.spinlock.init",
+      "kind": "function",
+      "abi": "aapcs64-u64x8",
+      "address": "0x40173b9c",
+      "original": "e00000b420e4002fe8031f2a000000fd",
+      "version": 1
+    },
+    {
+      "name": "rtos.spinlock.try-lock",
+      "kind": "function",
+      "abi": "aapcs64-u64x8",
+      "address": "0x40173c60",
+      "original": "e00100b429423bd5df4203d5a80038d5",
+      "version": 1
+    },
+    {
+      "name": "rtos.spinlock.unlock",
+      "kind": "function",
+      "abi": "aapcs64-u64x8",
+      "address": "0x40173d04",
+      "original": "e80300aa880200b4a90038d50a0140b9",
+      "version": 1
+    },
+    {
+      "name": "rtos.semaphore.create",
+      "kind": "function",
+      "abi": "aapcs64-u64x8",
+      "address": "0x40180e50",
+      "original": "28423bd5087d4092090179b229421bd5",
+      "version": 1
+    },
+    {
+      "name": "rtos.semaphore.delete",
+      "kind": "function",
+      "abi": "aapcs64-u64x8",
+      "address": "0x4018102c",
+      "original": "28423bd5087d4092090179b229421bd5",
+      "version": 1
+    },
+    {
+      "name": "rtos.semaphore.signal",
+      "kind": "function",
+      "abi": "aapcs64-u64x8",
+      "address": "0x401811e8",
+      "original": "ff0302d1f62b00f9f55306a9f37b07a9",
+      "version": 1
+    },
+    {
+      "name": "rtos.semaphore.signal-irq",
+      "kind": "function",
+      "abi": "aapcs64-u64x8",
+      "address": "0x401813e4",
+      "original": "ffc301d1f55305a9f37b06a929423bd5",
+      "version": 1
+    },
+    {
+      "name": "rtos.semaphore.wait",
+      "kind": "function",
+      "abi": "aapcs64-u64x8",
+      "address": "0x401815cc",
+      "original": "f553bea9f37b01a929423bd5e803002a",
+      "version": 1
+    },
+    {
+      "name": "rtos.semaphore.poll",
+      "kind": "function",
+      "abi": "aapcs64-u64x8",
+      "address": "0x40181760",
+      "original": "29423bd5e803002a297d40922a0179b2",
+      "version": 1
+    },
+    {
+      "name": "rtos.semaphore.wait-timeout",
+      "kind": "function",
+      "abi": "aapcs64-u64x8",
+      "address": "0x40181880",
+      "original": "f553bea9f37b01a92a423bd5e803012a",
+      "version": 1
+    },
+    {
+      "name": "rtos.context.is-irq",
+      "kind": "function",
+      "abi": "aapcs64-u64x8",
+      "address": "0x40183490",
+      "original": "28423bd5087d4092090179b229421bd5",
+      "version": 1
+    },
+    {
+      "name": "rtos.event.create",
+      "kind": "function",
+      "abi": "aapcs64-u64x8",
+      "address": "0x4017b254",
+      "original": "28423bd5087d4092090179b229421bd5",
+      "version": 1
+    },
+    {
+      "name": "rtos.event.delete",
+      "kind": "function",
+      "abi": "aapcs64-u64x8",
+      "address": "0x4017b420",
+      "original": "28423bd5087d4092090179b229421bd5",
+      "version": 1
+    },
+    {
+      "name": "rtos.event.set",
+      "kind": "function",
+      "abi": "aapcs64-u64x8",
+      "address": "0x4017b5dc",
+      "original": "2a423bd5e803012a4a7d40924b0179b2",
+      "version": 1
+    },
+    {
+      "name": "rtos.event.set-irq",
+      "kind": "function",
+      "abi": "aapcs64-u64x8",
+      "address": "0x4017b79c",
+      "original": "2a423bd5e803012a4a7d40924b0179b2",
+      "version": 1
+    },
+    {
+      "name": "rtos.event.clear-keep",
+      "kind": "function",
+      "abi": "aapcs64-u64x8",
+      "address": "0x4017b95c",
+      "original": "2a423bd5e803012a4a7d40924b0179b2",
+      "version": 1
+    },
+    {
+      "name": "rtos.event.clear-keep-irq",
+      "kind": "function",
+      "abi": "aapcs64-u64x8",
+      "address": "0x4017ba74",
+      "original": "2a423bd5e803012a4a7d40924b0179b2",
+      "version": 1
+    },
+    {
+      "name": "rtos.event.wait",
+      "kind": "function",
+      "abi": "aapcs64-u64x8",
+      "address": "0x4017c040",
+      "original": "ff8302d1fa2b00f9f96306a9f75b07a9",
+      "version": 1
+    },
+    {
+      "name": "camera.ui.editor.template",
+      "kind": "table",
+      "abi": "bytes",
+      "address": "0xa029054c0",
+      "bytes": 96,
+      "version": 1,
+      "original": null,
+      "note": "original keyboard page; geometry only, business callbacks must be replaced"
+    },
+    {
+      "name": "rtos.irq.controller",
+      "kind": "table",
+      "abi": "bytes",
+      "address": "0xa04b51820",
+      "bytes": 9016,
+      "version": 1,
+      "original": null,
+      "note": "BSS pointer storage; populated by original initialization"
+    },
+    {
+      "name": "rtos.mmu.context",
+      "kind": "table",
+      "abi": "bytes",
+      "address": "0xa04b58d00",
+      "bytes": 88,
+      "version": 1,
+      "original": null,
+      "note": "BSS pointer storage; populated by original initialization"
+    },
+    {
+      "name": "camera.menu.page-roots",
+      "kind": "table",
+      "abi": "bytes",
+      "address": "0xa032b50c8",
+      "bytes": 56,
+      "version": 1,
+      "original": null,
+      "note": "BSS pointer storage; populated by original initialization"
+    },
+    {
+      "name": "camera.locale.font-root",
+      "kind": "table",
+      "abi": "bytes",
+      "address": "0xa02f2ac40",
+      "bytes": 8,
+      "version": 1,
+      "original": null,
+      "note": "BSS pointer storage; populated by original initialization"
+    },
+    {
+      "name": "camera.ui.editor.page.build",
+      "kind": "function",
+      "abi": "aapcs64-u64x8",
+      "version": 1,
+      "native_builtin": true,
+      "origin": "src/native_editor.c:fx_native_editor_build",
+      "original": null
+    },
+    {
+      "name": "rtos.irq.mailbox",
+      "kind": "function",
+      "abi": "aapcs64-u64x8",
+      "version": 1,
+      "native_builtin": true,
+      "origin": "src/native_irq.inc:fx_native_irq_mailbox",
+      "original": null
+    },
+    {
+      "name": "rtos.event.signal",
+      "kind": "function",
+      "abi": "aapcs64-u64x8",
+      "version": 1,
+      "native_builtin": true,
+      "origin": "src/native_events.inc:fx_native_event_signal",
+      "original": null
+    },
+    {
+      "name": "core.context",
+      "kind": "function",
+      "abi": "aapcs64-u64x8",
+      "version": 1,
+      "native_builtin": true,
+      "origin": "src/platform_native.c:fx_native_context",
+      "original": null
+    },
+    {
+      "name": "core.translation",
+      "kind": "function",
+      "abi": "aapcs64-u64x8",
+      "version": 1,
+      "native_builtin": true,
+      "origin": "src/platform_native.c:fx_native_translation",
+      "original": null
+    },
+    {
+      "name": "core.schedule",
+      "kind": "device",
+      "abi": "device",
+      "version": 1,
+      "native_provider": true
+    },
+    {
+      "name": "core.critical",
+      "kind": "device",
+      "abi": "device",
+      "version": 1,
+      "native_provider": true
+    },
+    {
+      "name": "rtos.mappings",
+      "kind": "device",
+      "abi": "device",
+      "version": 1,
+      "native_provider": true
+    },
+    {
+      "name": "rtos.events",
+      "kind": "device",
+      "abi": "device",
+      "version": 1,
+      "native_provider": true
+    },
+    {
+      "name": "core.machine",
+      "kind": "device",
+      "abi": "device",
+      "version": 1,
+      "native_provider": true
+    },
+    {
+      "name": "core.memory",
+      "kind": "device",
+      "abi": "device",
+      "version": 1,
+      "native_provider": true
+    },
+    {
+      "name": "card.files",
+      "kind": "device",
+      "abi": "device",
+      "version": 1,
+      "native_provider": true
+    },
+    {
+      "name": "core.hooks",
+      "kind": "hook",
+      "abi": "events",
+      "version": 1,
+      "native_provider": true
+    },
+    {
+      "name": "core.tick",
+      "kind": "hook",
+      "abi": "events",
+      "version": 1,
+      "native_provider": true
+    },
+    {
+      "name": "core.services",
+      "kind": "device",
+      "abi": "device",
+      "version": 1,
+      "native_provider": true
+    },
+    {
+      "name": "core.resources",
+      "kind": "device",
+      "abi": "device",
+      "version": 1,
+      "native_provider": true,
+      "origin": "src/accounting.c:fx_account_resource"
+    },
+    {
+      "name": "core.capacity",
+      "kind": "device",
+      "abi": "device",
+      "version": 1,
+      "native_provider": true,
+      "origin": "src/capacity.c:fx_capacity_resource"
+    },
+    {
+      "name": "camera.display.scene",
+      "kind": "device",
+      "abi": "device",
+      "version": 1,
+      "native_provider": true,
+      "conditional": "FX_NATIVE_SCENE"
+    },
+    {
+      "name": "camera.ui.input.text",
+      "kind": "function",
+      "abi": "aapcs64-u64x8",
+      "version": 1,
+      "native_builtin": true,
+      "conditional": "FX_NATIVE_UI_INPUT",
+      "origin": "src/native_ui_callbacks.c:fx_native_ui_text_input",
+      "original": null
+    },
+    {
+      "name": "core.ui.document",
+      "kind": "device",
+      "abi": "device",
+      "version": 1,
+      "native_provider": true,
+      "conditional": "FX_NATIVE_UI_INPUT",
+      "origin": "src/ui_document.c:fx_ui_document_resource"
+    },
+    {
+      "name": "core.tasks",
+      "kind": "device",
+      "abi": "device",
+      "version": 1,
+      "native_provider": true,
+      "conditional": "FX_NATIVE_TASKS"
+    }
+  ],
+  "abi_evidence": [
+    "host/z8_ui_profile.py",
+    "host/verify_z8_native_abi.py",
+    "host/verify_z8_core.py",
+    "host/verify_native_namespace.py"
+  ],
+  "native_namespace": {
+    "first_file": 79691040,
+    "native_slots": 1675,
+    "kinds": {
+      "2": 1360,
+      "0": 3,
+      "3": 131,
+      "5": 181
+    },
+    "gaps": [
+      1361,
+      1493,
+      1494
+    ],
+    "fenestra": 28672,
+    "wonderlantern": 28673,
+    "module_base": 28928,
+    "module_limit": 38144,
+    "manager_base": 28746,
+    "startup_auto": 28764,
+    "startup_guard": 28765,
+    "extension_limit": 38144,
+    "collision_free": true
+  },
+  "native_condition_abi": {
+    "schema": "fenestra.native-condition/v1",
+    "source_page": "x20",
+    "selected_event": "x22",
+    "ordinary_arguments": false,
+    "dispatcher_window": "0x40508be8",
+    "original": "f30302aaf40300aaf503012ab40d00b4972a40f9e103152a88b24079896640792801080be90e40f9183d4092ff7f01a9ff0700f9207978f85c92fa97e80e40f9097c409380024079e1031f2a087978f81615098b380cfa97c80240b91fed0e71a1010054bfe6097160010054bf0e0c7120010054e80e40f941618052007978f84a92fa97e80e40f9097c4093087978f81615098bf80316aa178f40f8080740f9680000b400013fd6",
+    "condition_call": "0x40508c8c",
+    "return_address": "0x40508c90",
+    "evidence": "docs/porting.md"
+  },
+  "native_card_capacity": {
+    "name": "camera.card.streams.a",
+    "limit": 30,
+    "exhausted": "0x80000901",
+    "call_chain": [
+      {
+        "call": "0x402dd534",
+        "target": "0x408b6878"
+      },
+      {
+        "call": "0x408b68b8",
+        "target": "0x408b8578"
+      },
+      {
+        "call": "0x408b85c8",
+        "target": "0x408ba0d4"
+      }
+    ],
+    "loop": "0x408ba124",
+    "error": "0x408b85f0",
+    "coverage": "partial; original callers and raw native calls untracked",
+    "free_capacity_known": false
+  },
+  "runtime_hooks_and_devices_qualified": false,
+  "registered_native_providers": [
+    "core.schedule",
+    "core.resources",
+    "core.capacity",
+    "rtos.mappings",
+    "rtos.events",
+    "core.machine",
+    "core.memory",
+    "card.files",
+    "core.hooks",
+    "core.tick",
+    "core.services"
+  ]
+}
