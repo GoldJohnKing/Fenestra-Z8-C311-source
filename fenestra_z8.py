@@ -8,6 +8,7 @@ COMMANDS={
  'status':('host/z8_status.py',),
  'inspect':('host/z8_port.py','inspect'),
  'extract':('host/z8_port.py','extract'),
+ 'extract-foundation':('host/z8_port.py','extract-foundation'),
  'bindings':('host/z8_port.py','bindings'),
  'generate-diag-bindings':('host/generate_z8_diag_bindings.py',),
  'validate-diag':('host/validate_z8_diag.py',),

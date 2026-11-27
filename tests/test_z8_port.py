@@ -165,6 +165,35 @@ class Z8AdmissionTests(unittest.TestCase):
             container.extract(self.input, self.output)
         self.assertFalse(self.output.exists())
 
+    def test_foundation_extract_is_exact_and_pinned(self):
+        project = self.external()
+        self.write_input(self.package)
+        with mock.patch.object(container, 'FOUNDATION_SHA256', digest(self.application)):
+            receipt = container.extract_foundation(self.input, self.output, external_project=project)
+        self.assertEqual(self.output.read_bytes(), self.application)
+        self.assertEqual(self.input.read_bytes(), self.package)
+        self.assertEqual(receipt['foundation_sha256'], digest(self.application))
+        self.assertEqual(receipt['foundation_bytes'], len(self.application))
+        self.assertTrue(receipt['embedded_main_verified'])
+        self.assertFalse(receipt['runtime_ready'])
+        self.assertIn('source_sha256', receipt['external_reader'])
+
+    def test_foundation_extract_rejects_unpinned_main(self):
+        project = self.external()
+        self.write_input(self.package)
+        with mock.patch.object(container, 'FOUNDATION_SHA256', '0' * 64):
+            with self.assertRaisesRegex(ValueError, 'pinned cold-retry3'):
+                container.extract_foundation(self.input, self.output, external_project=project)
+        self.assertFalse(self.output.exists())
+
+    def test_foundation_extract_rejects_bad_eg_crc(self):
+        project = self.external(component=self.application + b'\x01\x02')
+        self.write_input(self.package)
+        with mock.patch.object(container, 'FOUNDATION_SHA256', digest(self.application)):
+            with self.assertRaisesRegex(ValueError, 'CRC16'):
+                container.extract_foundation(self.input, self.output, external_project=project)
+        self.assertFalse(self.output.exists())
+
     def test_wrong_extracted_main_rejected_without_output(self):
         project = self.external(component=b'X' + self.component[1:])
         self.write_input(self.package)

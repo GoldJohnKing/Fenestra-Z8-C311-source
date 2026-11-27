@@ -75,14 +75,15 @@ def bindings(path, *, external_project=None):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest='command', required=True)
-    for name in ('inspect', 'extract', 'bindings'):
+    for name in ('inspect', 'extract', 'extract-foundation', 'bindings'):
         p = sub.add_parser(name)
         p.add_argument('--firmware', required=True, type=Path)
         p.add_argument('--external-project', type=Path,
                        help='explicit optional local NikonFirmwarePatch project for encrypted input extraction')
-        if name == 'extract':
+        if name in ('extract', 'extract-foundation'):
             p.add_argument('--output', required=True, type=Path)
-            p.add_argument('--format', choices=('application', 'component'), default='application')
+            if name == 'extract':
+                p.add_argument('--format', choices=('application', 'component'), default='application')
         elif name == 'bindings':
             p.add_argument('--output', type=Path, help='new JSON receipt; never an update package')
     args = parser.parse_args(argv)
@@ -92,6 +93,8 @@ def main(argv=None):
         elif args.command == 'extract':
             result = container.extract(args.firmware, args.output, external_project=args.external_project,
                                        output_kind=args.format)
+        elif args.command == 'extract-foundation':
+            result = container.extract_foundation(args.firmware, args.output, external_project=args.external_project)
         else:
             result = bindings(args.firmware, external_project=args.external_project)
         encoded = json.dumps(result, indent=2, sort_keys=True) + '\n'

@@ -54,7 +54,7 @@
     {
       "path": "Z8-PORT-INVENTORY.json",
       "bytes": 68183,
-      "sha256": "7e931113746e17d19c96a10ef6108b239856bc60421a64247ddc0e017d4a6a28"
+      "sha256": "9659f0c5c7e655756f2a34253fd8dbd914694a18f6600f4d1912cba760c6dd25"
     },
     {
       "path": "docs/api-reference.md",
@@ -153,13 +153,13 @@
     },
     {
       "path": "docs/wlm-current-build.zh-CN.md",
-      "bytes": 3956,
-      "sha256": "fcf64762afc6c44cc8fb57061e116553797862a110ff8aff9723bce65dd21789"
+      "bytes": 4952,
+      "sha256": "840150592078d9d717ec359c31411d1a756436853c9a8a371fc779d04ba76c23"
     },
     {
       "path": "docs/z8-build.zh-CN.md",
-      "bytes": 3917,
-      "sha256": "047ed819eb8d838d2b07a1465f7a4ef46552b65242bba323b014789814f94553"
+      "bytes": 4072,
+      "sha256": "5398086fae0bdb4d6258ec3a3ada126ff305b401454f1fc0ed6d685f30c6313a"
     },
     {
       "path": "docs/z8-sdk.md",
@@ -248,8 +248,8 @@
     },
     {
       "path": "fenestra_z8.py",
-      "bytes": 1326,
-      "sha256": "839b7356303f5b7abd37cc490946aeb2ef973695e15ef264e72a750b641b323e"
+      "bytes": 1390,
+      "sha256": "461fd0bf09cf915e3181c69d6326265779a4a5f5486a29603ab6dc905e1f2ee8"
     },
     {
       "path": "fenestra_z8_debug.pyw",
@@ -603,8 +603,8 @@
     },
     {
       "path": "host/z8_container.py",
-      "bytes": 6148,
-      "sha256": "db5ae48b056fc77f889fe6ee44c9558ad7bce3902ea47aff2841333609fd1234"
+      "bytes": 7702,
+      "sha256": "a8b3cf794224b64098c78cffff4280c3ad3643f52029bbe9d93c9e9449be3249"
     },
     {
       "path": "host/z8_debug_gui.py",
@@ -653,8 +653,8 @@
     },
     {
       "path": "host/z8_port.py",
-      "bytes": 4800,
-      "sha256": "52bf237d452272c4c65dd0c2d52156b90b1fbefd39e9681e5ea9741c09517201"
+      "bytes": 5053,
+      "sha256": "7dfc026a1bed29bb4ff73f642f0da55b91e547701f44c6415daafbb7261fa325"
     },
     {
       "path": "host/z8_repack.py",
@@ -3053,8 +3053,8 @@
     },
     {
       "path": "tests/test_z8_port.py",
-      "bytes": 11835,
-      "sha256": "ba77135c5e3a5a4705427dc9c0b55e0994994031db77751f7425d912f0dc64a7"
+      "bytes": 13522,
+      "sha256": "88c08f9b829c2bbb29fc4b5eb3c328264f53cf1761456570098137870486b527"
     },
     {
       "path": "tests/test_z8_power_diagnostic.c",

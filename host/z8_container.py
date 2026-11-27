@@ -135,3 +135,34 @@ def extract(path, output, *, external_project=None, output_kind='application'):
     receipt.update(output=str(Path(output).resolve()), output_kind=output_kind,
                    output_bytes=len(payload), output_sha256=sha(payload))
     return receipt
+
+
+FOUNDATION_SHA256 = '0e0114267ef82caf78b7795a470192b434528ec0f4a8a6b031d1a003c4c63dfd'
+
+
+def extract_foundation(path, output, *, external_project=None):
+    """Extract the pinned cold-retry3 foundation MAIN from a patched package.
+
+    The input is the patcher.py output of the published cold-retry3.fxpatch
+    applied to the official C3.11 update. The foundation MAIN is that
+    package's EG module without its trailing CRC16; the output identity is
+    pinned, so a wrong or modified input fails closed.
+    """
+    raw = Path(path).read_bytes()
+    reader, provenance = _load_external_reader(external_project)
+    decoded = reader(raw)
+    component = bytes(decoded.eg)
+    if len(component) < 2 or binascii.crc_hqx(component, 0):
+        raise ValueError('patched package EG CRC16 differs')
+    application = component[:-2]
+    if sha(application) != FOUNDATION_SHA256:
+        raise ValueError('patched package does not carry the pinned cold-retry3 foundation')
+    atomic_new(output, application)
+    if Path(output).read_bytes() != application:
+        raise OSError('foundation extraction readback differs')
+    return dict(target=TARGET['target'], model=TARGET['model'], version=TARGET['version'],
+                runtime_ready=False, flashable_package_produced=False,
+                input_bytes=len(raw), input_sha256=sha(raw),
+                module_name=TARGET['module_name'], foundation_bytes=len(application),
+                foundation_sha256=sha(application), embedded_main_verified=True,
+                external_reader=provenance)
