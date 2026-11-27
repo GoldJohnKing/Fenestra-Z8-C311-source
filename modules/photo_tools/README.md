@@ -20,7 +20,7 @@
 
 ## r10-c1 输入
 
-正式版 r10-c1 是钉 SHA 的下载输入：从 [r10-c1 发布页](https://github.com/PIPA12344/Fenestra-Z8-C311-source/releases/tag/wlm-2026.11.20-r10-c1) 下载 `photo_tools.wlm`，放到 `inputs/r10-c1/photo_tools.wlm`。构建 v0.5.1 照片工具时按 SHA-256 `aaefcb935612b0aff2a175d19aaca4c08265095add3c8c854917fca9d6eb9b0a` 核对，读取其中保留的捕获窗口和菜单数据。从源码复现 r10-c1 的构建链已退役。
+正式版 r10-c1 是钉 SHA 的下载输入：从 [r10-c1 发布页](https://github.com/PIPA12344/Fenestra-Z8-C311-source/releases/tag/wlm-2026.11.20-r10-c1) 下载 `photo_tools.wlm`，放到 `inputs/r10-c1/photo_tools.wlm`。构建 v0.5.1 照片工具时按 SHA-256 `aaefcb935612b0aff2a175d19aaca4c08265095add3c8c854917fca9d6eb9b0a` 核对，读取其中保留的捕获窗口和菜单数据。
 
 `r10/module.c` 是现役 photo_tools 前端，[整合包构建步骤](../../docs/wlm-current-build.zh-CN.md)的前端循环编译它生成 `photo_tools.wlm`。`r10/precapture.c` 保留 r10 原生实现的源码记录供许可追溯，不再参与构建。
 

@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-only
- * Copied-message controls for the pinned C3.11 feature-suite native backend.
+ * Copied-message controls for the pinned C3.11 wlm control backend.
  * camera.video.prores/v1 preserves the already shipped ProRes wire ABI.
  * Native hooks/tables remain core-owned; card modules contain only UI code.
  */

@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-only
- * Shared asynchronous UI for pinned feature-suite video setting providers.
+ * Shared asynchronous UI for pinned wlm video setting providers.
  */
 #include "fenestra_sdk.h"
 #include "fenestra_suite_video.h"

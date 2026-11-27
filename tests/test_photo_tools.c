@@ -1,7 +1,7 @@
 #include <assert.h>
 #include <stdio.h>
-/* The feature-suite native bridge retired; only the capability-free generic
- * provider surface of the platform translation unit remains under test. */
+/* The capability-free generic provider surface of the platform translation
+ * unit is under test. */
 #include "../src/platform/z8_c311_full/photo_tools.c"
 static FxPhotoToolsControl state;
 static FxPlatformOwner owner;

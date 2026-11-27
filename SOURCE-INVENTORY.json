@@ -54,7 +54,7 @@
     {
       "path": "Z8-PORT-INVENTORY.json",
       "bytes": 68183,
-      "sha256": "c8ab638d253acde9e51766c53c3e4e6fe6f49a50754dc215b0fc0590fb7ddc0c"
+      "sha256": "7e931113746e17d19c96a10ef6108b239856bc60421a64247ddc0e017d4a6a28"
     },
     {
       "path": "docs/api-reference.md",
@@ -238,8 +238,8 @@
     },
     {
       "path": "examples/video_setting/module.inc",
-      "bytes": 5078,
-      "sha256": "b77f4461314db22264f393f9fc2c983a824032e532fddd6c16f5e0d4fe1abdbe"
+      "bytes": 5068,
+      "sha256": "5a63ea48fa31fd7acf5b57016219f7cf6b27af6eae043ab7256cfcdef8d19990"
     },
     {
       "path": "fenestra.py",
@@ -268,8 +268,8 @@
     },
     {
       "path": "host/build_sdk_module.py",
-      "bytes": 7540,
-      "sha256": "69ff4bd99102350e7bb19526ae345c028ee325d213a10b8b8e0d1925201da3d7"
+      "bytes": 7541,
+      "sha256": "8b5e54154a20fcc6200d91a11cb08cd3f573547bd972b022e24c8227df355273"
     },
     {
       "path": "host/build_wlm_native_components.py",
@@ -508,8 +508,8 @@
     },
     {
       "path": "host/repack.py",
-      "bytes": 8065,
-      "sha256": "f31b5bc105610c03f305a7e103182a11e3882b598264664a30708bc4a839c6d0"
+      "bytes": 8503,
+      "sha256": "1f5fe408e4dae714ecc2fe4b14549dba24b68dfc0adf185b1454a2af8d789574"
     },
     {
       "path": "host/repack_wlm_records.py",
@@ -1298,8 +1298,8 @@
     },
     {
       "path": "include/fenestra_suite_video.h",
-      "bytes": 2098,
-      "sha256": "9753993f428f2c2a7f1f55e56adf1836df5a3b27adc1ef6e66c1245cd8b9abf9"
+      "bytes": 2089,
+      "sha256": "2f1f48572680bf608a327e08073d869b84521839b96c589a0580279a5342efc5"
     },
     {
       "path": "include/fenestra_tasks.h",
@@ -1523,8 +1523,8 @@
     },
     {
       "path": "modules/photo_tools/README.md",
-      "bytes": 4029,
-      "sha256": "98dbf7ad06993dc3f1a49510c7602663c6a82751446fb504622c213cb9b52a71"
+      "bytes": 3982,
+      "sha256": "d2f73a2eb8b51ba3f1a4f61d413aa2c80d6befea66118333a2c4bc2567da1529"
     },
     {
       "path": "modules/photo_tools/r10/module.c",
@@ -2123,8 +2123,8 @@
     },
     {
       "path": "src/platform/z8_c311_full/photo_tools.c",
-      "bytes": 1486,
-      "sha256": "ae24244af1f45aa7b926562e45211fee73ab4148d3cf94436fcbe0f783c9c50c"
+      "bytes": 1410,
+      "sha256": "aa0d96da3bc500a01e452ee02cae3a6123f553ffcf0ee8f7b6be4f2d98868b7a"
     },
     {
       "path": "src/platform/z8_c311_full/power_diagnostic.h",
@@ -2863,8 +2863,8 @@
     },
     {
       "path": "tests/test_photo_tools.c",
-      "bytes": 1341,
-      "sha256": "4aca77359108874504fb6c24716197a11722484ddf6c6e1eca2e71af5009bb3e"
+      "bytes": 1290,
+      "sha256": "734728d3f33b0eff120a627446b0a0cdf975688461b79bef84568a8ee5317d51"
     },
     {
       "path": "tests/test_photo_tools.py",

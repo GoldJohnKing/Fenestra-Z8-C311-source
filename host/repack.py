@@ -4,17 +4,20 @@ from pathlib import Path
 import subprocess
 import sys
 from cipher_patch import read_bounded, make_patch, sha
-import zr_plain_container
-import z9_update_codec as z9
-import z9_update_envelope as z9_envelope
 from platform_profiles import PROFILES
 
 ROOT = Path(__file__).resolve().parents[1]
-PRODUCTION = {
-    'zr-c110': dict(size=117159984, sha256='43bf4f5f1278fa6b0a551ceb6fa4ee749dc74bbc8a5ef4fba19b30062184e546',
-                    plaintext='5fa08a63b55508b578850b6e08b829c3dbaf3a9006e9c704dd771ef53f61548a', header=608, component='eg2210_0110k0.b'),
-    'z9-c532': dict(size=101846611, sha256=z9.RAW_SHA256, plaintext=z9.PLAIN_SHA256, header=32, component=z9.MAIN_NAME),
-}
+
+
+def production_profile(target):
+    """Pinned original-package identities; ZR/Z9 codecs load only on demand."""
+    if target == 'zr-c110':
+        return dict(size=117159984, sha256='43bf4f5f1278fa6b0a551ceb6fa4ee749dc74bbc8a5ef4fba19b30062184e546',
+                    plaintext='5fa08a63b55508b578850b6e08b829c3dbaf3a9006e9c704dd771ef53f61548a', header=608, component='eg2210_0110k0.b')
+    if target == 'z9-c532':
+        import z9_update_codec as z9
+        return dict(size=101846611, sha256=z9.RAW_SHA256, plaintext=z9.PLAIN_SHA256, header=32, component=z9.MAIN_NAME)
+    raise ValueError('unknown production target: ' + target)
 
 def zr_transform(body, material):
     if len(material) != 48 or len(body) < 32:
@@ -33,7 +36,10 @@ def zr_tail(digest):
     return bytes(result)
 
 def decode_original(target, raw, key, suffix=None):
-    profile = PRODUCTION[target]
+    import zr_plain_container
+    import z9_update_codec as z9
+    import z9_update_envelope as z9_envelope
+    profile = production_profile(target)
     if len(raw) != profile['size'] or sha(raw) != profile['sha256']:
         raise ValueError('unsupported original package: complete SHA-256 differs')
     plain = zr_transform(raw[608:], key) if target == 'zr-c110' else z9.transform(raw[32:], key)
@@ -64,12 +70,13 @@ def rebuild(target, raw, plain, main, replacement, key, suffix, entry):
     if len(main) != len(replacement) or main == replacement:
         raise ValueError('application must contain fixed-size changes')
     if target == 'zr-c110':
+        import zr_plain_container
         changed = bytearray(plain)
         changed[entry['offset']:entry['offset']+len(replacement)] = replacement
         body, _ = zr_plain_container.repair_crcs(bytes(changed))
         before = zr_plain_container.inspect(plain)['components']
         after = zr_plain_container.inspect(body)['components']
-        if any(a != b for a, b in zip(before, after) if a['name'] != PRODUCTION[target]['component']):
+        if any(a != b for a, b in zip(before, after) if a['name'] != production_profile(target)['component']):
             raise ValueError('unrelated component changed')
         header = bytearray(raw[:608])
         digest = hashlib.sha1(body + suffix).digest()
@@ -81,6 +88,8 @@ def rebuild(target, raw, plain, main, replacement, key, suffix, entry):
         if zr_transform(candidate[608:], key) != body:
             raise ValueError('ZR encryption round trip differs')
     else:
+        import z9_update_codec as z9
+        import z9_update_envelope as z9_envelope
         body = z9.replace_main(plain, replacement)
         candidate = z9_envelope.header(raw, body, suffix) + z9.transform(body, key)
         if z9.transform(candidate[32:], key) != body or not z9_envelope.verify(candidate, body, suffix):
@@ -119,9 +128,10 @@ def produce(target, firmware, key_file, suffix_file, work, patch, *, release='r3
         raise ValueError('patch destination must be new, with an existing parent')
     raw = read_bounded(firmware)
     # Reject a wrong original before opening key material or starting tools.
-    p = PRODUCTION[target]
+    p = production_profile(target)
     if len(raw) != p['size'] or sha(raw) != p['sha256']:
         raise ValueError('original package SHA-256 mismatch')
+    import z9_update_codec as z9
     key = read_bounded(key_file, 48 if target == 'zr-c110' else z9.PERIOD)
     suffix = read_bounded(suffix_file, 8) if suffix_file else None
     plain, main, suffix, entry = decode_original(target, raw, key, suffix)

@@ -1,7 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-only
- * Capability-free Photo Tools provider for the Z8 platform. The experimental
- * feature-suite native backend was retired; only the generic provider
- * surface for the shared header remains.
+ * Capability-free Photo Tools provider for the Z8 platform: the generic
+ * provider surface of the shared header.
  */
 #include "fenestra_photo_tools.h"
 #include "fenestra_memory.h"

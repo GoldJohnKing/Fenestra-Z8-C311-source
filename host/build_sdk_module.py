@@ -8,7 +8,6 @@ from pathlib import Path
 import shutil
 import subprocess
 from pack_module import pack
-from target_c110 import PACKAGE_SHA256, require_module_target
 from platform_profiles import PROFILES
 from module_header import validate_package
 
@@ -92,7 +91,9 @@ def main(argv=None):
     identity=profiles[args.target]['module_identity']
     data = pack(elf.read_bytes(), bytes.fromhex(identity), args.required,entry_abi=1,
                 native_stack_bytes=args.native_stack_bytes,user_stack_bytes=args.user_stack_bytes)
-    if args.target=='zr-c110':require_module_target(data)
+    if args.target=='zr-c110':
+        from target_c110 import require_module_target
+        require_module_target(data)
     elif data[24:56]!=bytes.fromhex(identity):raise ValueError('module target identity differs')
     preflight=validate_package(data,bytes.fromhex(identity))
     row.update(sha256=hashlib.sha256(data).hexdigest(), bytes=len(data))
