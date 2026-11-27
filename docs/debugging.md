@@ -46,7 +46,7 @@ Run the builder in Linux or supply an available cross-compiler. It does not sele
 
 ## Observation and pixel data
 
-`ptp_observe.py`, `ptp_sensor_trace.py`, `ptp_event_trace.py` and `ptp_frame_sample.py` implement their respective host schemas. Query firmware capabilities and schema versions first.
+`ptp_observe.py`, `ptp_sensor_trace.py` and `ptp_frame_sample.py` implement their respective host schemas. Query firmware capabilities and schema versions first.
 
 Interpret pixel data together with dimensions, stride, packing, source address space, lease lifetime and first-fault information. A recorded format or buffer address alone does not establish sensor ADC depth or complete-frame capture.
 

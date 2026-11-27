@@ -1,4 +1,4 @@
-"""Offline, user-material-backed firmware reconstruction and patch production."""
+"""Offline, user-material-backed core reconstruction and Z8 container repacking."""
 from pathlib import Path
 import subprocess
 import sys

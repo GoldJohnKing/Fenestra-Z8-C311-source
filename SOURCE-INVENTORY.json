@@ -54,7 +54,7 @@
     {
       "path": "Z8-PORT-INVENTORY.json",
       "bytes": 57178,
-      "sha256": "65a8ca606e01ff5bed28acfa3a2a9479efbb8320419a20bc00061cfb6cda854d"
+      "sha256": "976e907a7b8ed717447075b59f04dd0008b1dce7e0ff57b973726b1871efb6fa"
     },
     {
       "path": "docs/api-reference.md",
@@ -68,8 +68,8 @@
     },
     {
       "path": "docs/debugging.md",
-      "bytes": 4736,
-      "sha256": "de52825f2c0dde56583f943ff00e3e4c5ed42af04b4aadc40ec38b4ae513bc66"
+      "bytes": 4714,
+      "sha256": "02a0ff81ae27722d2a475c58ac57f45b534ad114c7e04a4b3c2f8180a4ca85e4"
     },
     {
       "path": "docs/getting-started.md",
@@ -153,13 +153,13 @@
     },
     {
       "path": "docs/wlm-current-build.zh-CN.md",
-      "bytes": 4952,
-      "sha256": "840150592078d9d717ec359c31411d1a756436853c9a8a371fc779d04ba76c23"
+      "bytes": 4972,
+      "sha256": "a16aada7857d6f17064d8d6f560f1bc3b5a6f4b5cf3c266cf4f8e507754b31ca"
     },
     {
       "path": "docs/z8-build.zh-CN.md",
-      "bytes": 4611,
-      "sha256": "8af418413867fc25f6297d079ced1b456758495e3f2d3e42a465a50ff4367994"
+      "bytes": 4685,
+      "sha256": "18c1167c9921b9d4e4a38a718762bd1ebfe7ec37b53d0b595de2b3ec4a01f348"
     },
     {
       "path": "docs/z8-sdk.md",
@@ -433,8 +433,8 @@
     },
     {
       "path": "host/repack.py",
-      "bytes": 1679,
-      "sha256": "d41c4119a31f46bfde6d73aeeee15ec5f38a49f66032982625e82aa275e5d661"
+      "bytes": 1681,
+      "sha256": "53b4366c9356d83a3f98c9cc05bb456dab8f7b539a3337e56998e178c3f46125"
     },
     {
       "path": "host/repack_wlm_records.py",
@@ -1833,8 +1833,8 @@
     },
     {
       "path": "src/platform/z8_c311_full/README.md",
-      "bytes": 3665,
-      "sha256": "5688ded7f61ae0c74836b8bbbc53b2d99713fdbc5e770fdf1f97dfe98be488fa"
+      "bytes": 3758,
+      "sha256": "3bdb3a7288f946775276f7895a7e755f69539dfab098e99f07d27a0edf3fdefe"
     },
     {
       "path": "src/platform/z8_c311_full/address_space.c",

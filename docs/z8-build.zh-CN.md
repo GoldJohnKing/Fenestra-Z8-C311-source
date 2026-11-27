@@ -60,4 +60,4 @@ python -m pip install -r requirements-host.txt
 
 ## 地址来源
 
-平台源码引用的 154 个 Z8 原生绑定地址，派生自一次以 Z9 C5.32 固件为参照的静态对照分析。参照固件的 SHA-256 是 `6380ded18395ce11cb327c766721274c85127d2cf1a1e887ee60e3d156810bdd`。生成对照表的脚本 `host/z8_full_correspondence.py` 已随对照表一起退役，需要时可在 git 历史和上游仓库中找到。每条地址的证据记录已折叠进 `src/platform/z8_c311_full/required-addresses.json`，构建时逐条校验。仓库不再持有任何 Z9 坐标数据。
+平台源码引用的 154 个 Z8 原生绑定地址，派生自一次以 Z9 C5.32 固件为参照的静态对照分析。参照固件的 SHA-256 是 `6380ded18395ce11cb327c766721274c85127d2cf1a1e887ee60e3d156810bdd`。生成对照表的脚本 `host/z8_full_correspondence.py` 已随对照表一起退役，需要时可在 git 历史和上游仓库中找到。每条地址的证据记录已折叠进 `src/platform/z8_c311_full/required-addresses.json`，构建时逐条校验。仓库不再持有可用的 Z9 到 Z8 对照机制。证据记录里保留的 Z9 侧字段只是历史出处数据。
