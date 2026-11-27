@@ -54,7 +54,7 @@
     {
       "path": "Z8-PORT-INVENTORY.json",
       "bytes": 57593,
-      "sha256": "65f9c59656f3397249da65df5b6bae2571cb3141ee7a6a6e40ee3dd4ea2f55f8"
+      "sha256": "9250e884c9af1a95f51767bf9143ab27825f349b0a1ca1c0b690e0a0119608fc"
     },
     {
       "path": "docs/api-reference.md",
@@ -258,8 +258,8 @@
     },
     {
       "path": "host/build_z8_core.py",
-      "bytes": 25533,
-      "sha256": "2db058ab98b136eb7a0f611acf871b2f40f3d37741c9fd6d3a081b931cafd12a"
+      "bytes": 25508,
+      "sha256": "8dc3a70c6ac42db9be6af29f87da45b1f7f2c2bb0bc21f4d0581b760cd716ae5"
     },
     {
       "path": "host/build_z8_diag.py",
@@ -468,8 +468,8 @@
     },
     {
       "path": "host/verify_z8_core.py",
-      "bytes": 9463,
-      "sha256": "0436af503c82bfc9149a579865ad64191b53ebe9dabdd1439b9d9078b726354c"
+      "bytes": 9359,
+      "sha256": "eaca76ebe58f1850108a67b55658e9254fa4b2fd381b046a7c250b34fb25dca7"
     },
     {
       "path": "host/verify_z8_linux_abi.py",

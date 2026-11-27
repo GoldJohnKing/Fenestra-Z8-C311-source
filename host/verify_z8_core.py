@@ -7,18 +7,17 @@ input identities are separately checked. No camera is accessed.
 import argparse,hashlib,json,shutil,struct,subprocess
 from pathlib import Path
 from platform_profiles import ROOT,BASE,load
-from z8_full_profile import mapped_address
 from z8_ui_profile import get_profile,verify_ui_fields
 
 def require(ok,message):
  if not ok:raise ValueError(message)
 def sha(data):return hashlib.sha256(data).hexdigest()
 def expected_hooks():
- fixed={0x403d6618:'fx_z8_menu_page',0x4032e57c:'fx_z8_menu_text',
-        0x40d65a98:'fx_z8_system_dispatch',0x403afa44:'fx_z8_menu_navigate',
-        0x407e2e0c:'fx_z8_ptp_lookup',0x407e1834:'fx_z8_ptp_session',
-        0x4035705c:'fx_z8_ptp_operations',0x40c05714:'fx_z8_rtos_printf'}
- hooks={mapped_address(a):symbol for a,symbol in fixed.items()}
+ fixed={0x403db694:'fx_z8_menu_page',0x4032e130:'fx_z8_menu_text',
+        0x40d60ec8:'fx_z8_system_dispatch',0x403af53c:'fx_z8_menu_navigate',
+        0x407dea74:'fx_z8_ptp_lookup',0x407dd4a0:'fx_z8_ptp_session',
+        0x40356a74:'fx_z8_ptp_operations',0x40c05728:'fx_z8_rtos_printf'}
+ hooks=dict(fixed)
  ui=get_profile();calls={a:'fx_native_ui_'+kind+'_native'for pair in ui['ui_dispatch_hooks']['loops']for a,kind in zip(pair,('wait','poll'))}
  font=ui['font_hooks'];calls.update({a+offset:'fx_z8_font_'+name for a in font['enter']for offset,name in ((0,'enter'),(28,'leave'))})
  calls[font['line_probe']]='fx_z8_font_line_metrics'
@@ -87,11 +86,11 @@ def verify(firmware,build,nm=None):
   require(before==original[at:at+len(before)] and candidate[at:at+len(after)]==after,'native arena preimage or replacement differs')
   restored[at:at+len(before)]=before
  require(restored==original,'unaccounted mutation outside full-core hook set')
- trampoline_sources={0x40d65a98:'fx_z8_system_original',0x403afa44:'fx_z8_navigate_original',
-                     0x407e2e0c:'fx_z8_ptp_original_lookup',0x407e1834:'fx_z8_ptp_original_session',
-                     0x4035705c:'fx_z8_ptp_original_operations',0x40c05714:'fx_z8_rtos_original_printf'}
+ trampoline_sources={0x40d60ec8:'fx_z8_system_original',0x403af53c:'fx_z8_navigate_original',
+                     0x407dea74:'fx_z8_ptp_original_lookup',0x407dd4a0:'fx_z8_ptp_original_session',
+                     0x40356a74:'fx_z8_ptp_original_operations',0x40c05728:'fx_z8_rtos_original_printf'}
  for old,symbol in trampoline_sources.items():
-  address=mapped_address(old);offset=symbols[symbol]-0x401a0000
+  address=old;offset=symbols[symbol]-0x401a0000
   require(offset>=0 and code[offset:offset+16]==original[address-BASE:address-BASE+16],'displaced native entry differs: '+symbol)
   literal,indirect=struct.unpack_from('<II',code,offset+16)
   require(literal&0xff00001f==0x58000010 and indirect==0xd61f0200,'native continuation instruction differs: '+symbol)

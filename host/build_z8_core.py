@@ -26,19 +26,19 @@ LIMIT = 0x40200000
 RAM_BEGIN, RAM_END = 0xa00000000, 0xa40000000
 LLVM_DEFAULT = Path('C:/Program Files/Microsoft Visual Studio/2022/Community/VC/Tools/Llvm/x64/bin')
 PLATFORM = 'src/platform/z8_c311_full/'
-# Original Z9 identities are keys only, never execution-address fallbacks.
+# Hook dictionaries use direct Z8 native address keys, never Z9 identities.
 ENTRY_HOOKS = {
-    0x403d6618: 'fx_z8_menu_page', 0x4032e57c: 'fx_z8_menu_text',
-    0x40d65a98: 'fx_z8_system_dispatch', 0x403afa44: 'fx_z8_menu_navigate',
-    0x407e2e0c: 'fx_z8_ptp_lookup', 0x407e1834: 'fx_z8_ptp_session',
-    0x4035705c: 'fx_z8_ptp_operations', 0x40c05714: 'fx_z8_rtos_printf'}
+    0x403db694: 'fx_z8_menu_page', 0x4032e130: 'fx_z8_menu_text',
+    0x40d60ec8: 'fx_z8_system_dispatch', 0x403af53c: 'fx_z8_menu_navigate',
+    0x407dea74: 'fx_z8_ptp_lookup', 0x407dd4a0: 'fx_z8_ptp_session',
+    0x40356a74: 'fx_z8_ptp_operations', 0x40c05728: 'fx_z8_rtos_printf'}
 DISPLACED = {
-    0x40d65a98: ('fx_z8_system_original', 'FX_Z8_CONT_SYSTEM'),
-    0x403afa44: ('fx_z8_navigate_original', 'FX_Z8_CONT_NAVIGATE'),
-    0x407e2e0c: ('fx_z8_ptp_original_lookup', 'FX_Z8_CONT_PTP_LOOKUP'),
-    0x407e1834: ('fx_z8_ptp_original_session', 'FX_Z8_CONT_PTP_SESSION'),
-    0x4035705c: ('fx_z8_ptp_original_operations', 'FX_Z8_CONT_PTP_OPERATIONS'),
-    0x40c05714: ('fx_z8_rtos_original_printf', 'FX_Z8_CONT_RTOS_PRINTF')}
+    0x40d60ec8: ('fx_z8_system_original', 'FX_Z8_CONT_SYSTEM'),
+    0x403af53c: ('fx_z8_navigate_original', 'FX_Z8_CONT_NAVIGATE'),
+    0x407dea74: ('fx_z8_ptp_original_lookup', 'FX_Z8_CONT_PTP_LOOKUP'),
+    0x407dd4a0: ('fx_z8_ptp_original_session', 'FX_Z8_CONT_PTP_SESSION'),
+    0x40356a74: ('fx_z8_ptp_original_operations', 'FX_Z8_CONT_PTP_OPERATIONS'),
+    0x40c05728: ('fx_z8_rtos_original_printf', 'FX_Z8_CONT_RTOS_PRINTF')}
 SOURCES = [
     "src/panic.c",
     "src/native_panic.c",
@@ -190,7 +190,7 @@ def read_correspondence(path, ui):
     declared = {number(key) for key in required['addresses']}
     if source_required != declared:
         raise ValueError('complete Z8 source address manifest is stale')
-    missing = sorted((declared | set(ENTRY_HOOKS))-set(addresses))
+    missing = sorted(set(ENTRY_HOOKS)-set(addresses.values()))
     if missing:
         raise ValueError('unresolved complete Z8 native bindings: '+', '.join(hex(x) for x in missing))
     return addresses, evidence, raw, result
@@ -246,7 +246,7 @@ def build(firmware, output, *, correspondence=None, ui_profile=None, llvm_bin=No
         raise ValueError('new owned build output directory required')
     if any(original[CODE-BASE:LIMIT-BASE]):
         raise ValueError('original executable reservation is not empty')
-    hooks = {addresses[old]: {'symbol': symbol, 'call': False, 'kind': 'function-entry'} for old, symbol in ENTRY_HOOKS.items()}
+    hooks = {old: {'symbol': symbol, 'call': False, 'kind': 'function-entry'} for old, symbol in ENTRY_HOOKS.items()}
     for record in ui['hook_records']:
         address = number(record['address'])
         if address in hooks:
@@ -272,7 +272,7 @@ def build(firmware, output, *, correspondence=None, ui_profile=None, llvm_bin=No
         keep += ['fx_z8_native_arena_dependency', 'fx_z8_native_arena_profile_identity', 'fx_native_capsule_metadata', 'fx_z8_cold_bootstrap_metadata']
     displaced_windows = {}
     for old, (label, continuation) in DISPLACED.items():
-        address = addresses[old]; window = original[address-BASE:address-BASE+16]
+        address = old; window = original[address-BASE:address-BASE+16]
         if len(window) != 16:
             raise ValueError('displaced window out of application bounds')
         reject_relative(window)
