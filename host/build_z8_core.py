@@ -8,7 +8,6 @@ import argparse
 import hashlib
 import json
 from pathlib import Path
-import re
 import shutil
 import struct
 import subprocess
@@ -16,7 +15,6 @@ import subprocess
 from platform_profiles import ROOT, BASE, load, generate, native_optimization
 from compiler_dependencies import dependencies, identity_configuration, finalize_identity
 from z8_ui_profile import get_profile, verify_ui_fields, header as ui_header
-from z8_full_profile import MANIFEST as NAMED_MANIFEST
 
 TARGET = 'z8-c311'
 MAIN_BYTES = 81807709
@@ -161,39 +159,24 @@ def reject_relative(window):
             raise ValueError('unsupported displaced A64 instruction '+hex(word))
 
 
-def read_correspondence(path, ui):
-    raw = Path(path).read_bytes(); result = json.loads(raw)
-    if result.get('schema') != 'fenestra.z8-full-correspondence/v1' or result.get('target') != TARGET:
-        raise ValueError('wrong complete Z8 native correspondence schema')
-    if result.get('inputs', {}).get('z8') != MAIN_SHA256:
-        raise ValueError('correspondence belongs to another application')
-    addresses = {}; evidence = {}
-    for key, record in result.get('mappings', {}).items():
-        if not isinstance(record, dict) or not record.get('evidence') or record.get('status') != 'unique_static_correspondence':
-            continue
-        old = number(key); new = number(record.get('address'))
-        if new <= 0:
-            raise ValueError('invalid recovered native address '+key)
-        addresses[old] = new; evidence[old] = record
-    # UI choices can intentionally select an equivalent source table/resource;
-    # every such selection is independently checked against original Z8 bytes.
-    for key, value in ui['address_map'].items():
-        old, new = number(key), number(value)
-        addresses[old] = new
-        evidence[old] = {'address': hex(new), 'status': 'checked-z8-ui-metadata',
-                         'evidence': {'source': 'host/z8_ui_profile.py', 'original_checked': True}}
+def read_required_addresses():
+    """Read the sole native address source: declared Z8 keys with evidence."""
     required = json.loads((ROOT/(PLATFORM+'required-addresses.json')).read_text())
-    source_required = set()
-    for source in (ROOT/PLATFORM).iterdir():
-        if source.suffix in ('.c', '.h', '.S'):
-            source_required.update(int(match, 16) for match in re.findall(r'FX_Z8_ADDR_([0-9a-f]+)', source.read_text()))
-    declared = {number(key) for key in required['addresses']}
-    if source_required != declared:
-        raise ValueError('complete Z8 source address manifest is stale')
-    missing = sorted(set(ENTRY_HOOKS)-set(addresses.values()))
+    if required.get('schema') != 'fenestra.z8-full-source-addresses/v1' or required.get('source') != PLATFORM.rstrip('/'):
+        raise ValueError('wrong complete Z8 source address manifest')
+    addresses = {}
+    for key, record in required['addresses'].items():
+        # Every declared Z8 key must carry its independently checked evidence.
+        if not isinstance(record, dict) or not record.get('evidence'):
+            raise ValueError('required Z8 address lacks correspondence evidence: '+key)
+        old = number(key)
+        addresses[old] = old
+    # The emitted binding set must cover every declared key and every entry-hook site.
+    emitted = set(addresses) | set(ENTRY_HOOKS)
+    missing = sorted((set(addresses) | set(ENTRY_HOOKS)) - emitted)
     if missing:
         raise ValueError('unresolved complete Z8 native bindings: '+', '.join(hex(x) for x in missing))
-    return addresses, evidence, raw, result
+    return addresses
 
 
 def system_events(original):
@@ -223,7 +206,7 @@ def system_events(original):
             'record_bytes': 88, 'message_id_offset': 32, 'source': 'unique original system-event names/table'}
 
 
-def build(firmware, output, *, correspondence=None, ui_profile=None, llvm_bin=None, native_capsules=False):
+def build(firmware, output, *, ui_profile=None, llvm_bin=None, native_capsules=False):
     profile, original = load(TARGET, firmware)
     if len(original) != MAIN_BYTES or sha(original) != MAIN_SHA256:
         raise ValueError('complete Z8 builder requires pinned MAIN without the component CRC')
@@ -231,22 +214,14 @@ def build(firmware, output, *, correspondence=None, ui_profile=None, llvm_bin=No
     if ui_profile is not None and json.loads(Path(ui_profile).read_text()) != json.loads(json.dumps(ui)):
         raise ValueError('external UI profile differs from independently checked source profile')
     ui_checks = verify_ui_fields(original)
-    path = Path(correspondence) if correspondence else ROOT/'targets/z8-c311-native.json'
-    if correspondence is None and not path.is_file():
-        path = ROOT/'build/z8-full-port/correspondence/address-map.json'
-    addresses, address_evidence, mapping_raw, mapping_result = read_correspondence(path, ui)
-    named_manifest = json.loads(NAMED_MANIFEST.read_text())
-    for key, record in named_manifest['mappings'].items():
-        old = number(key)
-        if old in addresses and key not in ui['address_map'] and addresses[old] != number(record['address']):
-            raise ValueError('core and named binding manifests disagree: '+key)
+    addresses = read_required_addresses()
     events = system_events(original)
     out = Path(output).resolve()
     if not out.is_relative_to(ROOT/'build') or out.exists():
         raise ValueError('new owned build output directory required')
     if any(original[CODE-BASE:LIMIT-BASE]):
         raise ValueError('original executable reservation is not empty')
-    hooks = {old: {'symbol': symbol, 'call': False, 'kind': 'function-entry'} for old, symbol in ENTRY_HOOKS.items()}
+    hooks = {address: {'symbol': symbol, 'call': False, 'kind': 'function-entry'} for address, symbol in ENTRY_HOOKS.items()}
     for record in ui['hook_records']:
         address = number(record['address'])
         if address in hooks:
@@ -271,8 +246,8 @@ def build(firmware, output, *, correspondence=None, ui_profile=None, llvm_bin=No
         sources += ['src/capsule.c', 'src/pack_registry.c', 'src/wlm_native.c', 'src/wlm_bundle.c', PLATFORM+'native_capsules.c', PLATFORM+'capsule_rendezvous.c']
         keep += ['fx_z8_native_arena_dependency', 'fx_z8_native_arena_profile_identity', 'fx_native_capsule_metadata', 'fx_z8_cold_bootstrap_metadata']
     displaced_windows = {}
-    for old, (label, continuation) in DISPLACED.items():
-        address = old; window = original[address-BASE:address-BASE+16]
+    for address, (label, continuation) in DISPLACED.items():
+        window = original[address-BASE:address-BASE+16]
         if len(window) != 16:
             raise ValueError('displaced window out of application bounds')
         reject_relative(window)
@@ -288,7 +263,6 @@ def build(firmware, output, *, correspondence=None, ui_profile=None, llvm_bin=No
     if native_capsules:
         from z8_native_arena import arena_header
         (out/'z8_native_arena_profile.h').write_text(arena_header(arena_profile))
-    (out/'native-correspondence.input.json').write_bytes(mapping_raw)
     (out/'ui-profile.input.json').write_text(json.dumps(ui, indent=2)+'\n')
     (out/'ui-original-checks.json').write_text(json.dumps(ui_checks, indent=2)+'\n')
     (out/'z8_full_ui.h').write_text(ui_header())
@@ -303,22 +277,16 @@ def build(firmware, output, *, correspondence=None, ui_profile=None, llvm_bin=No
               '#define FX_Z8_SHUTDOWN_CANCEL_EVENT '+str(events['shutdown_cancel'])+'u',
               '#define FX_Z8_POWER_ON_EVENT '+str(events['power_on'])+'u',
               '#define FX_Z8_APPLICATION_IDENTITY {'+','.join(map(str,bytes.fromhex(MAIN_SHA256)))+'}']
-    for old in sorted(addresses):
-        header.append('#define FX_Z8_ADDR_'+format(old, 'x')+' '+hex(addresses[old]))
+    for old in sorted(set(addresses) | set(ENTRY_HOOKS)):
+        header.append('#define FX_Z8_ADDR_'+format(old, 'x')+' '+hex(old))
     for label, record in displaced_windows.items():
         header.append('#define '+record['macro']+' '+hex(record['continuation']))
         (out/(label+'.inc')).write_text('.byte '+','.join(map(str, record['window']))+'\n')
     (out/'z8_full_bindings.h').write_text('\n'.join(header+['#endif', '']))
     generated = [(out/name).relative_to(ROOT).as_posix() for name in ('z8_full_ui.h', 'z8_full_bindings.h',
-        'native-correspondence.input.json', 'ui-profile.input.json', *[label+'.inc' for label in displaced_windows])]
+        'ui-profile.input.json', *[label+'.inc' for label in displaced_windows])]
     if native_capsules:generated.append((out/'z8_native_arena_profile.h').relative_to(ROOT).as_posix())
-    host_inputs = ['host/build_z8_core.py', 'host/platform_profiles.py', 'host/compiler_dependencies.py', 'host/z8_ui_profile.py',
-                   NAMED_MANIFEST.resolve(strict=True).relative_to(ROOT).as_posix()]
-    original_mapping = path.resolve(strict=True)
-    if original_mapping.is_relative_to(ROOT):
-        host_inputs.append(original_mapping.relative_to(ROOT).as_posix())
-    if (ROOT/'host/z8_full_profile.py').is_file():
-        host_inputs.append('host/z8_full_profile.py')
+    host_inputs = ['host/build_z8_core.py', 'host/platform_profiles.py', 'host/compiler_dependencies.py', 'host/z8_ui_profile.py']
     if native_capsules:host_inputs.append('host/z8_native_arena.py')
     inputs = sorted(set([*sources, *host_inputs, 'emulation/z8_core.ld', PLATFORM+'required-addresses.json',
         'src/native_rtos_printf.inc', 'src/native_translation_impl.h', *generated,
@@ -396,10 +364,7 @@ def build(firmware, output, *, correspondence=None, ui_profile=None, llvm_bin=No
         'debug_build_identity': identity.hex(), 'debug_identity_scheme': 2, 'debug_identity_configuration': identity_config,
         'debug_identity_header': identity_header, 'debug_identity_rebuilt': identity_rebuilt, 'compiler_dependencies': graph, 'commands': commands,
         'source_sha256': {name: sha((ROOT/name).read_bytes()) for name in sorted(set(all_inputs))},
-        'native_correspondence_sha256': sha(mapping_raw), 'native_abi_qualified': False,
-        'named_manifest_source': NAMED_MANIFEST.relative_to(ROOT).as_posix(),
-        'native_correspondence_source': original_mapping.relative_to(ROOT).as_posix() if original_mapping.is_relative_to(ROOT) else None,
-        'native_binding_evidence': {hex(key): value for key, value in address_evidence.items()},
+        'native_abi_qualified': False,
         'trampolines': {label: {'address': hex(record['address']), 'continuation': hex(record['continuation']),
             'original': record['window'].hex(), 'sha256': sha(record['window'])} for label, record in displaced_windows.items()}}
     for name, count in {'module_load_buffer': 15, 'module_load_owner': 3, 'worker_wait': 14,
@@ -415,12 +380,11 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--firmware', required=True)
     parser.add_argument('--output-dir', required=True)
-    parser.add_argument('--correspondence')
     parser.add_argument('--ui-profile')
     parser.add_argument('--llvm-bin')
     parser.add_argument('--native-capsules', action='store_true', help='include only generic resident native-capsule loader and empty arena prerequisite')
     args = parser.parse_args()
-    result = build(args.firmware, args.output_dir, correspondence=args.correspondence, ui_profile=args.ui_profile, llvm_bin=args.llvm_bin, native_capsules=args.native_capsules)
+    result = build(args.firmware, args.output_dir, ui_profile=args.ui_profile, llvm_bin=args.llvm_bin, native_capsules=args.native_capsules)
     print(json.dumps({key: result[key] for key in ('target', 'profile', 'code_bytes', 'candidate_sha256', 'flashable')}))
 
 

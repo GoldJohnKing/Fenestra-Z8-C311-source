@@ -25,8 +25,8 @@
 const uint64_t fx_z8_native_arena_dependency=FX_Z8_NATIVE_ARENA_DEPENDENCY;
 const uint8_t fx_z8_native_arena_profile_identity[32]=FX_Z8_NATIVE_ARENA_PROFILE_IDENTITY;
 static const FxZ8NativeResourceRoot resource_roots[FX_Z8_NATIVE_RESOURCE_ROOT_COUNT]=FX_Z8_NATIVE_RESOURCE_ROOT_INITIALIZER;
-static void *allocate(uint32_t bytes) {return ((void *(*)(uint32_t,uint32_t))(uintptr_t)FX_Z8_ADDR_40d30458)(bytes,0u);}
-static void release(void *p) {((void (*)(void *))(uintptr_t)FX_Z8_ADDR_40d30498)(p);}
+static void *allocate(uint32_t bytes) {return ((void *(*)(uint32_t,uint32_t))(uintptr_t)FX_Z8_ADDR_40d2c408)(bytes,0u);}
+static void release(void *p) {((void (*)(void *))(uintptr_t)FX_Z8_ADDR_40d2c448)(p);}
 static int within(uint64_t at,uint32_t n,uint64_t begin,uint64_t end) {return at>=begin && at<end && n<=end-at;}
 static int same_name(const char *a,const char *b) {while(*a && *a==*b){++a;++b;}return *a==*b;}
 static const FxNamedBinding *binding(const FxPlatform *p,const char *name) {
@@ -117,7 +117,7 @@ static FxResult admit(void *context,const FxCapsuleHeader *h,uint32_t index,cons
     /* This field is a native accepted-ID limit, published with font roots by
      * the core. It must never be replaced by an offset-array length. */
     static const struct {uint64_t address;uint32_t bytes;} core_roots[]={
-        {FX_Z8_ADDR_a02822824,4u},{FX_Z8_ADDR_a02f4ab30,8u},{FX_Z8_ADDR_a02f4ab40,8u}
+        {FX_Z8_ADDR_a0281cd5c,4u},{FX_Z8_ADDR_a02f2ac40,8u},{FX_Z8_ADDR_a02f2ac50,8u}
     };
     for(uint32_t i=0u;i<sizeof(core_roots)/sizeof(core_roots[0]);++i)
         if(r->address<core_roots[i].address+core_roots[i].bytes &&
@@ -197,8 +197,8 @@ FxResult fx_z8_capsule_locale_stage(FxZ8Capsules *s) {
     FxNativeLocale d;memcpy(&d,(const void *)symbol->address,sizeof(d));
     if(d.abi!=FX_NATIVE_LOCALE_ABI || d.bytes!=sizeof(d) || d.languages!=FX_Z8_UI_LANGUAGES ||
        d.text_count<FX_Z8_UI_TEXT_BASE || d.text_count>FX_NATIVE_LOCALE_CORE_TEXT_BASE ||
-       d.offsets_directory!=*(const volatile uintptr_t *)(uintptr_t)FX_Z8_ADDR_a02f4ab38 ||
-       d.pools_directory!=*(const volatile uintptr_t *)(uintptr_t)FX_Z8_ADDR_a02f4ab28 ||
+       d.offsets_directory!=*(const volatile uintptr_t *)(uintptr_t)FX_Z8_ADDR_a02f2ac48 ||
+       d.pools_directory!=*(const volatile uintptr_t *)(uintptr_t)FX_Z8_ADDR_a02f2ac38 ||
        !fx_z8_capsule_locale_span(s,d.offsets_directory,d.languages*(uint32_t)sizeof(uintptr_t)) ||
        !fx_z8_capsule_locale_span(s,d.pools_directory,d.languages*(uint32_t)sizeof(uintptr_t)))return FX_INTEGRITY;
     for(uint32_t language=0u;language<d.languages;++language) {
@@ -229,8 +229,8 @@ static void pack_release(void *context,void *p) {
     release(p);
 }
 static void wake_gui(void *context) {
-    (void)context;void *group=((void *(*)(void))(uintptr_t)FX_Z8_ADDR_403d6908)();
-    if(group && *(const uintptr_t *)group)((void (*)(void *,uint32_t))(uintptr_t)FX_Z8_ADDR_403d69d4)(group,0x200000u);
+    (void)context;void *group=((void *(*)(void))(uintptr_t)FX_Z8_ADDR_403db984)();
+    if(group && *(const uintptr_t *)group)((void (*)(void *,uint32_t))(uintptr_t)FX_Z8_ADDR_403dba50)(group,0x200000u);
 }
 static int boot_cancelled(const FxZ8Capsules *s) {return s->cancelled && s->cancelled(s->cancel_context);}
 static FxResult permissions(FxZ8Capsules *,FxZ8CapsulePage *,uint32_t,uint32_t);

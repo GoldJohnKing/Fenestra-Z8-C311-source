@@ -20,9 +20,9 @@ class Z8CachedReadTests(unittest.TestCase):
                 'void *fixture_allocate(uint32_t,uint32_t);\n'
                 'void fixture_release(void *);\n'
                 'uint32_t fixture_read(int32_t,void *,uint32_t,uint32_t *);\n'
-                '#define FX_Z8_ADDR_40d30458 ((uintptr_t)&fixture_allocate)\n'
-                '#define FX_Z8_ADDR_40d30498 ((uintptr_t)&fixture_release)\n'
-                '#define FX_Z8_ADDR_402dcb30 ((uintptr_t)&fixture_read)\n')
+                '#define FX_Z8_ADDR_40d2c408 ((uintptr_t)&fixture_allocate)\n'
+                '#define FX_Z8_ADDR_40d2c448 ((uintptr_t)&fixture_release)\n'
+                '#define FX_Z8_ADDR_402dd6c8 ((uintptr_t)&fixture_read)\n')
             exe=d/('probe.exe' if os.name=='nt' else 'probe')
             result=subprocess.run([cc,'-std=c11','-O1','-Wall','-Wextra','-Werror',
                 '-I'+str(d),'-I'+str(ROOT/'include'),str(ROOT/'tests/test_z8_cached_read.c'),

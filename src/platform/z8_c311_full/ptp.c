@@ -19,14 +19,14 @@ extern void fx_z8_ptp_original_session(uint32_t);
 extern uint32_t fx_z8_ptp_original_operations(uint8_t *,uint32_t,const uint8_t *);
 const FxNativePtpProfile fx_native_ptp_profile={
     fx_z8_menu_ptp,fx_z8_menu_ptp_available,
-    FN(FX_Z8_ADDR_407e337c,uint8_t *(*)(void)),
-    FN(FX_Z8_ADDR_407e33b8,uint32_t (*)(void)),
-    FN(FX_Z8_ADDR_407e3460,const uint8_t *(*)(void)),
-    FN(FX_Z8_ADDR_407e346c,void (*)(const uint8_t *,uint32_t,uint32_t,const void *,uint32_t)),
-    FN(FX_Z8_ADDR_407e375c,uint32_t (*)(const uint8_t *,const uint8_t *,uint32_t,uint32_t)),
+    FN(FX_Z8_ADDR_407defe4,uint8_t *(*)(void)),
+    FN(FX_Z8_ADDR_407df020,uint32_t (*)(void)),
+    FN(FX_Z8_ADDR_407df0c8,const uint8_t *(*)(void)),
+    FN(FX_Z8_ADDR_407df0d4,void (*)(const uint8_t *,uint32_t,uint32_t,const void *,uint32_t)),
+    FN(FX_Z8_ADDR_407df3c4,uint32_t (*)(const uint8_t *,const uint8_t *,uint32_t,uint32_t)),
     fx_z8_ptp_original_lookup,fx_z8_ptp_original_session,fx_z8_ptp_original_operations,fx_linux_revoke,
-    (const volatile uint32_t *)(uintptr_t)FX_Z8_ADDR_a04a756c4,
-    (const uint8_t *)(uintptr_t)FX_Z8_ADDR_a04a75f48,0x200u};
+    (const volatile uint32_t *)(uintptr_t)FX_Z8_ADDR_a047ce474,
+    (const uint8_t *)(uintptr_t)FX_Z8_ADDR_a047cecd8,0x200u};
 void fx_z8_ptp_init(FxPtp *p) {fx_ptp_init_target(p,&identity);}
 const FxNativePtpDescriptor *fx_z8_ptp_lookup(uint32_t op) {return fx_native_ptp_lookup(op);}
 void fx_z8_ptp_session(uint32_t session) {fx_native_ptp_session(session);}

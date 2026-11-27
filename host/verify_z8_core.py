@@ -89,8 +89,8 @@ def verify(firmware,build,nm=None):
  trampoline_sources={0x40d60ec8:'fx_z8_system_original',0x403af53c:'fx_z8_navigate_original',
                      0x407dea74:'fx_z8_ptp_original_lookup',0x407dd4a0:'fx_z8_ptp_original_session',
                      0x40356a74:'fx_z8_ptp_original_operations',0x40c05728:'fx_z8_rtos_original_printf'}
- for old,symbol in trampoline_sources.items():
-  address=old;offset=symbols[symbol]-0x401a0000
+ for address,symbol in trampoline_sources.items():
+  offset=symbols[symbol]-0x401a0000
   require(offset>=0 and code[offset:offset+16]==original[address-BASE:address-BASE+16],'displaced native entry differs: '+symbol)
   literal,indirect=struct.unpack_from('<II',code,offset+16)
   require(literal&0xff00001f==0x58000010 and indirect==0xd61f0200,'native continuation instruction differs: '+symbol)

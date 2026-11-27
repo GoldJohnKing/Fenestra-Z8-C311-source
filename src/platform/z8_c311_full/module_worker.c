@@ -110,7 +110,7 @@ static void run(void *context) {
                 if(r!=FX_OK){panic(w,r);continue;}
                 owner->module_image=0;
                 w->session=0;w->buffers=(FxZ8SessionBuffers){0};
-                ((void (*)(void *))(uintptr_t)FX_Z8_ADDR_40d30498)(w->session_storage);
+                ((void (*)(void *))(uintptr_t)FX_Z8_ADDR_40d2c448)(w->session_storage);
                 w->session_storage=0;
                 if(owner->accounting) {
                     FxZ8Services *services=w->service.backend.context;

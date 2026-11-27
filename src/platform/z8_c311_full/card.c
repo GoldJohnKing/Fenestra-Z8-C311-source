@@ -26,7 +26,7 @@ static int module_path(const char *p) {
 static int32_t open_file(void *context,const char *path,uint32_t mode) {
     FxZ8CardScope *s=context;
     if(!s || s->magic!=MAGIC || s->uncertain || s->fd>=0 || mode!=FX_TEXT_READ || !module_path(path))return -1;
-    int32_t fd=FN(FX_Z8_ADDR_402dc960,int32_t (*)(const char *,uint32_t,uint32_t))(path,0u,0u);
+    int32_t fd=FN(FX_Z8_ADDR_402dd4f8,int32_t (*)(const char *,uint32_t,uint32_t))(path,0u,0u);
     if(fd<0)s->native_error=(uint32_t)fd;
     else s->fd=fd;
     return fd;
@@ -43,7 +43,7 @@ static uint32_t read_file(void *context,int32_t fd,void *data,uint32_t bytes,uin
 static uint32_t close_file(void *context,int32_t fd) {
     FxZ8CardScope *s=context;
     if(!s || s->magic!=MAGIC || s->uncertain || fd<0 || fd!=s->fd)return DENIED;
-    uint32_t result=FN(FX_Z8_ADDR_402dc9c0,uint32_t (*)(int32_t))(fd);
+    uint32_t result=FN(FX_Z8_ADDR_402dd558,uint32_t (*)(int32_t))(fd);
     if(result){s->native_error=result;s->uncertain=1u;}
     else s->fd=-1;
     return result;

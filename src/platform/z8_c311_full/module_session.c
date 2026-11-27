@@ -177,10 +177,10 @@ static int worker_stack(const FxZ8ModuleSession *s) {
 static void *load_allocate(void *context,uint32_t bytes) {
     /* The original Heap pool (index 1) holds temporary, non-executable file
      * bytes. Retained sessions/images keep the separate General pool. */
-    (void)context;return FN(FX_Z8_ADDR_40d30458,void *(*)(uint32_t,uint32_t))(bytes,1u);
+    (void)context;return FN(FX_Z8_ADDR_40d2c408,void *(*)(uint32_t,uint32_t))(bytes,1u);
 }
 static void load_release(void *context,void *data) {
-    (void)context;FN(FX_Z8_ADDR_40d30498,void (*)(void *))(data);
+    (void)context;FN(FX_Z8_ADDR_40d2c448,void (*)(void *))(data);
 }
 static FxResult load_source(FxZ8ModuleSession *s,const char *native_path,const char *logical_path,
                            uint32_t bytes,const uint8_t digest[32],uint64_t caps,const uint8_t *frozen) {

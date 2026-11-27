@@ -3,5 +3,5 @@
  * Upstream LICENSE and EXCEPTIONS apply. */
 #include "z8_full_bindings.h"
 #include "fenestra_native_ui_dispatch.h"
-const FxNativeUiDispatchProfile fx_native_ui_dispatch_profile={FX_Z8_ADDR_403d6d38,FX_Z8_ADDR_403d2158,FX_Z8_ADDR_403d22d4,16u,0u,
-    FX_Z8_ADDR_403d6908,FX_Z8_ADDR_403d69d4,0x200000u,0u};
+const FxNativeUiDispatchProfile fx_native_ui_dispatch_profile={FX_Z8_ADDR_403dbdb4,FX_Z8_ADDR_403d71d4,FX_Z8_ADDR_403d7350,16u,0u,
+    FX_Z8_ADDR_403db984,FX_Z8_ADDR_403dba50,0x200000u,0u};

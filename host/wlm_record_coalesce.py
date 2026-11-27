@@ -7,7 +7,6 @@ import re
 
 from z8_native_arena import RESOURCE_ROOTS
 from z8_native_capsule import HOOK, IMAGE, INSTRUCTION, NONE, POINTER, Patch
-from z8_ui_profile import PROFILE
 
 
 _ROOT = Path(__file__).resolve().parents[1]
@@ -55,9 +54,10 @@ _COPY_WINDOW_C = re.search(
 )
 if _CORE_ROOTS_C is None or _COPY_WINDOW_C is None:
     raise ValueError('missing protected native policy windows in admit()')
-# The same checked C311 UI address mapping supplies z8_full_bindings.h.
+# core_roots entries name their protected Z8 addresses directly; the identity
+# FX_Z8_ADDR_ macros in z8_full_bindings.h carry the same addresses.
 _CORE_ROOTS = tuple(
-    (PROFILE['address_map']['0x' + reference_address], _unsigned(size))
+    (int(reference_address, 16), _unsigned(size))
     for reference_address, size in re.findall(r'\{FX_Z8_ADDR_([\da-f]+)\s*,\s*(\d+u)\}', _CORE_ROOTS_C[1])
 )
 if _CORE_ROOTS_C[1].count('{') != len(_CORE_ROOTS):

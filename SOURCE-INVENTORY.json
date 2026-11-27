@@ -54,7 +54,7 @@
     {
       "path": "Z8-PORT-INVENTORY.json",
       "bytes": 57593,
-      "sha256": "9250e884c9af1a95f51767bf9143ab27825f349b0a1ca1c0b690e0a0119608fc"
+      "sha256": "8fae76d80141c05b51029c40ef8e4c780ec2b236dbbe3f7a954aeb6c206b1bc1"
     },
     {
       "path": "docs/api-reference.md",
@@ -258,8 +258,8 @@
     },
     {
       "path": "host/build_z8_core.py",
-      "bytes": 25508,
-      "sha256": "8dc3a70c6ac42db9be6af29f87da45b1f7f2c2bb0bc21f4d0581b760cd716ae5"
+      "bytes": 22974,
+      "sha256": "a50e067562c2d31a6953376f66aac0ca30c4a41466b05632d00a5c92564e91b9"
     },
     {
       "path": "host/build_z8_diag.py",
@@ -468,8 +468,8 @@
     },
     {
       "path": "host/verify_z8_core.py",
-      "bytes": 9359,
-      "sha256": "eaca76ebe58f1850108a67b55658e9254fa4b2fd381b046a7c250b34fb25dca7"
+      "bytes": 9351,
+      "sha256": "0b2a2c5fa1af6a5553eda8f27b5d27d6f67379a5282e7d83c62981059aff5c64"
     },
     {
       "path": "host/verify_z8_linux_abi.py",
@@ -498,8 +498,8 @@
     },
     {
       "path": "host/wlm_record_coalesce.py",
-      "bytes": 9079,
-      "sha256": "8396b7c97c4fa73192ece330af33bedea87e8566785c5b3785172d578f73afe0"
+      "bytes": 9098,
+      "sha256": "8e358c66f0f0483b7b31d55e28a91de2f0b7b3c75d92f0863e83f184d6ecf4a0"
     },
     {
       "path": "host/workbench_bridge.py",
@@ -583,8 +583,8 @@
     },
     {
       "path": "host/z8_ui_profile.py",
-      "bytes": 21779,
-      "sha256": "25c43c36e72c945d36f2f88646747077d06d74bc1449c4ca50508b1aebf1bfeb"
+      "bytes": 21357,
+      "sha256": "5c0ecdcf778bdeb3b1ef5065dfd9834bdc5ee9f529ac5d7abf5c58c7161280cb"
     },
     {
       "path": "host/z8_wlm_native_recipes.py",
@@ -1869,7 +1869,7 @@
     {
       "path": "src/platform/z8_c311_full/card.c",
       "bytes": 2688,
-      "sha256": "10addd8e2e7d3585509305bde959893c436d534c7dd0574ab4cc826fd31ecc35"
+      "sha256": "241e722529e51cf97da3582f02f1efd91fb8cfe927473fce31efbb62e5dd0b2d"
     },
     {
       "path": "src/platform/z8_c311_full/card.h",
@@ -1884,7 +1884,7 @@
     {
       "path": "src/platform/z8_c311_full/display_profile.c",
       "bytes": 3623,
-      "sha256": "2d15b6543299c4f2b9972a5512c6b063c99835c541b0591a2aa39481101ed7d7"
+      "sha256": "87524b92d61e7a1966404e1897b15e8f27bc32e4edc8095387581bab89862087"
     },
     {
       "path": "src/platform/z8_c311_full/exec_context.c",
@@ -1899,22 +1899,22 @@
     {
       "path": "src/platform/z8_c311_full/file_read.c",
       "bytes": 2363,
-      "sha256": "eb3b65fd690cdda701e5d016246137c84f82b787c3f1a04e7a7d2ccae2eeef8a"
+      "sha256": "0a69c4179e169aa6e4615120b6a4836cf007ec9429657b6fecb461593073ddbc"
     },
     {
       "path": "src/platform/z8_c311_full/menu.c",
       "bytes": 97171,
-      "sha256": "b26f5b27d114283dd9ca6ac34f355c597be686f4336c59a114a9faf20cc6c406"
+      "sha256": "04e9b9a60adb1da8b9ca8178bb58cb162355dff165ca08c7c66798cd515d91e5"
     },
     {
       "path": "src/platform/z8_c311_full/menu_data.h",
       "bytes": 2033,
-      "sha256": "fbd4323c335bdd60cfbed1a3528b932b2c0e479d8278094926f39955b6bc3ca9"
+      "sha256": "21aa48f45e673a781da14bb5949d493e928648dba88caf5cb5308b3e647943af"
     },
     {
       "path": "src/platform/z8_c311_full/module_session.c",
       "bytes": 16483,
-      "sha256": "1d08360e9dcc1a4b424cec8caffdc72bc0862e05417899dd076b360092473c9d"
+      "sha256": "3d79613e42366584183f8b192e79ac8cb85c6bb23eda0da4d9398cb703d2207f"
     },
     {
       "path": "src/platform/z8_c311_full/module_session.h",
@@ -1934,7 +1934,7 @@
     {
       "path": "src/platform/z8_c311_full/module_worker.c",
       "bytes": 15135,
-      "sha256": "f461f39ea7258e8af24be9881356027c9d1d9eb0cbd0d7cd6b35a0d9354af3e0"
+      "sha256": "1666f3d00acac0c9e5b3c770c31b714222ac96fcbc41d289c31603f47b8f3a3f"
     },
     {
       "path": "src/platform/z8_c311_full/module_worker.h",
@@ -1944,7 +1944,7 @@
     {
       "path": "src/platform/z8_c311_full/native_capsules.c",
       "bytes": 33620,
-      "sha256": "be996d1e1ab32446098f896d743b494943684e92877a74256323fe0126cea7ed"
+      "sha256": "b6bf03281a854b2058d813f3edbc914644a39a0f4c72be4c3df86e56f1e774cc"
     },
     {
       "path": "src/platform/z8_c311_full/native_capsules.h",
@@ -1969,7 +1969,7 @@
     {
       "path": "src/platform/z8_c311_full/ptp.c",
       "bytes": 3442,
-      "sha256": "75841d0aa0e7ab443c23abfb385f3f55cd3b2b308d1d97632764a846edc5fd5b"
+      "sha256": "30861b9348f026de16836e53cad309e8be6a9b32e4c6dd967fb57f248a6c3361"
     },
     {
       "path": "src/platform/z8_c311_full/ptp.h",
@@ -1983,8 +1983,8 @@
     },
     {
       "path": "src/platform/z8_c311_full/required-addresses.json",
-      "bytes": 22039,
-      "sha256": "03aaf8c38ce96a4137bb4b26ad82937256a839ebd595fb50fc79ece7b53728e9"
+      "bytes": 159534,
+      "sha256": "828556cd9d4b317cb0578d82cb2c879579d1dc7d005d9f47149e1b7460697fd4"
     },
     {
       "path": "src/platform/z8_c311_full/revocation.h",
@@ -1994,7 +1994,7 @@
     {
       "path": "src/platform/z8_c311_full/rtos.c",
       "bytes": 736,
-      "sha256": "7eeb283d030372f0c7ede13c5fc9b5dff526c7bbe0a8432298b5982b018afef1"
+      "sha256": "b77e79fd7730b2d27c150d12c369891e88632a4e347ae163851c7afee9fed182"
     },
     {
       "path": "src/platform/z8_c311_full/rtos_printf.S",
@@ -2014,7 +2014,7 @@
     {
       "path": "src/platform/z8_c311_full/startup_files.c",
       "bytes": 956,
-      "sha256": "f9cce420a77eb6cf6e226b091ea34b332ed55ccdc9132d68619253561e8d13bd"
+      "sha256": "24bb6135dad53c6504c0c1375712264216e28141e265f061d39b65cf2a8707b4"
     },
     {
       "path": "src/platform/z8_c311_full/startup_trampoline.S",
@@ -2044,12 +2044,12 @@
     {
       "path": "src/platform/z8_c311_full/ui_dispatch_profile.c",
       "bytes": 458,
-      "sha256": "bb8d7c41958f00fe980faaf41d567093f8188de0d8d36934dfdc5b547e7875a0"
+      "sha256": "7bbd2cc54c0a997174db216cbae54e6872d1c5005729c1bf56ab3c88c2a03e62"
     },
     {
       "path": "src/platform/z8_c311_full/usb_debug.c",
       "bytes": 1468,
-      "sha256": "b11d09b74ebb4bae9dc2b3fa3730193e535c6db48bb10fdbad042d31b7f8bd74"
+      "sha256": "e770a4439a88d25f070cf641de417d2b25faf4e624a59c32fe8c2b8b18b53f91"
     },
     {
       "path": "src/platform/z8_c311_full/user_call.S",
@@ -2489,7 +2489,7 @@
     {
       "path": "tests/test_z8_cached_read.py",
       "bytes": 1970,
-      "sha256": "983de8fe6bdb402ef4fdd2725c85ee7989106cc7981db75f18d843174f8def49"
+      "sha256": "336dab729d8c7699b83f2588b61bee7bae2eb9c92ce3a862fbc596fd24d914d8"
     },
     {
       "path": "tests/test_z8_chinese_text.py",
@@ -2594,7 +2594,7 @@
     {
       "path": "tests/test_z8_wlm_module_read.c",
       "bytes": 3200,
-      "sha256": "5a454803689901aa166d90bd9e8b20a4c6606a314db38b1501415aec42951e69"
+      "sha256": "aad23482d44f940b1d8b090c6e5ce66ef9588740d02c0b8fd27cf1ba778e3093"
     },
     {
       "path": "tests/test_z8_wlm_native_component_inputs.py",

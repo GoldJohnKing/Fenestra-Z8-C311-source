@@ -9,7 +9,7 @@
 #define FX_Z8_MENU_EVENTS 18u
 /* Original ordinary menu navigation, including MENU/application return.
  * The old 42ea8928 modal table disables those contacts by condition. */
-#define FX_Z8_MENU_NAVIGATION FX_Z8_ADDR_43014bb8
+#define FX_Z8_MENU_NAVIGATION FX_Z8_ADDR_43bff8e8
 typedef struct {uint32_t word[11];} FxZ8MenuRow;
 typedef struct {uint64_t event,callback,condition,next;} FxZ8MenuEvent;
 typedef struct {

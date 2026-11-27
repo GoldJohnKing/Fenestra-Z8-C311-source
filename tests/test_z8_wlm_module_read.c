@@ -17,8 +17,8 @@ static int32_t native_open(const char *path,uint32_t a,uint32_t b){assert(!strcm
 static uint32_t native_close(int32_t fd){assert(fd==7);++closes;return close_error;}
 static uint32_t fx_z8_file_read(int32_t fd,void *out,uint32_t n,uint32_t *done){assert(fd==7&&n>0&&n<=32768u);++reads;if(n>max_request)max_request=n;if(read_error&&reads==read_error)return 1u;uint32_t take=source_bytes-position;if(take>n)take=n;if(short_chunk&&take>short_chunk)take=short_chunk;memset(out,0x5a,take);position+=take;*done=take;if(cancel_after&&reads==cancel_after)task.cancel=1u;return 0;}
 #define FN(a,t) ((t)(uintptr_t)(a))
-#define FX_Z8_ADDR_402dc960 ((uintptr_t)native_open)
-#define FX_Z8_ADDR_402dc9c0 ((uintptr_t)native_close)
+#define FX_Z8_ADDR_402dd4f8 ((uintptr_t)native_open)
+#define FX_Z8_ADDR_402dd558 ((uintptr_t)native_close)
 /* Production typedef and function, copied byte-for-byte by the test driver. */
 #include "production_module_read.inc"
 static void reset(uint32_t n){source_bytes=n;position=reads=closes=max_request=short_chunk=close_error=read_error=cancel_after=open_error=0u;task.cancel=0;}

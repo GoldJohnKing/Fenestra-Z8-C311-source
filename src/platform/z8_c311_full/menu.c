@@ -118,11 +118,11 @@ typedef struct {
 static FxNativePage *stock(uint32_t group, uint32_t id) {
     if (group > 6u)
         return 0;
-    uintptr_t root = ((volatile uintptr_t *)(uintptr_t)FX_Z8_ADDR_a032d5de8)[group];
+    uintptr_t root = ((volatile uintptr_t *)(uintptr_t)FX_Z8_ADDR_a032b50c8)[group];
     return root ? (FxNativePage *)(root + (id & 65535u) * sizeof(FxNativePage)) : 0;
 }
-static void *map_allocate(void *context,uint32_t bytes){(void)context;return FN(FX_Z8_ADDR_40d30458,void *(*)(uint32_t,uint32_t))(bytes,0u);}
-static void map_release(void *context,void *memory){(void)context;FN(FX_Z8_ADDR_40d30498,void (*)(void *))(memory);}
+static void *map_allocate(void *context,uint32_t bytes){(void)context;return FN(FX_Z8_ADDR_40d2c408,void *(*)(uint32_t,uint32_t))(bytes,0u);}
+static void map_release(void *context,void *memory){(void)context;FN(FX_Z8_ADDR_40d2c448,void (*)(void *))(memory);}
 #ifdef FX_NATIVE_CAPSULES
 static void text_request(State *s,uint32_t required) {
     uint32_t old=atomic_load_explicit(&s->text_required,memory_order_relaxed);
@@ -142,8 +142,8 @@ static int text_ensure(State *s,uint32_t required) {
     FxNativeTextBank *bank=0;
     if(fx_native_text_bank_grow((FxIndexMemory){0,map_allocate,map_release},old,required,&bank)!=FX_OK)return 0;
     if(bank==old)return 1;
-    *(volatile uintptr_t *)(uintptr_t)FX_Z8_ADDR_a02f4ab30=(uintptr_t)bank->fonts;
-    *(volatile uintptr_t *)(uintptr_t)FX_Z8_ADDR_a02f4ab40=(uintptr_t)bank->attributes;
+    *(volatile uintptr_t *)(uintptr_t)FX_Z8_ADDR_a02f2ac40=(uintptr_t)bank->fonts;
+    *(volatile uintptr_t *)(uintptr_t)FX_Z8_ADDR_a02f2ac50=(uintptr_t)bank->attributes;
     __asm__ volatile("dmb ish":::"memory");
     atomic_store_explicit(&s->text_bank,bank,memory_order_seq_cst);
     fx_retained_account(fx_shared_text_account(&s->accounting),&bank->accounted,bank->bytes);return 1;
@@ -160,31 +160,31 @@ static int text_growth_poll(State *s) {
     FxNativeTextBank *old=atomic_load_explicit(&s->text_bank,memory_order_acquire),*bank=0;
     if(!old || fx_native_text_bank_grow((FxIndexMemory){0,map_allocate,map_release},old,required,&bank)!=FX_OK)return 0;
     if(bank==old)return 0;
-    void *mutex=(void *)(uintptr_t)FX_Z8_ADDR_a032dcb98;
-    FN(FX_Z8_ADDR_40d30004,void (*)(void *))(mutex);
+    void *mutex=(void *)(uintptr_t)FX_Z8_ADDR_a032bbd68;
+    FN(FX_Z8_ADDR_40d2bfb4,void (*)(void *))(mutex);
     if(atomic_load(&s->shutdown) || atomic_load(&s->startup.shutdown) || s->runtime_generation!=generation ||
        atomic_load_explicit(&s->text_bank,memory_order_acquire)!=old) {
-        FN(FX_Z8_ADDR_40d2ffb0,void (*)(void *))(mutex);map_release(0,bank);return 0;
+        FN(FX_Z8_ADDR_40d2bf60,void (*)(void *))(mutex);map_release(0,bank);return 0;
     }
-    *(volatile uintptr_t *)(uintptr_t)FX_Z8_ADDR_a02f4ab30=(uintptr_t)bank->fonts;
-    *(volatile uintptr_t *)(uintptr_t)FX_Z8_ADDR_a02f4ab40=(uintptr_t)bank->attributes;
-    *(volatile uint32_t *)(uintptr_t)FX_Z8_ADDR_a02822824=bank->capacity;
+    *(volatile uintptr_t *)(uintptr_t)FX_Z8_ADDR_a02f2ac40=(uintptr_t)bank->fonts;
+    *(volatile uintptr_t *)(uintptr_t)FX_Z8_ADDR_a02f2ac50=(uintptr_t)bank->attributes;
+    *(volatile uint32_t *)(uintptr_t)FX_Z8_ADDR_a0281cd5c=bank->capacity;
     __asm__ volatile("dmb ish":::"memory");
     atomic_store_explicit(&s->text_bank,bank,memory_order_seq_cst);
-    FN(FX_Z8_ADDR_40d2ffb0,void (*)(void *))(mutex);
+    FN(FX_Z8_ADDR_40d2bf60,void (*)(void *))(mutex);
     fx_retained_account(fx_shared_text_account(&s->accounting),&bank->accounted,bank->bytes);return 1;
 }
 #endif
 static State *owner(void) {
     FxNativePage *p=stock(2u,SETUP);if(!p)return 0;
     uintptr_t pointer=atomic_load_explicit((_Atomic uintptr_t *)&p->descriptor,memory_order_acquire);
-    if(pointer==FX_Z8_ADDR_a028d1a10 || (pointer&7u))return 0;
+    if(pointer==FX_Z8_ADDR_a028ca040 || (pointer&7u))return 0;
     for(uint32_t active=0u;active<2u;++active){
         uintptr_t offset=active?offsetof(State,setup):0u;
         if(pointer<FX_Z8_RAM_BEGIN+offset || pointer>FX_Z8_RAM_END-sizeof(State)+offset)continue;
         State *s=(State *)(pointer-offset);
-        if(s->magic==MAGIC && s->anchor.header==FX_Z8_ADDR_4317e310 &&
-           s->anchor.rows==FX_Z8_ADDR_4317e420 && s->anchor.events==FX_Z8_ADDR_4317ebe0)return s;
+        if(s->magic==MAGIC && s->anchor.header==FX_Z8_ADDR_43d595c8 &&
+           s->anchor.rows==FX_Z8_ADDR_43d596d8 && s->anchor.events==FX_Z8_ADDR_43d59e68)return s;
     }
     return 0;
 }
@@ -220,7 +220,7 @@ static void request_stop(State *s) {
     while(!atomic_compare_exchange_weak(&s->shutdown,&current,
           current==2u || current==3u?3u:1u)){}
 }
-static void *allocate(uint32_t n) { return FN(FX_Z8_ADDR_40d30458, void *(*)(uint32_t, uint32_t))(n, 0u); }
+static void *allocate(uint32_t n) { return FN(FX_Z8_ADDR_40d2c408, void *(*)(uint32_t, uint32_t))(n, 0u); }
 FxPtp *fx_z8_menu_ptp(void) {State *s=state();return s?&s->ptp:0;}
 FxRtos *fx_z8_menu_rtos(void) {State *s=state();return s?&s->rtos:0;}
 FxLinuxBridge *fx_z8_menu_linux(void) {State *s=state();return s?&s->linux:0;}
@@ -280,56 +280,56 @@ static uint32_t noop(void *p) {
 static FxNativeUi *module_ui(uint32_t, int);
 uint64_t fx_z8_menu_navigate(uint32_t page);
 static const FxNativeLayoutProfile ui_layout={
-    (uintptr_t)FN(FX_Z8_ADDR_403d6d38,void *(*)(void)),
-    (uintptr_t)FN(FX_Z8_ADDR_403b037c,uint32_t (*)(void *,uint32_t)),
-    (uintptr_t)FN(FX_Z8_ADDR_403b0490,void (*)(void *,uint32_t,uint32_t)),
-    (uintptr_t)FN(FX_Z8_ADDR_403b05d0,void (*)(void *,uint32_t,uint32_t)),
-    (uintptr_t)FN(FX_Z8_ADDR_403b03f8,void (*)(void *)),
-    (uintptr_t)FN(FX_Z8_ADDR_403aed7c,void (*)(void *)),
-    (uintptr_t)FN(FX_Z8_ADDR_403af040,void (*)(void *)),
-    (uintptr_t)FN(FX_Z8_ADDR_403b0874,void (*)(void *)),
-    (uintptr_t)FN(FX_Z8_ADDR_403af294,void (*)(void *))};
+    (uintptr_t)FN(FX_Z8_ADDR_403dbdb4,void *(*)(void)),
+    (uintptr_t)FN(FX_Z8_ADDR_403afe64,uint32_t (*)(void *,uint32_t)),
+    (uintptr_t)FN(FX_Z8_ADDR_403aff78,void (*)(void *,uint32_t,uint32_t)),
+    (uintptr_t)FN(FX_Z8_ADDR_403b00b8,void (*)(void *,uint32_t,uint32_t)),
+    (uintptr_t)FN(FX_Z8_ADDR_403afee0,void (*)(void *)),
+    (uintptr_t)FN(FX_Z8_ADDR_403ae874,void (*)(void *)),
+    (uintptr_t)FN(FX_Z8_ADDR_403aeb38,void (*)(void *)),
+    (uintptr_t)FN(FX_Z8_ADDR_403b035c,void (*)(void *)),
+    (uintptr_t)FN(FX_Z8_ADDR_403aed8c,void (*)(void *))};
 static const FxNativeVisibilityProfile ui_visibility={
-    (uintptr_t)FN(FX_Z8_ADDR_403d6d38,void *(*)(void)),
-    (uintptr_t)FN(FX_Z8_ADDR_40325fac,void *(*)(uint32_t,void *)),
-    (uintptr_t)FN(FX_Z8_ADDR_403ec9d0,void (*)(void *,uint32_t)),
-    FX_Z8_ADDR_4031f4ac,(uintptr_t)FN(FX_Z8_ADDR_4031fa5c,void *(*)(void *,uint32_t)),0x140u,FX_Z8_UI_WIDGET_CONTAINER_ID,FX_Z8_UI_WIDGET_VALUE_ID};
+    (uintptr_t)FN(FX_Z8_ADDR_403dbdb4,void *(*)(void)),
+    (uintptr_t)FN(FX_Z8_ADDR_40325b60,void *(*)(uint32_t,void *)),
+    (uintptr_t)FN(FX_Z8_ADDR_403f17d0,void (*)(void *,uint32_t)),
+    FX_Z8_ADDR_4031f060,(uintptr_t)FN(FX_Z8_ADDR_4031f610,void *(*)(void *,uint32_t)),0x140u,FX_Z8_UI_WIDGET_CONTAINER_ID,FX_Z8_UI_WIDGET_VALUE_ID};
 static const FxNativeTextProfile ui_text_profile = {
-    FX_Z8_ADDR_403d6d38,FX_Z8_ADDR_40325fac,FX_Z8_ADDR_4031fa5c,FX_Z8_ADDR_403ec9b0,FX_Z8_ADDR_403ec9f0,
-    FX_Z8_ADDR_4032be38,FX_Z8_ADDR_4031f4ac,FX_Z8_UI_WIDGET_VALUE_ID,0x140u,0x118u,FX_Z8_ADDR_403ecbc4,FX_Z8_ADDR_4031e87c,FX_Z8_ADDR_4031e758};
+    FX_Z8_ADDR_403dbdb4,FX_Z8_ADDR_40325b60,FX_Z8_ADDR_4031f610,FX_Z8_ADDR_403f17b0,FX_Z8_ADDR_403f17f0,
+    FX_Z8_ADDR_4032b9ec,FX_Z8_ADDR_4031f060,FX_Z8_UI_WIDGET_VALUE_ID,0x140u,0x118u,FX_Z8_ADDR_403f19c4,FX_Z8_ADDR_4031e430,FX_Z8_ADDR_4031e30c};
 static const FxNativeEvent ui_editor_events[]=FX_Z8_UI_EDITOR_EVENTS_INIT;
 static const FxNativeUiEditorProfile ui_editor_profile={
-    (const FxNativePage *)(uintptr_t)FX_Z8_ADDR_a0290c7f0,ui_editor_events,
+    (const FxNativePage *)(uintptr_t)FX_Z8_ADDR_a029054c0,ui_editor_events,
     (uint32_t)(sizeof(ui_editor_events)/sizeof(ui_editor_events[0])),FX_Z8_UI_EDITOR_ACCEPT_ID,FX_Z8_UI_EDITOR_CANCEL_ID,FX_Z8_UI_EDITOR_BACK_ID,
-    FX_Z8_ADDR_4060ae34,FX_Z8_ADDR_4060cf30,FX_Z8_ADDR_4050bccc,FX_Z8_ADDR_403b2814,FX_Z8_ADDR_403d6d38};
-static const FxNativeUiReaderProfile ui_reader_profile={{FX_Z8_ADDR_403d6d38,FX_Z8_ADDR_40325fac,FX_Z8_ADDR_4032be38,FX_Z8_ADDR_403ec980,FX_Z8_ADDR_40326fb4,FX_Z8_ADDR_40324bf0,FX_Z8_UI_WIDGET_TITLE_ID},FX_Z8_ADDR_4031e87c,FX_Z8_ADDR_4031e758,720u,480u};
-static const FxNativeTitleProfile ui_title={FX_Z8_ADDR_403d6d38,FX_Z8_ADDR_40325fac,FX_Z8_ADDR_4032be38,FX_Z8_ADDR_403ec980,FX_Z8_ADDR_40326fb4,FX_Z8_ADDR_40324bf0,FX_Z8_UI_WIDGET_TITLE_ID};
+    FX_Z8_ADDR_4060f558,FX_Z8_ADDR_40611654,FX_Z8_ADDR_405126e8,FX_Z8_ADDR_403b22dc,FX_Z8_ADDR_403dbdb4};
+static const FxNativeUiReaderProfile ui_reader_profile={{FX_Z8_ADDR_403dbdb4,FX_Z8_ADDR_40325b60,FX_Z8_ADDR_4032b9ec,FX_Z8_ADDR_403f1780,FX_Z8_ADDR_40326b68,FX_Z8_ADDR_403247a4,FX_Z8_UI_WIDGET_TITLE_ID},FX_Z8_ADDR_4031e430,FX_Z8_ADDR_4031e30c,720u,480u};
+static const FxNativeTitleProfile ui_title={FX_Z8_ADDR_403dbdb4,FX_Z8_ADDR_40325b60,FX_Z8_ADDR_4032b9ec,FX_Z8_ADDR_403f1780,FX_Z8_ADDR_40326b68,FX_Z8_ADDR_403247a4,FX_Z8_UI_WIDGET_TITLE_ID};
 static const FxNativeDialogStyle ui_dialog={
-    (const FxNativeDescriptor *)(uintptr_t)FX_Z8_ADDR_a028be460,
-    (const FxNativeRow *)(uintptr_t)FX_Z8_ADDR_42e9b81c,340u,2u};
+    (const FxNativeDescriptor *)(uintptr_t)FX_Z8_ADDR_a028b7e40,
+    (const FxNativeRow *)(uintptr_t)FX_Z8_ADDR_43a8731c,340u,2u};
 FxNativeUiDispatch *fx_native_ui_dispatch_domain(void){State *s=state();return s?&s->ui_dispatch:0;}
 const uint32_t fx_native_ui_dispatch_metadata[10]={0x46585544u,2u,offsetof(State,ui_dispatch),sizeof(FxNativeUiDispatch),
     offsetof(FxNativeUiDispatch,task),offsetof(FxNativeUiDispatch,pending),offsetof(FxNativeUiDispatch,running),
     offsetof(FxNativeUiDispatch,submitted),offsetof(FxNativeUiDispatch,completed),offsetof(FxNativeUiDispatch,last_task)};
 FxResult fx_native_apps_flush_native(void) {
-    void *mutex=(void *)(uintptr_t)FX_Z8_ADDR_a032dcb98;
-    FN(FX_Z8_ADDR_40d30004,void (*)(void *))(mutex);
-    FxNativePage *page=FN(FX_Z8_ADDR_403d6d38,FxNativePage *(*)(void))();uint32_t destination=0u;
+    void *mutex=(void *)(uintptr_t)FX_Z8_ADDR_a032bbd68;
+    FN(FX_Z8_ADDR_40d2bfb4,void (*)(void *))(mutex);
+    FxNativePage *page=FN(FX_Z8_ADDR_403dbdb4,FxNativePage *(*)(void))();uint32_t destination=0u;
     FxResult result=fx_native_apps_prepare_navigation(fx_native_apps_domain(),page,&destination);
-    FN(FX_Z8_ADDR_40d2ffb0,void (*)(void *))(mutex);
+    FN(FX_Z8_ADDR_40d2bf60,void (*)(void *))(mutex);
     if(destination){(void)fx_z8_menu_navigate(destination);return FX_OK;}
     return result;
 }
 FxResult fx_native_ui_flush_owner(FxPlatformOwner *owner) {
-    void *mutex=(void *)(uintptr_t)FX_Z8_ADDR_a032dcb98;
-    FN(FX_Z8_ADDR_40d30004,void (*)(void *))(mutex);
-    FxNativePage *page=FN(FX_Z8_ADDR_403d6d38,FxNativePage *(*)(void))();
+    void *mutex=(void *)(uintptr_t)FX_Z8_ADDR_a032bbd68;
+    FN(FX_Z8_ADDR_40d2bfb4,void (*)(void *))(mutex);
+    FxNativePage *page=FN(FX_Z8_ADDR_403dbdb4,FxNativePage *(*)(void))();
     FxNativeUi *ui=page?fx_native_ui_find_page(page->identity>>16):0;
     if(ui && ui->owner==owner) {
         uint32_t destination=0u;FxResult redirect=fx_native_ui_retirement_target(ui,page->identity>>16,&destination);
         if(redirect==FX_EMPTY)redirect=fx_native_ui_prepare_navigation(ui,page,&destination);
         if(redirect!=FX_EMPTY) {
-            FN(FX_Z8_ADDR_40d2ffb0,void (*)(void *))(mutex);
+            FN(FX_Z8_ADDR_40d2bf60,void (*)(void *))(mutex);
             if(redirect!=FX_OK)return redirect;
             (void)fx_z8_menu_navigate(destination);
             fx_native_ui_refresh_owner(owner);return FX_OK;
@@ -368,25 +368,25 @@ FxResult fx_native_ui_flush_owner(FxPlatformOwner *owner) {
             if(fx_native_ui_trace(ui,8u,row_id,fx_native_text_prepare(&ui_text_profile,page,row_id,rows[i].word[0],value_id,enabled,ui))!=FX_OK) {
                 repaint=0;continue;
             }
-            void *row=FN(FX_Z8_ADDR_40325fac,void *(*)(uint32_t,void *))(row_id,fx_native_page_rows(page));
+            void *row=FN(FX_Z8_ADDR_40325b60,void *(*)(uint32_t,void *))(row_id,fx_native_page_rows(page));
             if(row) {
-                FN(FX_Z8_ADDR_403ec980,void (*)(void *,uint32_t))(row,1u);
-                void *value=FN(FX_Z8_ADDR_4031fa5c,void *(*)(void *,uint32_t))(row,FX_Z8_UI_WIDGET_VALUE_ID);
-                if(value)FN(FX_Z8_ADDR_403ec980,void (*)(void *,uint32_t))(value,1u);
+                FN(FX_Z8_ADDR_403f1780,void (*)(void *,uint32_t))(row,1u);
+                void *value=FN(FX_Z8_ADDR_4031f610,void *(*)(void *,uint32_t))(row,FX_Z8_UI_WIDGET_VALUE_ID);
+                if(value)FN(FX_Z8_ADDR_403f1780,void (*)(void *,uint32_t))(value,1u);
                 painted=1u;
             }
         }
         if(repaint && painted) {
-            FxNativeMenuDrawProfile draw={FX_Z8_ADDR_403f196c,FX_Z8_ADDR_403266ec,FX_Z8_ADDR_403ebfb8,FX_Z8_ADDR_403efcec,FX_Z8_ADDR_40c7cb34,FX_Z8_ADDR_40325fac,FX_Z8_UI_WIDGET_TITLE_ID,(uintptr_t)fx_native_backdrop_restore};
+            FxNativeMenuDrawProfile draw={FX_Z8_ADDR_403f676c,FX_Z8_ADDR_403262a0,FX_Z8_ADDR_403f0db8,FX_Z8_ADDR_403f4aec,FX_Z8_ADDR_40c7be74,FX_Z8_ADDR_40325b60,FX_Z8_UI_WIDGET_TITLE_ID,(uintptr_t)fx_native_backdrop_restore};
             if(changed&FX_NATIVE_UI_STRUCTURE)draw.restore=(uintptr_t)fx_native_menu_restore;
             if(fx_native_ui_trace(ui,9u,0u,fx_native_menu_draw(&draw,page))!=FX_OK)repaint=0;
         }
     }
     uint32_t revision=repaint?ui->revision:0u;
-    if(repaint && painted)FN(FX_Z8_ADDR_403eb0dc,void (*)(void *,uint32_t,uint32_t))
-        ((void *)(uintptr_t)FX_Z8_ADDR_403eb078,3u,7u);
+    if(repaint && painted)FN(FX_Z8_ADDR_403efed8,void (*)(void *,uint32_t,uint32_t))
+        ((void *)(uintptr_t)FX_Z8_ADDR_403efe74,3u,7u);
     if(repaint)(void)fx_native_ui_trace(ui,10u,0u,fx_native_ui_presented(ui,revision));
-    FN(FX_Z8_ADDR_40d2ffb0,void (*)(void *))(mutex);
+    FN(FX_Z8_ADDR_40d2bf60,void (*)(void *))(mutex);
     return repaint?FX_OK:refreshed==FX_OK?FX_BUSY:refreshed;
 }
 uint32_t fx_native_module_loaded(const char *id) {
@@ -469,21 +469,21 @@ static void refresh_core(State *s) {
      * helper can repaint a different ancestor when extensions own the leaf.
      * A worker must acquire that exclusion before touching cached GUI text;
      * changing phase alone leaves the already rendered Ready string stale. */
-    void *mutex=(void *)(uintptr_t)FX_Z8_ADDR_a032dcb98;
-    FN(FX_Z8_ADDR_40d30004,void (*)(void *))(mutex);
-    int repaint=FN(FX_Z8_ADDR_403d6d38,void *(*)(void))()==&s->core.page;
+    void *mutex=(void *)(uintptr_t)FX_Z8_ADDR_a032bbd68;
+    FN(FX_Z8_ADDR_40d2bfb4,void (*)(void *))(mutex);
+    int repaint=FN(FX_Z8_ADDR_403dbdb4,void *(*)(void))()==&s->core.page;
     if(repaint) {
         (void)page_opened(&s->core.page);
         void *content=(void *)s->core.page.content;
         const FxNativeDescriptor *d=(const FxNativeDescriptor *)s->core.page.descriptor;
         const FxNativeRow *rows=(const FxNativeRow *)d->rows;
         for(uint32_t i=0;i<d->count;++i) {
-            void *row=FN(FX_Z8_ADDR_40325fac,void *(*)(uint32_t,void *))(rows[i].word[6],content);
+            void *row=FN(FX_Z8_ADDR_40325b60,void *(*)(uint32_t,void *))(rows[i].word[6],content);
             if(!row)continue;
-            FN(FX_Z8_ADDR_403ec980,void (*)(void *,uint32_t))(row,1u);
+            FN(FX_Z8_ADDR_403f1780,void (*)(void *,uint32_t))(row,1u);
             if(rows[i].word[6]==0x7ff2u || rows[i].word[6]==0x7ff5u || rows[i].word[6]==0x7ff6u) {
-                void *value=FN(FX_Z8_ADDR_4031fa5c,void *(*)(void *,uint32_t))(row,FX_Z8_UI_WIDGET_VALUE_ID);
-                if(value)FN(FX_Z8_ADDR_403ec980,void (*)(void *,uint32_t))(value,1u);
+                void *value=FN(FX_Z8_ADDR_4031f610,void *(*)(void *,uint32_t))(row,FX_Z8_UI_WIDGET_VALUE_ID);
+                if(value)FN(FX_Z8_ADDR_403f1780,void (*)(void *,uint32_t))(value,1u);
             }
         }
         /* Like module UI, use Nikon's dispatcher to bind each original
@@ -491,13 +491,13 @@ static void refresh_core(State *s) {
          * into that target can erase cached labels on the current leaf. */
         void *canvases[2]={(void *)s->core.page.surface,(void *)s->core.page.content};
         for(uint32_t i=0;i<2u;++i)if(canvases[i]) {
-            FN(FX_Z8_ADDR_403f196c,void (*)(void *,uint32_t))(canvases[i],1u);
-            (void)FN(FX_Z8_ADDR_403266ec,uint32_t (*)(void *,void *,void *))(canvases[i],0,0);
+            FN(FX_Z8_ADDR_403f676c,void (*)(void *,uint32_t))(canvases[i],1u);
+            (void)FN(FX_Z8_ADDR_403262a0,uint32_t (*)(void *,void *,void *))(canvases[i],0,0);
         }
     }
-    if(repaint)FN(FX_Z8_ADDR_403eb0dc,void (*)(void *,uint32_t,uint32_t))
-        ((void *)(uintptr_t)FX_Z8_ADDR_403eb078,3u,7u);
-    FN(FX_Z8_ADDR_40d2ffb0,void (*)(void *))(mutex);
+    if(repaint)FN(FX_Z8_ADDR_403efed8,void (*)(void *,uint32_t,uint32_t))
+        ((void *)(uintptr_t)FX_Z8_ADDR_403efe74,3u,7u);
+    FN(FX_Z8_ADDR_40d2bf60,void (*)(void *))(mutex);
 }
 static FxNativeUi *module_ui(uint32_t index,int create) {
     (void)create;State *s=state();if(!s)return 0;
@@ -545,7 +545,7 @@ static FxNativeUi *instance_ui(State *s,uint32_t index,const FxNativePage *paren
     fx_allocation_observe(observer,(uint32_t)sizeof(*u),FX_ALLOC_REQUESTED);
     FxNativeMenuProfile profile={parent,&s->rows[FX_Z8_UI_TEMPLATE_ROW_INDEX+2u],(const FxNativeEvent *)(uintptr_t)FX_Z8_MENU_NAVIGATION,
         FX_Z8_UI_NAV_TERMINAL,FX_Z8_UI_BACK_EVENT,{FX_Z8_UI_SELECT_EVENT_0,FX_Z8_UI_SELECT_EVENT_1,FX_Z8_UI_SELECT_EVENT_2,FX_Z8_UI_SELECT_EVENT_3},FX_Z8_UI_STAY,parent->identity>>16};
-    uintptr_t callbacks[5]={(uintptr_t)page_opened,(uintptr_t)fx_native_ui_page_close,FX_Z8_ADDR_403b2748,(uintptr_t)noop,(uintptr_t)noop};
+    uintptr_t callbacks[5]={(uintptr_t)page_opened,(uintptr_t)fx_native_ui_page_close,FX_Z8_ADDR_403b2210,(uintptr_t)noop,(uintptr_t)noop};
     uint32_t controls=0u,primary_pages=FX_NATIVE_UI_PAGES;int visible=0;
     if(fx_ui_presence(owner,&controls,&visible)==FX_OK && controls>FX_UI_CONTROLS)primary_pages=2u;
     uint32_t physical=0u;
@@ -585,7 +585,7 @@ static FxNativePage *apps_page(State *s,uint32_t page) {
         FxNativeApps *apps=&s->apps_storage;
     FxNativeMenuProfile profile={stock(2u,SETUP),&s->rows[FX_Z8_UI_TEMPLATE_ROW_INDEX+2u],(const FxNativeEvent *)(uintptr_t)FX_Z8_MENU_NAVIGATION,
         FX_Z8_UI_NAV_TERMINAL,FX_Z8_UI_BACK_EVENT,{FX_Z8_UI_SELECT_EVENT_0,FX_Z8_UI_SELECT_EVENT_1,FX_Z8_UI_SELECT_EVENT_2,FX_Z8_UI_SELECT_EVENT_3},FX_Z8_UI_STAY,SETUP};
-    uintptr_t callbacks[5]={(uintptr_t)page_opened,(uintptr_t)fx_native_ui_page_close,FX_Z8_ADDR_403b2748,(uintptr_t)noop,(uintptr_t)noop};
+    uintptr_t callbacks[5]={(uintptr_t)page_opened,(uintptr_t)fx_native_ui_page_close,FX_Z8_ADDR_403b2210,(uintptr_t)noop,(uintptr_t)noop};
         if(fx_native_apps_init(apps,&profile,callbacks,s,allocate,apps_count,apps_entry,apps_action,
             TEXT+1u,TEXT+21u,TEXT+22u,TEXT+5u,TEXT+4u,TEXT+24u,TEXT+25u)!=FX_OK)return 0;
         apps->capture_task=fx_native_ui_capture_task;
@@ -623,7 +623,7 @@ static FxResult dir_open(void *context) {
     d->fd = -1;
     char directory[]="A:\\FENESTRA";directory[0]=fx_z8_card_drive();
     if(!directory[0])return FX_IO;
-    uint32_t r = FN(FX_Z8_ADDR_402dd0d4, uint32_t (*)(const char *, int32_t *))(directory, &d->fd);
+    uint32_t r = FN(FX_Z8_ADDR_402ddc6c, uint32_t (*)(const char *, int32_t *))(directory, &d->fd);
     return r == UINT32_C(0x80000010) ? FX_EMPTY : r || d->fd < 0 ? FX_IO : FX_OK;
 }
 static uint32_t u32(const uint8_t *p) {
@@ -632,7 +632,7 @@ static uint32_t u32(const uint8_t *p) {
 static FxResult dir_next(void *context, FxModuleDirectoryEntry *out) {
     Directory *d = context;
     uint8_t data[0x220] __attribute__((aligned(8))) = {0};
-    uint32_t r = FN(FX_Z8_ADDR_402dd184, uint32_t (*)(int32_t, void *))(d->fd, data);
+    uint32_t r = FN(FX_Z8_ADDR_402ddd1c, uint32_t (*)(int32_t, void *))(d->fd, data);
     if (r == UINT32_C(0x80000030))
         return FX_EMPTY;
     if (r)
@@ -658,7 +658,7 @@ static FxResult dir_next(void *context, FxModuleDirectoryEntry *out) {
 }
 static FxResult dir_close(void *context) {
     Directory *d = context;
-    uint32_t r = FN(FX_Z8_ADDR_402dd1d4, uint32_t (*)(int32_t))(d->fd);
+    uint32_t r = FN(FX_Z8_ADDR_402ddd6c, uint32_t (*)(int32_t))(d->fd);
     d->fd = -1;
     return r ? FX_CLOSE : FX_OK;
 }
@@ -681,7 +681,7 @@ static FxResult module_read(void *context, const char *file, uint8_t *out, uint3
     while (n < 32u && file[n])
         ++n;
     memcpy(path + 12u, file, n + 1u);
-    int32_t fd = FN(FX_Z8_ADDR_402dc960, int32_t (*)(const char *, uint32_t, uint32_t))(path, 0, 0);
+    int32_t fd = FN(FX_Z8_ADDR_402dd4f8, int32_t (*)(const char *, uint32_t, uint32_t))(path, 0, 0);
     FxCapacityClaim claim=fx_file_observe_open(directory->observer,fd);
     if (fd < 0)
         return FX_IO;
@@ -706,12 +706,12 @@ static FxResult module_read(void *context, const char *file, uint8_t *out, uint3
         if (!done)
             break;
     }
-    uint32_t closed = FN(FX_Z8_ADDR_402dc9c0, uint32_t (*)(int32_t))(fd);
+    uint32_t closed = FN(FX_Z8_ADDR_402dd558, uint32_t (*)(int32_t))(fd);
     fx_file_observe_close(directory->observer,&claim,closed);
     return closed ? FX_CLOSE : interrupted!=FX_OK?interrupted:error ? FX_IO : FX_OK;
 }
 static void *index_allocate(void *context,uint32_t bytes){(void)context;return allocate(bytes);}
-static void index_release(void *context,void *memory){(void)context;FN(FX_Z8_ADDR_40d30498,void (*)(void *))(memory);}
+static void index_release(void *context,void *memory){(void)context;FN(FX_Z8_ADDR_40d2c448,void (*)(void *))(memory);}
 typedef struct {State *state;FxZ8ModuleWorker *worker;FxPlatformOwner *owner;} LoadWait;
 static int load_cancelled(void *context){LoadWait *wait=context;return atomic_load(&wait->state->shutdown)!=0u;}
 static FxResult load_yield(void *context){(void)context;return fx_z8_task_delay_ticks(1u);}
@@ -933,8 +933,8 @@ static int storage_ready(State *s) {
     if(s->storage.attempts<100u || atomic_load(&s->startup.inspect_requested) ||
        atomic_load(&s->startup.command)==FX_START_ACTIVATE) {
         FxResult r=fx_z8_storage_select(&s->storage,
-            FN(FX_Z8_ADDR_402dd0d4,uint32_t (*)(const char *,int32_t *)),
-            FN(FX_Z8_ADDR_402dd1d4,uint32_t (*)(int32_t)));
+            FN(FX_Z8_ADDR_402ddc6c,uint32_t (*)(const char *,int32_t *)),
+            FN(FX_Z8_ADDR_402ddd6c,uint32_t (*)(int32_t)));
         if(r==FX_OK)return 1;
         /* No journal access until a directory has selected one volume. */
         s->startup.journal.phase=FX_STARTUP_IO_ERROR;s->startup.journal.error=r;
@@ -994,15 +994,15 @@ static int resume_once(State *s) {
     if(atomic_load(&s->resume_requested)!=ticket) {
         stop=2u;(void)atomic_compare_exchange_strong(&s->shutdown,&stop,1u);return 0;
     }
-    void *mutex=(void *)(uintptr_t)FX_Z8_ADDR_a032dcb98;
+    void *mutex=(void *)(uintptr_t)FX_Z8_ADDR_a032bbd68;
     resume_diagnostic(s,FX_Z8_RESUME_GUI_MUTEX,FX_BUSY);
-    FN(FX_Z8_ADDR_40d30004,void (*)(void *))(mutex);
+    FN(FX_Z8_ADDR_40d2bfb4,void (*)(void *))(mutex);
     if(s->management) {
         resume_diagnostic(s,FX_Z8_RESUME_MANAGER,FX_BUSY);
         FxResult result=s->management->poisoned?FX_CLOSE:fx_module_manager_resume(&s->management->manager);
         if(result!=FX_OK) {
             resume_diagnostic(s,FX_Z8_RESUME_MANAGER,result);
-            FN(FX_Z8_ADDR_40d2ffb0,void (*)(void *))(mutex);
+            FN(FX_Z8_ADDR_40d2bf60,void (*)(void *))(mutex);
             stop=2u;(void)atomic_compare_exchange_strong(&s->shutdown,&stop,1u);return 0;
         }
     }
@@ -1014,7 +1014,7 @@ static int resume_once(State *s) {
     if(native_result==FX_OK)native_result=fx_pack_registry_event(&s->capsules.registry,FX_NATIVE_PACK_RESUME);
     if(native_result!=FX_OK) {
         resume_diagnostic(s,FX_Z8_RESUME_NATIVE,native_result);
-        FN(FX_Z8_ADDR_40d2ffb0,void (*)(void *))(mutex);
+        FN(FX_Z8_ADDR_40d2bf60,void (*)(void *))(mutex);
         stop=2u;(void)atomic_compare_exchange_strong(&s->shutdown,&stop,1u);return 0;
     }
 #endif
@@ -1036,15 +1036,15 @@ static int resume_once(State *s) {
         fault=atomic_load(&s->fault_record);
         if(fault){atomic_store(&s->error,(uint32_t)fault);atomic_store(&s->phase,5u);}
     }
-    FN(FX_Z8_ADDR_40d2ffb0,void (*)(void *))(mutex);
+    FN(FX_Z8_ADDR_40d2bf60,void (*)(void *))(mutex);
     if(resumed) {
         atomic_store(&s->resume_gui_runs,0u);atomic_store(&s->resume_gui_page,0u);
         atomic_store(&s->ui_dispatch.resume_pending,1u);
         /* Wake the existing original GUI wait; no synthetic key or scene is
          * inserted. Native navigation must never run on this loader task. */
-        void *group=FN(FX_Z8_ADDR_403d6908,void *(*)(void))();
+        void *group=FN(FX_Z8_ADDR_403db984,void *(*)(void))();
         if(group && *(const uintptr_t *)group)
-            FN(FX_Z8_ADDR_403d69d4,void (*)(void *,uint32_t))(group,0x200000u);
+            FN(FX_Z8_ADDR_403dba50,void (*)(void *,uint32_t))(group,0x200000u);
     }
     return resumed;
 }
@@ -1053,7 +1053,7 @@ static void resume_gui(void *context) {
     State *s=context;
     if(atomic_load(&s->shutdown))return;
     uint32_t attempts=atomic_fetch_add(&s->resume_gui_runs,1u)+1u;
-    FxNativePage *page=FN(FX_Z8_ADDR_403d6d38,FxNativePage *(*)(void))();
+    FxNativePage *page=FN(FX_Z8_ADDR_403dbdb4,FxNativePage *(*)(void))();
     uint32_t id=page?page->identity>>16:0u;atomic_store(&s->resume_gui_page,id);
     if(!page && attempts<128u)return;
     atomic_store(&s->ui_dispatch.resume_pending,0u);
@@ -1064,8 +1064,8 @@ static void resume_gui(void *context) {
 static void installation_failed(State *,FxResult);
 static FxResult cold_storage(void *context) {
     State *s=context;FxResult r=fx_z8_storage_select(&s->storage,
-        FN(FX_Z8_ADDR_402dd0d4,uint32_t (*)(const char *,int32_t *)),
-        FN(FX_Z8_ADDR_402dd1d4,uint32_t (*)(int32_t)));
+        FN(FX_Z8_ADDR_402ddc6c,uint32_t (*)(const char *,int32_t *)),
+        FN(FX_Z8_ADDR_402ddd6c,uint32_t (*)(int32_t)));
     atomic_store(&s->startup_files.native_error,s->storage.native_error);return r;
 }
 static void cold_release_native(void *context){State *s=context;fx_wlm_frozen_release_native(&s->frozen_modules);}
@@ -1130,9 +1130,9 @@ static int cold_retry_once(State *s,const FxColdBootstrapIO *io) {
         stop=2u;(void)atomic_compare_exchange_strong(&s->shutdown,&stop,1u);
         refresh_core(s);return 0;
     }
-    void *mutex=(void *)(uintptr_t)FX_Z8_ADDR_a032dcb98;
+    void *mutex=(void *)(uintptr_t)FX_Z8_ADDR_a032bbd68;
     resume_diagnostic(s,FX_Z8_RESUME_GUI_MUTEX,FX_BUSY);
-    FN(FX_Z8_ADDR_40d30004,void (*)(void *))(mutex);
+    FN(FX_Z8_ADDR_40d2bfb4,void (*)(void *))(mutex);
     resume_diagnostic(s,FX_Z8_RESUME_PUBLISH,FX_BUSY);
     restart_runtime(s); /* runtime_generation now equals the retried attempt's */
     atomic_store(&s->installation,2u);
@@ -1146,7 +1146,7 @@ static int cold_retry_once(State *s,const FxColdBootstrapIO *io) {
         resume_diagnostic(s,FX_Z8_RESUME_PUBLISH,FX_INTERRUPTED);
         atomic_store(&s->startup.shutdown,1u);atomic_store(&s->installation,4u);
     }
-    FN(FX_Z8_ADDR_40d2ffb0,void (*)(void *))(mutex);
+    FN(FX_Z8_ADDR_40d2bf60,void (*)(void *))(mutex);
     refresh_core(s);return 1;
 }
 #endif
@@ -1263,10 +1263,10 @@ static uint32_t manage_modules(void *p) {
 }
 static State *prepare(void){
     State *s=owner();if(s)return s;
-    FxNativePage *p=stock(2u,SETUP);if(!p || p->descriptor!=FX_Z8_ADDR_a028d1a10)return 0;
+    FxNativePage *p=stock(2u,SETUP);if(!p || p->descriptor!=FX_Z8_ADDR_a028ca040)return 0;
     const FxNativeDescriptor *d=(const FxNativeDescriptor *)p->descriptor;
-    if(d->count!=FX_Z8_UI_SETUP_ROW_COUNT || d->header!=FX_Z8_ADDR_4317e310 ||
-       d->rows!=FX_Z8_ADDR_4317e420 || d->events!=FX_Z8_ADDR_4317ebe0)return 0;
+    if(d->count!=FX_Z8_UI_SETUP_ROW_COUNT || d->header!=FX_Z8_ADDR_43d595c8 ||
+       d->rows!=FX_Z8_ADDR_43d596d8 || d->events!=FX_Z8_ADDR_43d59e68)return 0;
     s=allocate((uint32_t)sizeof(*s));if(!s)return 0;
     memset(s,0,sizeof(*s));s->anchor=*d;s->setup=*d;s->magic=MAGIC;s->runtime_generation=1u;
     s->ui_dispatch.resume_poll=resume_gui;s->ui_dispatch.resume_context=s;
@@ -1283,7 +1283,7 @@ static State *prepare(void){
         .cleanup_window=&s->startup.cleanup_window,.observer=fx_capacity_file_observer(&s->capacity_registry)};
     if(fx_startup_files(&s->startup.io,&s->startup_files)!=FX_OK)return 0;
     fx_z8_ptp_init(&s->ptp);
-    uintptr_t expected=FX_Z8_ADDR_a028d1a10;
+    uintptr_t expected=FX_Z8_ADDR_a028ca040;
     if(!atomic_compare_exchange_strong_explicit((_Atomic uintptr_t *)&p->descriptor,&expected,
         (uintptr_t)&s->anchor,memory_order_acq_rel,memory_order_acquire))return owner();
     return s;
@@ -1305,14 +1305,14 @@ static void install(State *s) {
     const FxNativeDescriptor *d=&s->anchor;
     const FxNativeRow *rows=(const FxNativeRow *)d->rows;
     if(rows[0].word[0]!=FX_Z8_UI_SETUP_FIRST_TEXT || rows[FX_Z8_UI_TEMPLATE_ROW_INDEX].word[0]!=FX_Z8_UI_TEMPLATE_TEXT){installation_failed(s,FX_INTEGRITY);return;}
-    const uint8_t *font=*(const uint8_t *volatile *)(uintptr_t)FX_Z8_ADDR_a02f4ab30;
-    const uintptr_t *attributes=*(const uintptr_t *volatile *)(uintptr_t)FX_Z8_ADDR_a02f4ab40;
+    const uint8_t *font=*(const uint8_t *volatile *)(uintptr_t)FX_Z8_ADDR_a02f2ac40;
+    const uintptr_t *attributes=*(const uintptr_t *volatile *)(uintptr_t)FX_Z8_ADDR_a02f2ac50;
     if(!font || !attributes){installation_failed(s,FX_STATE);return;}
     for(uint32_t i=0;i<LANGUAGES;++i)if(!attributes[i]){installation_failed(s,FX_STATE);return;}
     const FxNativeEvent *nav=(const FxNativeEvent *)(uintptr_t)FX_Z8_MENU_NAVIGATION;
     FxNativeMenuProfile profile={p,&rows[FX_Z8_UI_TEMPLATE_ROW_INDEX],nav,FX_Z8_UI_NAV_TERMINAL,
         FX_Z8_UI_BACK_EVENT,{FX_Z8_UI_SELECT_EVENT_0,FX_Z8_UI_SELECT_EVENT_1,FX_Z8_UI_SELECT_EVENT_2,FX_Z8_UI_SELECT_EVENT_3},FX_Z8_UI_STAY,SETUP};
-    uintptr_t callbacks[5]={(uintptr_t)page_opened,(uintptr_t)fx_native_ui_page_close,FX_Z8_ADDR_403b2748,(uintptr_t)noop,(uintptr_t)noop};
+    uintptr_t callbacks[5]={(uintptr_t)page_opened,(uintptr_t)fx_native_ui_page_close,FX_Z8_ADDR_403b2210,(uintptr_t)noop,(uintptr_t)noop};
     FxNativeEntry core[]={{TEXT+2u,0x7ff1u,0,0,(uintptr_t)activate,profile.stay},
         {TEXT+3u,0x7ff2u,0,1,(uintptr_t)noop,profile.stay},
         {TEXT+11u,0x7ff4u,1,0,(uintptr_t)manage_modules,FX_NATIVE_MANAGER_PAGE_BASE},
@@ -1355,7 +1355,7 @@ static void install(State *s) {
     atomic_store(&s->installation_step,7u);
     uint32_t source_texts=FX_Z8_UI_TEXT_BASE;
 #ifdef FX_NATIVE_CAPSULES
-    uint32_t native_texts=*(const volatile uint32_t *)(uintptr_t)FX_Z8_ADDR_a02822824;
+    uint32_t native_texts=*(const volatile uint32_t *)(uintptr_t)FX_Z8_ADDR_a0281cd5c;
     if(native_texts!=UINT16_MAX && (native_texts<FX_Z8_UI_TEXT_BASE || native_texts>TEXT)){installation_failed(s,FX_INTEGRITY);return;}
     /* The card descriptor owns its separate offset-array bound. Original font and
      * attribute arrays still have only the stock number of entries; missing
@@ -1380,33 +1380,33 @@ static void install(State *s) {
     /* Only the final immutable root publication holds the original GUI mutex.
      * All construction/allocation above and every later FNC/SMP operation are
      * outside it. The generic bank already covers any admitted native IDs. */
-    publication_mutex=(void *)(uintptr_t)FX_Z8_ADDR_a032dcb98;
-    FN(FX_Z8_ADDR_40d30004,void (*)(void *))(publication_mutex);
+    publication_mutex=(void *)(uintptr_t)FX_Z8_ADDR_a032bbd68;
+    FN(FX_Z8_ADDR_40d2bfb4,void (*)(void *))(publication_mutex);
     if(atomic_load(&s->shutdown) || atomic_load(&s->startup.shutdown) || owner()!=s ||
        p->descriptor!=(uintptr_t)&s->anchor) {
-        FN(FX_Z8_ADDR_40d2ffb0,void (*)(void *))(publication_mutex);return;
+        FN(FX_Z8_ADDR_40d2bf60,void (*)(void *))(publication_mutex);return;
     }
 #endif
     expected_phase=1u;
     if(!atomic_compare_exchange_strong_explicit(&s->installation,&expected_phase,2u,
         memory_order_acq_rel,memory_order_acquire)) {
-        if(publication_mutex)FN(FX_Z8_ADDR_40d2ffb0,void (*)(void *))(publication_mutex);return;
+        if(publication_mutex)FN(FX_Z8_ADDR_40d2bf60,void (*)(void *))(publication_mutex);return;
     }
-    *(volatile uintptr_t *)(uintptr_t)FX_Z8_ADDR_a02f4ab30=(uintptr_t)bank->fonts;
-    *(volatile uintptr_t *)(uintptr_t)FX_Z8_ADDR_a02f4ab40=(uintptr_t)bank->attributes;
+    *(volatile uintptr_t *)(uintptr_t)FX_Z8_ADDR_a02f2ac40=(uintptr_t)bank->fonts;
+    *(volatile uintptr_t *)(uintptr_t)FX_Z8_ADDR_a02f2ac50=(uintptr_t)bank->attributes;
 #ifdef FX_NATIVE_CAPSULES
     /* Native normalizer and every font/style accessor use this exclusive
      * accepted-ID limit. Offset tables have their independent card bound. */
-    *(volatile uint32_t *)(uintptr_t)FX_Z8_ADDR_a02822824=bank->capacity;
+    *(volatile uint32_t *)(uintptr_t)FX_Z8_ADDR_a0281cd5c=bank->capacity;
     __asm__ volatile("dmb ish":::"memory");
 #endif
     atomic_store_explicit(&s->installed,1u,memory_order_release);
     uintptr_t expected_descriptor=(uintptr_t)&s->anchor;
     if(!atomic_compare_exchange_strong_explicit((_Atomic uintptr_t *)&p->descriptor,&expected_descriptor,
         (uintptr_t)&s->setup,memory_order_acq_rel,memory_order_acquire)){
-        if(publication_mutex)FN(FX_Z8_ADDR_40d2ffb0,void (*)(void *))(publication_mutex);
+        if(publication_mutex)FN(FX_Z8_ADDR_40d2bf60,void (*)(void *))(publication_mutex);
         installation_failed(s,FX_INTEGRITY);return;}
-    if(publication_mutex)FN(FX_Z8_ADDR_40d2ffb0,void (*)(void *))(publication_mutex);
+    if(publication_mutex)FN(FX_Z8_ADDR_40d2bf60,void (*)(void *))(publication_mutex);
     atomic_store(&s->installation_step,11u);
 #ifndef FX_NATIVE_CAPSULES
     if(atomic_load(&s->shutdown) || atomic_load(&s->startup.shutdown))return;
@@ -1573,8 +1573,8 @@ static void fx_z8_menu_text_impl(int32_t language, int32_t id, const uint16_t **
     uint32_t count=FX_Z8_UI_TEXT_BASE;
     if(capsules && atomic_load_explicit(&capsules->registry.ready,memory_order_acquire))count=capsules->locale.text_count;
     if(language<0 || language>=(int32_t)LANGUAGES || id<0 || (uint32_t)id>=count || count>TEXT)return;
-    uintptr_t od=*(const volatile uintptr_t *)(uintptr_t)FX_Z8_ADDR_a02f4ab38;
-    uintptr_t pd=*(const volatile uintptr_t *)(uintptr_t)FX_Z8_ADDR_a02f4ab28;
+    uintptr_t od=*(const volatile uintptr_t *)(uintptr_t)FX_Z8_ADDR_a02f2ac48;
+    uintptr_t pd=*(const volatile uintptr_t *)(uintptr_t)FX_Z8_ADDR_a02f2ac38;
     if(!fx_z8_capsule_locale_span(capsules,od,LANGUAGES*(uint32_t)sizeof(uintptr_t)) ||
        !fx_z8_capsule_locale_span(capsules,pd,LANGUAGES*(uint32_t)sizeof(uintptr_t)))return;
     const int32_t *o=((const int32_t *const *)od)[language];
@@ -1588,11 +1588,11 @@ static void fx_z8_menu_text_impl(int32_t language, int32_t id, const uint16_t **
     if((start&1u) || !fx_z8_capsule_locale_span(capsules,start,(uint32_t)n))return;
     *text=(const uint16_t *)(uintptr_t)start;*bytes=(uint32_t)n;return;
 #else
-    int32_t count = *(volatile int32_t *)(uintptr_t)FX_Z8_ADDR_a02822824, index = count > id ? id : 0;
+    int32_t count = *(volatile int32_t *)(uintptr_t)FX_Z8_ADDR_a0281cd5c, index = count > id ? id : 0;
     const uint32_t *offsets = ((const uint32_t *const *)(uintptr_t)(*(
-        volatile uintptr_t *)(uintptr_t)FX_Z8_ADDR_a02f4ab38))[language];
+        volatile uintptr_t *)(uintptr_t)FX_Z8_ADDR_a02f2ac48))[language];
     const uint8_t *pool = ((const uint8_t *const *)(uintptr_t)(*(volatile uintptr_t *)(uintptr_t)UINT64_C(
-        FX_Z8_ADDR_a02f4ab28)))[language];
+        FX_Z8_ADDR_a02f2ac38)))[language];
     *text = (const uint16_t *)(const void *)(pool + (int32_t)offsets[index]);
     *bytes = offsets[index + 1] - offsets[index];
 #endif
@@ -1602,7 +1602,7 @@ const uint32_t fx_native_font_index_metadata[]={0x46584649u,1u,
     offsetof(FxTextRegions,root),offsetof(FxTextRegions,count),offsetof(FxTextRegion,begin),offsetof(FxTextRegion,end),
     offsetof(FxTextRegionBranch,child),offsetof(FxTextRegionBranch,prefix),offsetof(FxTextRegionBranch,bit),
     offsetof(FxNativeFont,error),sizeof(uintptr_t)*8u};
-const FxNativeFontProfile fx_z8_font_profile={FX_Z8_ADDR_402e4364,FX_Z8_ADDR_402e4378,FX_Z8_ADDR_a02eac0e8,FX_Z8_ADDR_40884508,FX_Z8_ADDR_40883a38,FX_Z8_ADDR_42271338,FX_Z8_UI_FONT_BYTES,FX_Z8_ADDR_4088f2a0,FX_Z8_ADDR_4088ea2c};
+const FxNativeFontProfile fx_z8_font_profile={FX_Z8_ADDR_402e5550,FX_Z8_ADDR_402e5564,FX_Z8_ADDR_a02e8ca90,FX_Z8_ADDR_40881888,FX_Z8_ADDR_40880db8,FX_Z8_ADDR_42d93856,FX_Z8_UI_FONT_BYTES,FX_Z8_ADDR_4088c620,FX_Z8_ADDR_4088bdac};
 void fx_z8_font_enter(const void *request) {
     State *s=state();int enabled=s && (atomic_load(&s->activation)!=0u);
     fx_native_font_enter(enabled?&s->font_scope:0,&fx_z8_font_profile,enabled?&s->text_regions:0,request);
@@ -1622,7 +1622,7 @@ extern uint64_t fx_z8_system_original(void *, uint32_t);
 extern uint64_t fx_z8_navigate_original(uint32_t);
 uint64_t fx_z8_menu_navigate(uint32_t page) {
     if(page>=FENESTRA && page<FX_NATIVE_EXTENSION_PAGE_LIMIT)
-        return FN(FX_Z8_ADDR_403adbac,uint64_t (*)(uint32_t,uint32_t))(2u,page);
+        return FN(FX_Z8_ADDR_403ad6a4,uint64_t (*)(uint32_t,uint32_t))(2u,page);
     return fx_z8_navigate_original(page);
 }
 uint64_t fx_z8_system_dispatch(void *message, uint32_t sync) {
