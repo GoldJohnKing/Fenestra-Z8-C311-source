@@ -554,7 +554,7 @@
     "tests/test_capsule_file.c": "f354a3c9f81f99b02be54dafba5b4ef5b464c5722d5138602dfa70b538d76883",
     "tests/test_capsule_rendezvous.c": "3dabc61ba0177aaa44ca3d349d45e2894e7dbf6fc2375c16610075a8905b32ea",
     "tests/test_card_upload.py": "a0f45b3dc8be3adcb06bb7560acfd3d391be33e28b509ffa997a37c689fdb090",
-    "tests/test_cipher_patch.py": "ade1b70dc5e9707ed7d8d3ea55c0ce2fd3383a15c5a27404ed1a8826f83a1cfc",
+    "tests/test_cipher_patch.py": "b1cc20b95c5671bc232b4efb0cc7cd25c937cca2f9142cb146c9bd257269fed8",
     "tests/test_framing.py": "0aa5927c037afdadb5f6c16941794e516fa23f2e1241dc52339fb1e68a5eaa00",
     "tests/test_framing_module.c": "53ed66e3ff18b361a45571312d3114052c1ff2a9c1ec52c1c07de71f5ccd2087",
     "tests/test_jpeg_cube_curves.c": "85a54f2c3acff150b6abedfdb6b224216f3e8841c4c47c020b265dfdd5aaff56",

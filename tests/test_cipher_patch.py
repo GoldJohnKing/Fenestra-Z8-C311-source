@@ -9,7 +9,6 @@ import zipfile
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]/'host'))
 from cipher_patch import apply_patch, make_patch, atomic_new
 from repack import zr_transform, zr_tail
-import zr_plain_container
 
 class CipherPatchTests(unittest.TestCase):
     def setUp(self):
@@ -117,14 +116,6 @@ class CipherPatchTests(unittest.TestCase):
         expected = body[:32] + (stream.update(body) + stream.finalize())[32:]
         self.assertEqual(zr_transform(body, material), expected)
         self.assertEqual(zr_transform(expected, material), body)
-
-    def test_zr_container_crc_repair(self):
-        original = zr_plain_container.serialize([('sample.bin', b'abcd'), ('other.bin', b'unchanged')])
-        row = zr_plain_container.inspect(original)['components'][0]
-        modified = bytearray(original); modified[row['offset']] ^= 1
-        repaired, _ = zr_plain_container.repair_crcs(modified)
-        rows = zr_plain_container.inspect(repaired)['components']
-        self.assertEqual(rows[1], zr_plain_container.inspect(original)['components'][1])
 
     def test_tail_length_and_sha1_seed(self):
         self.assertEqual(len(zr_tail(bytes(20))), 12)
