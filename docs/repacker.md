@@ -10,47 +10,24 @@ The source distribution, prebuilt patch, and original firmware are separate file
 
 | Profile | Bytes | Original SHA-256 |
 | --- | ---: | --- |
-| `zr-c110` | 117159984 | `43bf4f5f1278fa6b0a551ceb6fa4ee749dc74bbc8a5ef4fba19b30062184e546` |
-| `z9-c532` | 101846611 | `2f13e75d38cd5b65da5b1f21a7828bc8a65ab17dc4c1b435b040ee62d2ed1d81` |
+| `z8-c311` | 99051117 | `d67413c2ede6b9ce8887175f20700bd9fbad2a973a4820968c45503d15d80d96` |
 
 Generator profiles pin these identities. The patcher independently verifies the complete input SHA-256 from the manifest, rather than accepting a filename, size, or partial header. An input hash failure stops processing before replacement payloads are read or an output is created.
 
 ## User-supplied material
 
-### ZR C1.10
+### Z8 C3.11
 
-- `--key`: 48 binary bytes: a 32-byte AES-256 key followed by the 16-byte initial CTR counter/IV.
-- `--digest-suffix`: an 8-byte binary digest suffix. Neither the source nor examples embed this value.
-- `--envelope-key`: an RSA-2048 public key in PEM format, required for exact r3 reproduction. An unencrypted private-key PEM is also accepted, but only its public component is used. No TPM access is required. The distribution supplies neither the public modulus nor a private key.
+- `--firmware`: the exact original update package. Its complete SHA-256 must match the pinned identity in the table above.
+- `--external-project`: a local NikonFirmwarePatch reader/writer project directory, for example `vendor/NikonFirmwarePatch-container`. The reader source path and SHA-256 are pinned in `targets/nikon-z8-c311.json`, and it carries its own separate license. No key, digest suffix, or envelope material is required.
 
-After decoding with the supplied material, both the complete body and original application digests must match. Correct material length alone is insufficient. The original package's digest, reverse fields, and 12-byte tail are also verified.
+The generator verifies the complete original package, the extracted MAIN component identity and CRC, and the complete application before compiling. After the core build passes independent verification, the container is rebuilt with the verified replacement MAIN. Non-MAIN components, the component directory, all plaintext outside MAIN, and the package length must remain unchanged.
 
-The body uses AES-CTR. Its first 32 bytes remain clear but consume the first two counter blocks. Directory/component CRCs are recomputed from actual plaintext. The outer header occupies `[0,608)` and the body starts at offset 608. The body SHA-1 input includes the supplied digest suffix; the tail is generated using the established digest-seed rule.
+## Exact cold-retry3 reproduction
 
-### Z9 C5.32
+The pinned public result is the `cold-retry3` foundation. It is reproduced from the fixed `cold-retry3-source` source tag using the LLVM 19.1.5 toolchain targeting AArch64 bare-metal. The expected result SHA-256 and the precompiled patch digest are listed in [Z8 usage](z8-usage.zh-CN.md).
 
-`--key` supplies a 16777216-byte periodic XOR stream. Stream position zero corresponds to body position zero after the outer header. This is neither a ZR AES key nor a signing private key. Users with a matching original plaintext/ciphertext pair can use `z9_update_codec.original_twins` to validate that pair and derive the stream locally.
-
-The generator verifies the complete decoded body, component CRCs, and original MAIN identity. Outer-digest tables and seeds are read locally from the supplied original MAIN; the source includes their locations and algorithms only. Non-MAIN components and the directory must remain unchanged. The package CRC initial value is `0xcd18`; ZR body rules do not apply.
-
-## Exact r3 reproduction
-
-The default is `--release r3`. The pinned results are the firmware files inside these reference archives:
-
-| Reference release | Member | Result SHA-256 |
-| --- | --- | --- |
-| `Fenestra-C110-core-20261029-r3.zip` | `ZR__0110.bin` | `977dd94b2da04a08fa0a2e0fe9334428c893321a722e0938fdee5df670166b2e` |
-| `Fenestra-C532-core-20261029-r3.zip` | `Z_9_0532.bin` | `b52499a2b7a83bf5f39c809563ef649705468c709371daa8633e4da4112fef9d` |
-
-r3 mode performs the normal build and independent checks, normalizes runtime identity constants at specified link locations to their r3 values, and then requires the complete application image SHA-256 to match r3. Any other binary difference causes failure.
-
-Build records retain source identity; `release-reproduction.json` records the normalization separately. Toolchain differences that change machine code prevent r3 patch generation. The reproduction toolchain is LLVM 19.1.1 targeting AArch64 bare-metal.
-
-ZR r3 Field A uses randomized RSAES-PKCS1-v1_5 wrapping. Fresh random padding would produce a different package each time. Therefore `releases/r3.json` records the nonsecret padding bytes used for that release and the expected digest. With the supplied RSA public key and body material, the generator reproduces the same envelope. The padding is not a key; this file contains no body secret, modulus, private key, or encrypted Field A.
-
-This reproduction routine only accepts the pinned r3 envelope digest. It is not a general encryption interface for other secrets or key rotation. The complete final update package must also match the result digest above; otherwise no patch is produced.
-
-Use `--release custom` for modified source that is not intended to reproduce r3 byte-for-byte. ZR custom mode preserves the original key envelope and reuses the key/IV verified against the complete original body, then recomputes the other integrity fields. Test custom builds according to their actual changes.
+`make-patch` always builds the core from the current source tree, verifies it independently, and then derives the ciphertext replacement ranges for the rebuilt container. A tree that differs from the fixed tag, or a different toolchain, produces different result bytes. Build records retain source identity; the repack receipt records the external reader dependency separately. Test builds with modified source according to their actual changes.
 
 ## `.fxpatch` format v1
 
@@ -86,6 +63,6 @@ Limits are 256 MiB of firmware, a 2 MiB manifest, and 8192 ranges. Members are a
 
 ## Integrity, origin, and device behavior
 
-Manifest digests establish byte consistency, not authorship. Anyone can construct a manifest; obtain source, patches, and expected digests through a trusted release channel. The r3 generator additionally pins original inputs and release results, while the standalone patcher is a general range applicator.
+Manifest digests establish byte consistency, not authorship. Anyone can construct a manifest; obtain source, patches, and expected digests through a trusted release channel. The generator additionally pins original inputs, while the standalone patcher is a general range applicator.
 
-The fixed r3 results are the `.bin` files listed above. Patch tools generate files without connecting to a camera or performing an update. Runtime behavior also depends on the model, card configuration, loaded modules, and device state.
+The fixed cold-retry3 result is documented in [Z8 usage](z8-usage.zh-CN.md). Patch tools generate files without connecting to a camera or performing an update. Runtime behavior also depends on the model, card configuration, loaded modules, and device state.

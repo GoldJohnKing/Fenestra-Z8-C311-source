@@ -16,13 +16,12 @@ Unit tests cover patch round trips, input identity, truncation, overlapping and 
 Install LLVM and the Python dependencies, then supply the original application component matching each target profile:
 
 ```sh
-python fenestra.py build --target zr-c110 --firmware inputs/zr-original-application.bin --output build/verify-zr
-python fenestra.py build --target z9-c532 --firmware inputs/z9-original-application.bin --output build/verify-z9
+python fenestra.py build --target z8-c311 --firmware inputs/z8-original-application.bin --output build/verify-z8
 ```
 
-The builder checks input identity, binding windows, branch targets, linked-region sizes, and dependencies. Output directories must not already exist. The r3 reproduction toolchain is LLVM 19.1.1 targeting AArch64 bare-metal. Other toolchains may produce different machine code.
+The builder checks input identity, binding windows, branch targets, linked-region sizes, and dependencies. Output directories must not already exist. The cold-retry3 reproduction toolchain is LLVM 19.1.5 targeting AArch64 bare-metal. Other toolchains may produce different machine code.
 
-For `make-patch`, the default `--release r3` requires the complete application and update package to match fixed digests. Use `--release custom` for modified code, and test the affected startup paths, interfaces, modules, and resource lifetimes. Expected update-package identities are documented in [Repacker](repacker.md).
+For `make-patch`, the original update package must match its fixed digest exactly, and the core is built from the current source. Modified source produces a different result; test the affected startup paths, interfaces, modules, and resource lifetimes. The expected update-package identity is documented in [Repacker](repacker.md).
 
 ## Platform tests
 
@@ -32,7 +31,7 @@ Function-level instruction tests, full-system emulation, and hardware tests addr
 
 ## Compatibility limits
 
-- Supported firmware identities are ZR C1.10 and Z9 C5.32. Other versions require independent profiles.
+- The supported firmware identity is Z8 C3.11. Other versions require independent profiles.
 - The core is experimental; complete hardware installation and runtime qualification is not finished.
 - Auto activate defaults to off, but existing card settings may enable automatic loading.
 - Module capacity depends on the file format, available memory, tasks, and retained resources. See the module format and lifecycle documentation.

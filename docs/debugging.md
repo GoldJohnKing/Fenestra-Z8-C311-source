@@ -6,7 +6,7 @@ Start the camera normally, activate Fenestra as needed, and enable USB Debug. Ho
 
 Windows uses WPD; Linux uses PyUSB/libusb. Install `requirements-host.txt`. On Windows, COM type libraries are loaded from the system directory and generated caches go under the source tree's `build/` directory. Linux requires device access permissions. The tools do not automatically detach kernel drivers or close unrelated PTP sessions.
 
-Set `FENESTRA_PTP_PROFILE` to `zr-c110`, `z9-c532` or `auto`. The client checks the connected camera's model and firmware before establishing an FXP2 session.
+Set `FENESTRA_PTP_PROFILE` to `z8-c311` or `auto`. The client checks the connected camera's model and firmware before establishing an FXP2 session.
 
 ```sh
 python host/ptp_client.py --help
@@ -46,7 +46,7 @@ Run the builder in Linux or supply an available cross-compiler. It does not sele
 
 ## Observation and pixel data
 
-`ptp_observe.py`, `ptp_sensor_trace.py`, `ptp_event_trace.py` and `ptp_frame_sample.py` implement their respective host schemas. Query firmware capabilities and schema versions first. ZR observation templates are not Z9 capture implementations.
+`ptp_observe.py`, `ptp_sensor_trace.py`, `ptp_event_trace.py` and `ptp_frame_sample.py` implement their respective host schemas. Query firmware capabilities and schema versions first.
 
 Interpret pixel data together with dimensions, stride, packing, source address space, lease lifetime and first-fault information. A recorded format or buffer address alone does not establish sensor ADC depth or complete-frame capture.
 
@@ -55,14 +55,14 @@ Interpret pixel data together with dimensions, stride, packing, source address s
 Install matching host files and dependencies on the computer connected to the camera, then verify local PTP access. Configure SSH authentication separately. The remote endpoint is:
 
 ```sh
-python -u host/ptp_remote.py --stdio --profile z9-c532
+python -u host/ptp_remote.py --stdio --profile z8-c311
 ```
 
 The stdio channel carries binary data. Do not allocate a terminal or write login messages to stdout. On the client, provide an argument-vector configuration such as:
 
 ```json
 {
-  "argv": ["ssh", "-T", "camera-host", "python3", "-u", "fenestra/host/ptp_remote.py", "--stdio", "--profile", "z9-c532"],
+  "argv": ["ssh", "-T", "camera-host", "python3", "-u", "fenestra/host/ptp_remote.py", "--stdio", "--profile", "z8-c311"],
   "timeout_seconds": 30
 }
 ```

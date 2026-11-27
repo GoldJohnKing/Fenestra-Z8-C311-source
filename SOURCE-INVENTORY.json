@@ -54,12 +54,12 @@
     {
       "path": "Z8-PORT-INVENTORY.json",
       "bytes": 56855,
-      "sha256": "d84b029b051ec224f7e5bf6173a6fa55034bb792b722b1bd0daa5b086a89cb98"
+      "sha256": "7426a466ab8b05ec4df11f3715aa24bd5ba5ee8f7844b341db5587cdbda73f4f"
     },
     {
       "path": "docs/api-reference.md",
-      "bytes": 9534,
-      "sha256": "e0095d962270458544d96fb9d39dfab454af93b6edab8a38deffdd51ab7d230a"
+      "bytes": 8547,
+      "sha256": "1aaa1f09db938d9f79411feb52db1d1b057fd45fcd718a223013bafde708e6aa"
     },
     {
       "path": "docs/architecture.md",
@@ -68,13 +68,13 @@
     },
     {
       "path": "docs/debugging.md",
-      "bytes": 4808,
-      "sha256": "b0d34c67a47f8e01264e4442a20b89ed78f4a6c60f0e91dbc80784266975a404"
+      "bytes": 4736,
+      "sha256": "de52825f2c0dde56583f943ff00e3e4c5ed42af04b4aadc40ec38b4ae513bc66"
     },
     {
       "path": "docs/getting-started.md",
-      "bytes": 6736,
-      "sha256": "2ca282e6872b9937c1d87f2c342b754cc90c076469533ba1e7851333f1d3b288"
+      "bytes": 5720,
+      "sha256": "7dbea27dc7daa99f366bbb8c1448d1ee2e4ec7f37e7bb9cf508be3db2c502245"
     },
     {
       "path": "docs/module-development.md",
@@ -83,8 +83,8 @@
     },
     {
       "path": "docs/module-format.md",
-      "bytes": 3961,
-      "sha256": "098d219bcc158302fa8de2a1432e5fbb44c0eefeba308f1e39da18332e9e6be5"
+      "bytes": 3928,
+      "sha256": "fe2d6e78f6c8977701e03e39f335eeafb3807a98e8a4be34a2ee7610f6aa577c"
     },
     {
       "path": "docs/plugins/card_wav.md",
@@ -123,13 +123,13 @@
     },
     {
       "path": "docs/porting.md",
-      "bytes": 7727,
-      "sha256": "b2eb0d410b2d1d22cd854f73d41a7875c716a27e6327b4b2dce19c3515274519"
+      "bytes": 7867,
+      "sha256": "ea6b8ed84e6ff1fd9d6485c6501154fac67734151f3251aeb54482a53a6e44b9"
     },
     {
       "path": "docs/publication.md",
-      "bytes": 3567,
-      "sha256": "f84060dd10164db001f23016573b7f8c60a9cdb1004bbc4aa82482256bbbbd89"
+      "bytes": 3518,
+      "sha256": "4ef1ffb9f36145ffd3bf59b4db75932aa27cec31aa12f07fdea2bc1d7ebc8b56"
     },
     {
       "path": "docs/releases/photo-tools-r10-c1-20261120.md",
@@ -143,13 +143,13 @@
     },
     {
       "path": "docs/repacker.md",
-      "bytes": 8191,
-      "sha256": "f4ad5e2423042fbe4fcdbeaac114112659d697db442eb44e35992f2047ca7d48"
+      "bytes": 5896,
+      "sha256": "2e0152ef4e8773f59f9818b4a5310f8979db5b1952ada09805a7622f811d0388"
     },
     {
       "path": "docs/validation.md",
-      "bytes": 2914,
-      "sha256": "42127e45656d70bf7356d95ff46153ab9f2c1a4579ae735d005617916a528959"
+      "bytes": 2805,
+      "sha256": "b232e2066ab31386b5b3fb6ab83d1254bf780fbfc9e7e71cddc104f1d299ec90"
     },
     {
       "path": "docs/wlm-current-build.zh-CN.md",

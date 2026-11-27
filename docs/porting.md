@@ -2,7 +2,7 @@
 
 ## Target definition and prerequisites
 
-A port targets a camera model, exact firmware version and original application identity. ZR and Z9 share the core, but have separately validated startup events, menu namespaces, function ABIs, MMU/task interfaces and update containers. A shared processor or similar firmware version is not evidence of identical bindings.
+A port targets a camera model, exact firmware version and original application identity. This repository carries only the Z8 C3.11 port. The ZR and Z9 ports that share the core live in the upstream [WonderLantern/Fenestra](https://github.com/WonderLantern/Fenestra) repository, with separately validated startup events, menu namespaces, function ABIs, MMU/task interfaces and update containers. A shared processor or similar firmware version is not evidence of identical bindings.
 
 Prepare the original update package and application component, their hashes, instruction-analysis tools and a target test environment. Keep firmware, disassembly, device dumps, keys and vendor tables in local input directories. Profiles contain the required addresses, offsets, lengths, digests, ABI descriptions and structure semantics. Builds extract required original instructions from user-provided firmware.
 
@@ -24,9 +24,9 @@ Choose validated executable space or an explicit mapping strategy. Existing prof
 
 ## 3. Generate displaced instructions
 
-`host/displaced.py` reads required instructions from a validated original application and generates local `.inc` files. Distributed `.S` sources contain the include references and project-owned gate code.
+Capture the required instructions displaced from a validated original application into local generated `.inc` files. Distributed `.S` sources contain the include references and project-owned gate code.
 
-PC-relative ADR/ADRP, literal loads, conditional branches and relative calls require relocation or a different hook location. `host/c110_capture_trampolines.py` only handles its explicitly checked instruction forms; it is not a general AArch64 relocator. Reject unsupported instructions at build time.
+PC-relative ADR/ADRP, literal loads, conditional branches and relative calls require relocation or a different hook location. Only explicitly checked instruction forms may be displaced automatically; there is no general AArch64 relocator. Reject unsupported instructions at build time.
 
 Include generated files in compiler dependencies and build identity. Independently compare linked trampolines with their original windows and verify continuation targets.
 
