@@ -129,7 +129,7 @@ class Z8HostTests(unittest.TestCase):
     def test_module_header_accepts_only_chosen_z8_identity(self):
         data = synthetic_module()
         self.assertEqual(validate_package(data, IDENTITY)['entry_abi'], 1)
-        for wrong in (COMPONENT, bytes.fromhex(platform_profiles.PROFILES['z9-c532']['module_identity'])):
+        for wrong in (COMPONENT, bytes.fromhex('6380ded18395ce11cb327c766721274c85127d2cf1a1e887ee60e3d156810bdd')):
             with self.assertRaisesRegex(ValueError, 'module target'):
                 validate_package(data, wrong)
         changed = bytearray(data)

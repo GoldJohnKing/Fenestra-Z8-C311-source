@@ -28,6 +28,8 @@ class Z8NativeGoldenTests(unittest.TestCase):
     def test_core_roots_golden_matches_the_live_derived_roots(self):
         self.assertEqual([[hex(a),s] for a,s in _CORE_ROOTS],
                          json.loads((GOLDEN/'core-roots.json').read_text()))
+    def test_z9_profile_dict_retired(self):
+        self.assertNotIn('z9-c532', platform_profiles.PROFILES)
     def test_generated_bindings_are_byte_identical_to_the_goldens(self):
         source=ROOT/'inputs/z8-c311-main.bin'
         if not source.is_file():self.skipTest('optional exact local stock MAIN is absent')
