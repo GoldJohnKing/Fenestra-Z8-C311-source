@@ -98,10 +98,16 @@ def verify_page_namespace(profile,data):
                 fenestra=0x7000,wonderlantern=0x7001,module_base=0x7100,module_limit=0x9500,
                 manager_base=0x704a,startup_auto=0x705c,startup_guard=0x705d,extension_limit=0x9500,collision_free=True)
 
+def card_capacity_profile():
+    # Frozen snapshot of tests/data/golden-z8-native/card-capacity.json. The call
+    # sites are independently rechecked against the original image by
+    # platform_profiles.verify_card_capacity.
+    chain=[(0x402dd534,0x408b6878),(0x408b68b8,0x408b8578),(0x408b85c8,0x408ba0d4)]
+    return chain,0x408ba124,0x408b85f0
+
 def verify_card_capacity(target,data):
     """Independent original call chain and FCB bound, not a runtime free count."""
     if target=='z8-c311':
-        from z8_full_profile import card_capacity_profile
         chain,loop,error=card_capacity_profile()
     else:raise ValueError('unverified native card capacity profile')
     for address,destination in chain:

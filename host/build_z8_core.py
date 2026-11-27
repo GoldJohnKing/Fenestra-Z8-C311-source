@@ -1,6 +1,6 @@
 """Build the complete Z8 C3.11 Fenestra application candidate from explicit bindings.
 
-Native addresses require independent correspondence or checked Z8 UI metadata.
+Native addresses require recorded correspondence evidence.
 Unknown mappings are rejected. This builder neither executes a camera nor makes
 physical-hardware qualification claims. The diagnostic prototype stays separate.
 """

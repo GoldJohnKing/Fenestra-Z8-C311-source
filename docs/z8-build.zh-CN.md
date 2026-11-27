@@ -57,3 +57,7 @@ python -m pip install -r requirements-host.txt
 使用可见工作台连接，RTOS、内存和 Linux 操作都在“调用记录”页留下本地记录。可用 `python host/workbench_client.py --help` 查看同一个工作台的自动化入口。等待超时后用原请求 ID 查询结果，以免重复执行。Linux RAM 代理需要另外本地构建。
 
 直接写相机卡的入口要求用户另行提供适配该核心身份和调用前置字节的可信配置。普通卡片复制可通过读卡器完成。
+
+## 地址来源
+
+平台源码引用的 154 个 Z8 原生绑定地址，派生自一次以 Z9 C5.32 固件为参照的静态对照分析。参照固件的 SHA-256 是 `6380ded18395ce11cb327c766721274c85127d2cf1a1e887ee60e3d156810bdd`。生成对照表的脚本 `host/z8_full_correspondence.py` 已随对照表一起退役，需要时可在 git 历史和上游仓库中找到。每条地址的证据记录已折叠进 `src/platform/z8_c311_full/required-addresses.json`，构建时逐条校验。仓库不再持有任何 Z9 坐标数据。

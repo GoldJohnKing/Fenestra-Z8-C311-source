@@ -39,7 +39,7 @@ def module_sources(target, source=None, support=(), dependencies=()):
                 ROOT/'host/module_header.py', ROOT/'host/platform_profiles.py', ROOT/'src/memory.c']
     if target == 'z8-c311':
         sources += [ROOT/'host/z8_port.py', ROOT/'host/z8_container.py', ROOT/'targets/nikon-z8-c311.json',
-                    ROOT/'host/z8_full_profile.py', ROOT/'host/z8_ui_profile.py', ROOT/'targets/z8-c311-native.json']
+                    ROOT/'host/z8_ui_profile.py']
     return sources
 
 

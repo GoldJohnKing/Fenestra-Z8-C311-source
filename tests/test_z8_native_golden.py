@@ -7,8 +7,8 @@ import unittest
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/'host'))
 import platform_profiles
+from platform_profiles import card_capacity_profile
 from wlm_record_coalesce import _CORE_ROOTS
-from z8_full_profile import card_capacity_profile
 GOLDEN=ROOT/'tests/data/golden-z8-native'
 
 class Z8NativeGoldenTests(unittest.TestCase):
