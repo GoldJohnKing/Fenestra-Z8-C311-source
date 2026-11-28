@@ -53,8 +53,8 @@
     },
     {
       "path": "Z8-PORT-INVENTORY.json",
-      "bytes": 55917,
-      "sha256": "7d74c8163375909405d9be30b0f0022df02a3df57917ed2f5b2d1853c7902885"
+      "bytes": 55938,
+      "sha256": "0afbaf62b8870598a2b52da1a92ba8a9ed6e5910b82c0d1ce07e9c798534b262"
     },
     {
       "path": "docs/api-reference.md",
@@ -148,8 +148,8 @@
     },
     {
       "path": "docs/validation.md",
-      "bytes": 4455,
-      "sha256": "f9121c5085f36d2a9d7c9c2dc263f29cfa45b454c42567d9bb1bcb7bb119def2"
+      "bytes": 4550,
+      "sha256": "6055c7ecad416de385ca53c251fe02142c8b9f6bcc71f8aeded4b3387b87b1ad"
     },
     {
       "path": "docs/wlm-current-build.zh-CN.md",
@@ -278,8 +278,8 @@
     },
     {
       "path": "host/build_z8_photo_menu.py",
-      "bytes": 37663,
-      "sha256": "30213412ccc891be1c4a8ed15f702c90e825a3ffae0941388128cf05dca49a70"
+      "bytes": 37660,
+      "sha256": "2ed2e57cd53d6817d4acf8eeac0f4196002bbf28f51030d4bdda522669be5448"
     },
     {
       "path": "host/build_z8_portrait_video.py",
@@ -2223,8 +2223,8 @@
     },
     {
       "path": "tests/test_lut_preview_menu.py",
-      "bytes": 34254,
-      "sha256": "7fb78ad04bb58615a02a3718777a38f01d9c322d77eb5f2db8aed49ab3cfacaf"
+      "bytes": 34114,
+      "sha256": "d197f1ad9e213c4f3b5b02464a0825a754615744a09ac93313de90cd885c419e"
     },
     {
       "path": "tests/test_native_font_languages.c",
@@ -2662,7 +2662,7 @@
       "sha256": "a1a6980ac5761a939b20ae3eb7743484c7bc767c9a7f94d0c388c7836cf9e679"
     },
     {
-      "path": "启动Z8调试工作台.cmd",
+      "path": "\u542f\u52a8Z8\u8c03\u8bd5\u5de5\u4f5c\u53f0.cmd",
       "bytes": 41,
       "sha256": "1e5e54f63ea56a2715b5d63cfaae99384abcde298de63593c9263fe50b7f7da2"
     }

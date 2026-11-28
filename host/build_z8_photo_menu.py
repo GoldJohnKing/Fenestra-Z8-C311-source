@@ -24,7 +24,7 @@ from z8_ui_profile import get_profile, read_original
 ROOT = Path(__file__).resolve().parents[1]
 BUILD = ROOT / "build"
 STOCK_PATH = ROOT / "inputs/z8-c311-main.bin"
-FOUNDATION_PATH = BUILD / "cold-retry3/core/z8-core.main"
+FOUNDATION_PATH = ROOT / "inputs/cold-retry3-main.bin"
 OUTPUT = BUILD / "cube-lut"
 MENU_SOURCE = ROOT / "nativepacks/z8_photo_menu"
 MENU_UNITS = ("photo_entry.S", "photo_journal.c", "photo_catalog.c", "photo_flight.c", "photo_worker.c", "photo_ui.c")

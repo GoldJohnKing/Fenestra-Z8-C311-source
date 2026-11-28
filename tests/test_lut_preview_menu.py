@@ -84,9 +84,9 @@ def compose(*bundles):
 def inputs():
     if OUT is None:
         pytest.skip('set FX_Z8_PHOTO_MENU_BUILD to a local photo-menu build directory to enable')
-    if not (OUT / 'lut_preview.wlm').is_file():
+    if not (OUT / 'cube_lut.wlm').is_file():
         pytest.skip(f'FX_Z8_PHOTO_MENU_BUILD is set to {os.environ["FX_Z8_PHOTO_MENU_BUILD"]}'
-                    ' but lut_preview.wlm is missing')
+                    ' but cube_lut.wlm is missing')
     if not all(path.is_file() for path in (STOCK, BASE, PHOTO_TOOLS)):
         pytest.skip('requires the three pinned inputs: the stock main binary, the foundation core'
                     ' and the photo_tools release')
@@ -97,13 +97,8 @@ def inputs():
 
 
 @pytest.fixture(scope='module')
-def bundles():
-    return {name: components(OUT / f'{name}.wlm') for name in ('photo_tools', 'lut_preview')}
-
-
-@pytest.fixture(scope='module')
 def variants(inputs):
-    lut = components(OUT / 'lut_preview.wlm')
+    lut = components(OUT / 'rear' / 'lut_preview.wlm')
     return {'lut': compose(lut), 'both': compose(components(PHOTO_TOOLS), lut)}
 
 
