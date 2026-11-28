@@ -10,10 +10,10 @@ import struct
 import subprocess
 from tempfile import TemporaryDirectory
 
-from build_z8_jpeg_lut import (FOUNDATION, LLVM, audit_simd,
-                               build as build_jpeg, compile_audited_unit,
-                               verify_jpeg_extension_preimage)
-from build_z8_lut_preview import build as build_rear
+from build_z8_cube_jpeg import (FOUNDATION, LLVM, audit_simd,
+                                build as build_jpeg, compile_audited_unit,
+                                verify_jpeg_extension_preimage)
+from build_z8_rear_lut import build as build_rear
 from wlm_bundle import decode_bundle, encode_bundle, summary
 from wlm_native import compose_components, decode_component, encode_component
 from z8_native_arena import BASE, STOCK_SHA256, arena_profile, verify_arena

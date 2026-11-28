@@ -10,7 +10,7 @@ import struct
 import subprocess
 
 from build_sdk_module import main as build_frontend
-from build_z8_jpeg_lut import FOUNDATION, LLVM, audit_simd, compile_audited_unit, write_foundation_bindings
+from build_z8_cube_jpeg import FOUNDATION, LLVM, audit_simd, compile_audited_unit, write_foundation_bindings
 from wlm_bundle import decode_bundle, encode_bundle
 from wlm_native import compose_components, encode_component
 from z8_native_arena import BASE, STOCK_SHA256, arena_profile, verify_arena

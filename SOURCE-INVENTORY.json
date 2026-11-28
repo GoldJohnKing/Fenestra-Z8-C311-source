@@ -53,8 +53,8 @@
     },
     {
       "path": "Z8-PORT-INVENTORY.json",
-      "bytes": 56046,
-      "sha256": "1a84a75ae6fe05fe31a137d6e493f2dd0381a287687ad46b62493645466b3826"
+      "bytes": 56041,
+      "sha256": "17f9f0e03dff2bd8edf65e9bab5a28f3757b30a030ff534af5d77d4a6837b46a"
     },
     {
       "path": "docs/api-reference.md",
@@ -153,8 +153,8 @@
     },
     {
       "path": "docs/validation.md",
-      "bytes": 5238,
-      "sha256": "137f1bdbfd7d6d5f92af7b97d14ccfb250afa8bd2ecd7239a9570dfba9e3ba03"
+      "bytes": 5158,
+      "sha256": "5e554cbb1f2e91d2fd3c41aa3fa56ce479738d8d97b96aa1e2fbee3d515457e4"
     },
     {
       "path": "docs/wlm-current-build.zh-CN.md",
@@ -267,29 +267,29 @@
       "sha256": "0268d696465acc0a0253b537ee355a9fdaa2dc3d1af78f94c2d4c840f8f68a74"
     },
     {
+      "path": "host/build_z8_cube_jpeg.py",
+      "bytes": 15876,
+      "sha256": "2726988e7bdaa4f8fb13579ab79bc11e8804efacd2524275c69e47ea4cf9beac"
+    },
+    {
       "path": "host/build_z8_diag.py",
       "bytes": 20303,
       "sha256": "edfdef5a858e94ceb7aac388f260daa8ff5ed3fb4386e2916cb916e6bffe0c57"
     },
     {
-      "path": "host/build_z8_jpeg_lut.py",
-      "bytes": 15876,
-      "sha256": "2726988e7bdaa4f8fb13579ab79bc11e8804efacd2524275c69e47ea4cf9beac"
-    },
-    {
-      "path": "host/build_z8_lut_preview.py",
-      "bytes": 10731,
-      "sha256": "d2b41e493876c97f5aa3ff1607968de4c96e77fb351728759bfbb1c458af3308"
-    },
-    {
       "path": "host/build_z8_photo_menu.py",
       "bytes": 37660,
-      "sha256": "2ed2e57cd53d6817d4acf8eeac0f4196002bbf28f51030d4bdda522669be5448"
+      "sha256": "f062d7ad2a3100e061990659bb6067b0baa5fba4705844b03d7eb5698f144886"
     },
     {
       "path": "host/build_z8_portrait_video.py",
       "bytes": 8102,
       "sha256": "ed196a0701355bf36660966ba6f2edffb1a389e10e0a65fd49802f4223c27d80"
+    },
+    {
+      "path": "host/build_z8_rear_lut.py",
+      "bytes": 10732,
+      "sha256": "53b27ef9cbaa22e3f2d32e099a6408520535563c6411aae2e01271722f7bd8a7"
     },
     {
       "path": "host/card_upload.py",
@@ -2167,6 +2167,11 @@
       "sha256": "b444fe4abd8d192a20f9d1bb1cf72033baf8625707a572bf46b0f753010b653a"
     },
     {
+      "path": "tests/test_cube_lut_menu.py",
+      "bytes": 34327,
+      "sha256": "5882fbca12db142b3496fd6a1a4eea2fe2fe6bb365089b75ee7935709240d83d"
+    },
+    {
       "path": "tests/test_framing.py",
       "bytes": 1373,
       "sha256": "0aa5927c037afdadb5f6c16941794e516fa23f2e1241dc52339fb1e68a5eaa00"
@@ -2215,11 +2220,6 @@
       "path": "tests/test_linux_agent_paths.py",
       "bytes": 4873,
       "sha256": "b85f62997069aeacf370dabfb827349dedf54b4827fe11b312e5b10a3c2585f6"
-    },
-    {
-      "path": "tests/test_lut_preview_menu.py",
-      "bytes": 34327,
-      "sha256": "5882fbca12db142b3496fd6a1a4eea2fe2fe6bb365089b75ee7935709240d83d"
     },
     {
       "path": "tests/test_native_font_languages.c",

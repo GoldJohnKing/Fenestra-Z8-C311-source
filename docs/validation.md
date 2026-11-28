@@ -18,7 +18,7 @@ Four test families need local build outputs. Each family runs only after you set
 - Set `Z8_DIAG_BUILD` to the output directory of `host/build_z8_diag.py`. This enables `tests/test_z8_diag_emulation.py`.
 - Set `FX_Z8_BUILD` to the output directory of `host/build_z8_core.py`. This enables `tests/test_z8_full_lifecycle.py` and the compiled-core test in `tests/test_z8_power_diagnostic.py`.
 - Set `Z8_WLM_BUILD` to the components output directory of `nativepacks/wlm_controls/build.py`. That directory holds one subdirectory per component. Each subdirectory holds `controls.elf` and `controls.json`. This enables `tests/test_z8_wlm_native_component_inputs.py`.
-- Set `FX_Z8_PHOTO_MENU_BUILD` to the output directory of `host/build_z8_photo_menu.py`. This enables `tests/test_lut_preview_menu.py`. Run this module with pytest because `unittest discover` does not collect it. The module also reads three pinned inputs. These are `inputs/z8-c311-main.bin`, `inputs/cold-retry3-main.bin` and `inputs/r10-c1/photo_tools.wlm`. Generate the foundation input with the `extract-foundation` step in `docs/wlm-current-build.zh-CN.md`.
+- Set `FX_Z8_PHOTO_MENU_BUILD` to the output directory of `host/build_z8_photo_menu.py`. This enables `tests/test_cube_lut_menu.py`. Run this module with pytest because `unittest discover` does not collect it. The module also reads three pinned inputs. These are `inputs/z8-c311-main.bin`, `inputs/cold-retry3-main.bin` and `inputs/r10-c1/photo_tools.wlm`. Generate the foundation input with the `extract-foundation` step in `docs/wlm-current-build.zh-CN.md`.
 
 The full-lifecycle family also requires the original UI data fixture. Its default path is `inputs/z8-c311-main.bin`. Set `Z8_ORIGINAL_MAIN` to use another path.
 
@@ -26,7 +26,7 @@ Example:
 
 ```sh
 Z8_DIAG_BUILD=build/z8-diag-compile-v2 python -B tests/test_z8_diag_emulation.py
-FX_Z8_PHOTO_MENU_BUILD=build/cube-lut python -B -m pytest tests/test_lut_preview_menu.py
+FX_Z8_PHOTO_MENU_BUILD=build/cube-lut python -B -m pytest tests/test_cube_lut_menu.py
 ```
 
 ## WLM C-composer equivalence
