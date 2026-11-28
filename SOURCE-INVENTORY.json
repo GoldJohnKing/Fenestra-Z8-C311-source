@@ -53,8 +53,8 @@
     },
     {
       "path": "Z8-PORT-INVENTORY.json",
-      "bytes": 55938,
-      "sha256": "20c64cf08e2082659a8e01d3429b9e3956904b319bbc2ef74f629aa40f754e81"
+      "bytes": 56043,
+      "sha256": "3cf58b642cb3f0e800a70ff3e45db126f62d346a03cf80a130197c1a829175ee"
     },
     {
       "path": "docs/api-reference.md",
@@ -2465,6 +2465,11 @@
       "path": "tests/test_z8_native_profile.py",
       "bytes": 8600,
       "sha256": "4d59bbc08e5c3c85c4826138f54d9d656a0a031dead66a31ba0789b42c267934"
+    },
+    {
+      "path": "tests/test_z8_peer_overlap.py",
+      "bytes": 1575,
+      "sha256": "c171101291d3ae36f21b565ff1f7fcab60b50aff5777cf46cae734ac86b48d7c"
     },
     {
       "path": "tests/test_z8_port.py",
