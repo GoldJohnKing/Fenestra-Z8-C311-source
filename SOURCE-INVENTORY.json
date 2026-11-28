@@ -54,7 +54,7 @@
     {
       "path": "Z8-PORT-INVENTORY.json",
       "bytes": 55917,
-      "sha256": "36fb0e60ab9acc0b68a0ae50d9c982e56cb601ace839b70bf2ef5d688fef9b5f"
+      "sha256": "aa6585e945eda8fe4989e80ca7fb4ac89388d829435ffc459f79eeadba22a793"
     },
     {
       "path": "docs/api-reference.md",
@@ -68,8 +68,8 @@
     },
     {
       "path": "docs/debugging.md",
-      "bytes": 4278,
-      "sha256": "661dc881542a10fd3ab4ab9cf48fb35ae6e3afbd53fd34b67b38b6620f21e04c"
+      "bytes": 5005,
+      "sha256": "5c06c97d557a83dfee85c662fe46309296f83b00ca1240d57a0aa0a1b7f07189"
     },
     {
       "path": "docs/getting-started.md",

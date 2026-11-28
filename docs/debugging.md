@@ -63,6 +63,21 @@ The stdio channel carries binary data. Do not allocate a terminal or write login
 
 `camera-host` is an example SSH alias and `fenestra/` is an example deployment directory. Set `FENESTRA_PTP_PROCESS_CONFIG` to the configuration file to route ordinary PTP commands through the subprocess transport. The tools do not listen on a public port, create SSH credentials, reconnect automatically or replay requests with uncertain outcomes. Network and camera-job timeouts are separate settings.
 
+## PTP traffic observation
+
+The Z8 tooling has no packet-level PTP traffic observer. State and log
+observation go through the Windows workbench (`Start-Z8-Debug.cmd` and
+`host/workbench_client.py`) and `fxlog`.
+
+A reference implementation of live PTP observation (packet tracing, sensor
+tracing, frame sampling) from the ZR C110 platform is preserved in git
+history: `git show 4e0e959~1:host/ptp_observe.py` (also `ptp_sensor_trace.py`,
+`ptp_frame_sample.py` and `src/observation.c`). A Z8 port needs the Z8
+firmware identity and Z8 binding addresses; take them from
+`host/platform_profiles.py` and
+`src/platform/z8_c311_full/required-addresses.json` instead of the
+hardcoded firmware hashes of the ZR version.
+
 ## Reporting problems
 
 Include the source version, firmware SHA-256, profile, command, acknowledgement status and failure stage. Use schema descriptions, error codes and synthetic reproductions. Exclude raw memory, card contents, credentials, device serial numbers and personal host paths.
