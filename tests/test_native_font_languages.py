@@ -12,6 +12,7 @@ class NativeFontLanguageTests(unittest.TestCase):
         compiler=str(local) if local.is_file() else shutil.which('clang') or shutil.which('gcc')
         if not compiler:raise RuntimeError('Clang or GCC required for real shared C text-bank tests')
         base=ROOT/'build';base.mkdir(exist_ok=True);folder=Path(tempfile.mkdtemp(prefix='font-language-',dir=base))
+        self.addCleanup(shutil.rmtree, folder, ignore_errors=True)
         binary=folder/'font-language-test.exe'
         command=[compiler,'-std=c11','-Wall','-Wextra','-Werror','-Wconversion','-Wshadow','-I','include',
             'src/native_font.c','src/memory.c','src/text_regions.c','tests/test_native_font_languages.c','-o',str(binary)]

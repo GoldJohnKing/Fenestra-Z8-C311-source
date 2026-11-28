@@ -19,10 +19,10 @@ class ComponentInputs(unittest.TestCase):
   # skip, so a leftover or half-deleted build directory can never enable them.
   components=os.environ.get('Z8_WLM_BUILD')
   if not components:
-   raise unittest.SkipTest('requires Z8_WLM_BUILD set to the local native WLM components directory')
+   raise unittest.SkipTest('set Z8_WLM_BUILD to the local native WLM components directory to enable')
   cls.directory=ROOT/Path(components)/'prores'
   if not (cls.directory/'controls.elf').is_file():
-   raise unittest.SkipTest('local native components have not been built')
+   raise unittest.SkipTest('Z8_WLM_BUILD is set to '+components+' but prores/controls.elf is missing')
   cls.blob=(cls.directory/'controls.elf').read_bytes();cls.metadata=json.loads((cls.directory/'controls.json').read_text())
  def test_actual_seven_independent_elfs(self):
   for component in ('framing','prores','h265','log_colour','photo_tools','bridge','locale'):

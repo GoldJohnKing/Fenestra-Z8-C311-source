@@ -12,6 +12,7 @@ class PtpTests(unittest.TestCase):
     def test_protocol(self):
         base=ROOT/'build';base.mkdir(exist_ok=True)
         folder=Path(tempfile.mkdtemp(prefix='ptp-protocol-',dir=base))
+        self.addCleanup(shutil.rmtree, folder, ignore_errors=True)
         binary=folder/'ptp-test.exe'
         compiler=shutil.which('clang') or shutil.which('gcc')
         if not compiler:raise RuntimeError('Clang or GCC is required for the real protocol fixture')

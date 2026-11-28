@@ -6,10 +6,10 @@ class PowerDiagnosticTests(unittest.TestCase):
     def test_actual_c311_backend_and_portable_protocol(self):
         build=os.environ.get('FX_Z8_BUILD')
         if not build:
-            self.skipTest('requires FX_Z8_BUILD set to a locally compiled Z8 core build directory')
+            self.skipTest('set FX_Z8_BUILD to a locally compiled Z8 core build directory to enable')
         headers = ROOT / build
         if not (headers / 'z8_full_bindings.h').is_file():
-            self.skipTest('requires headers from a locally compiled Z8 core')
+            self.skipTest('FX_Z8_BUILD is set to '+build+' but z8_full_bindings.h is missing')
         compiler=shutil.which('clang') or shutil.which('gcc')
         if not compiler:
             candidate=Path('C:/Program Files/Microsoft Visual Studio/2022/Community/VC/Tools/Llvm/x64/bin/clang.exe')

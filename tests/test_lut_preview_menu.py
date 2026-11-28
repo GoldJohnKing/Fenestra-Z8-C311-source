@@ -21,9 +21,12 @@ from wlm_bundle import decode_bundle
 from wlm_native import compose_components
 from z8_native_capsule import decode
 from z8_native_arena import STOCK_SHA256
-from build_z8_photo_menu import FOUNDATION, FOUNDATION_PATH, LLVM, OUTPUT, RELEASE, STOCK_PATH
+from build_z8_photo_menu import FOUNDATION, FOUNDATION_PATH, LLVM, RELEASE, STOCK_PATH
 
-OUT = Path(os.environ.get('FX_Z8_PHOTO_MENU_BUILD', OUTPUT))
+# The LUT preview menu tests are an explicit opt-in: without
+# FX_Z8_PHOTO_MENU_BUILD they skip, so a leftover or half-deleted build
+# directory can never enable them.
+OUT = Path(os.environ['FX_Z8_PHOTO_MENU_BUILD']) if 'FX_Z8_PHOTO_MENU_BUILD' in os.environ else None
 STOCK = Path(os.environ.get('FX_Z8_LUT_STOCK', STOCK_PATH))
 BASE = Path(os.environ.get('FX_Z8_LUT_FOUNDATION', FOUNDATION_PATH))
 PHOTO_TOOLS = Path(os.environ.get('FX_Z8_LUT_PHOTO_TOOLS', RELEASE))
@@ -79,8 +82,14 @@ def compose(*bundles):
 
 @pytest.fixture(scope='module')
 def inputs():
-    if not all(path.is_file() for path in (STOCK, BASE, PHOTO_TOOLS, OUT / 'lut_preview.wlm')):
-        pytest.skip('requires the locally built LUT release and its three pinned inputs')
+    if OUT is None:
+        pytest.skip('set FX_Z8_PHOTO_MENU_BUILD to a local photo-menu build directory to enable')
+    if not (OUT / 'lut_preview.wlm').is_file():
+        pytest.skip(f'FX_Z8_PHOTO_MENU_BUILD is set to {os.environ["FX_Z8_PHOTO_MENU_BUILD"]}'
+                    ' but lut_preview.wlm is missing')
+    if not all(path.is_file() for path in (STOCK, BASE, PHOTO_TOOLS)):
+        pytest.skip('requires the three pinned inputs: the stock main binary, the foundation core'
+                    ' and the photo_tools release')
     stock, base = STOCK.read_bytes(), BASE.read_bytes()
     assert sha256(stock).hexdigest() == STOCK_SHA256
     assert sha256(base).hexdigest() == FOUNDATION

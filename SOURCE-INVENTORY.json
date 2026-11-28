@@ -54,7 +54,7 @@
     {
       "path": "Z8-PORT-INVENTORY.json",
       "bytes": 55917,
-      "sha256": "ad3b4acfd1cde0173dc01d52b1b4b510b7fb558591a3aa0bdeba06e350988860"
+      "sha256": "7d74c8163375909405d9be30b0f0022df02a3df57917ed2f5b2d1853c7902885"
     },
     {
       "path": "docs/api-reference.md",
@@ -148,8 +148,8 @@
     },
     {
       "path": "docs/validation.md",
-      "bytes": 2805,
-      "sha256": "b232e2066ab31386b5b3fb6ab83d1254bf780fbfc9e7e71cddc104f1d299ec90"
+      "bytes": 4455,
+      "sha256": "f9121c5085f36d2a9d7c9c2dc263f29cfa45b454c42567d9bb1bcb7bb119def2"
     },
     {
       "path": "docs/wlm-current-build.zh-CN.md",
@@ -2223,8 +2223,8 @@
     },
     {
       "path": "tests/test_lut_preview_menu.py",
-      "bytes": 33702,
-      "sha256": "389b5567ed87f5b5de126179c49caa35a11ac87ab730e418cb415019606d9d6c"
+      "bytes": 34254,
+      "sha256": "7fb78ad04bb58615a02a3718777a38f01d9c322d77eb5f2db8aed49ab3cfacaf"
     },
     {
       "path": "tests/test_native_font_languages.c",
@@ -2233,8 +2233,8 @@
     },
     {
       "path": "tests/test_native_font_languages.py",
-      "bytes": 1587,
-      "sha256": "c19c2704dee1e57efaa30560754920ed5838ad81c4ffc431ddf5d75c7ea0e83d"
+      "bytes": 1654,
+      "sha256": "426c6b062d43db71dd04af47c7055cde7fd5b30c39a0113cb330be17de95ed3f"
     },
     {
       "path": "tests/test_native_module_manager.c",
@@ -2298,8 +2298,8 @@
     },
     {
       "path": "tests/test_ptp.py",
-      "bytes": 1387,
-      "sha256": "0f915365dbb9f18fac4cb1bf982f30e20423d1db770554ea6f0872bbad0770bb"
+      "bytes": 1455,
+      "sha256": "c9de6e61370f3b7c0a5085cd9052370b04548bbd9d5bb12b0f848d12bc3b292a"
     },
     {
       "path": "tests/test_ptp_client.py",
@@ -2423,8 +2423,8 @@
     },
     {
       "path": "tests/test_z8_diag_emulation.py",
-      "bytes": 22566,
-      "sha256": "cb1320125db434edb6a2c397b67b57461b5d086fa4938d9b53a7c623ca167975"
+      "bytes": 23080,
+      "sha256": "196f31c432b35815e6ac45c79dc8ec6b5c6c86d9aea041a278e9bc5a81d74e62"
     },
     {
       "path": "tests/test_z8_frozen_stage.c",
@@ -2433,8 +2433,8 @@
     },
     {
       "path": "tests/test_z8_full_lifecycle.py",
-      "bytes": 47577,
-      "sha256": "65f515f18311f47fd4588b90537d957f530af3ca8af6ea76b318f1dea53fe8a2"
+      "bytes": 47696,
+      "sha256": "f7811a9c4aee2a459fc95bb3ed4eb40c9ee3ac99476370baddd9100226b4d2eb"
     },
     {
       "path": "tests/test_z8_host.py",
@@ -2478,8 +2478,8 @@
     },
     {
       "path": "tests/test_z8_power_diagnostic.py",
-      "bytes": 3013,
-      "sha256": "96786c147ad89cb435c35aadab336b215bc906e916084125a48b6d209fbdc25a"
+      "bytes": 3031,
+      "sha256": "bf280e06e135e40961b87725354f6c3694061dfb9a1064a8a3ff4167d2fd6b3a"
     },
     {
       "path": "tests/test_z8_required_addresses.py",
@@ -2513,8 +2513,8 @@
     },
     {
       "path": "tests/test_z8_wlm_native_component_inputs.py",
-      "bytes": 3907,
-      "sha256": "aa45dcc47ff5b5fd594a7615dd284b6ef358d5b6b35b08679b82050e8f20102c"
+      "bytes": 3937,
+      "sha256": "2c8446edf19ee216357b438b8815168c56851f7c4d8ee5cb9c7c83bd406496ee"
     },
     {
       "path": "tests/test_z8_wlm_native_recipes.py",

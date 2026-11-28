@@ -255,9 +255,11 @@ class FullLifecycleTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         if BUILD is None:
-            raise unittest.SkipTest('requires FX_Z8_BUILD set to a compiled complete Z8 core build directory')
-        if not (BUILD/'build.json').is_file() or not ORIGINAL.is_file():
-            raise unittest.SkipTest('complete Z8 compiled core and original UI data fixtures are required')
+            raise unittest.SkipTest('set FX_Z8_BUILD to a compiled complete Z8 core build directory to enable')
+        if not (BUILD/'build.json').is_file():
+            raise unittest.SkipTest('FX_Z8_BUILD is set to '+os.environ['FX_Z8_BUILD']+' but build.json is missing')
+        if not ORIGINAL.is_file():
+            raise unittest.SkipTest('original Z8 UI data fixture at '+str(ORIGINAL)+' is required')
 
     def raw_event(self,m,event):
         m.write(m.message,bytes(128))

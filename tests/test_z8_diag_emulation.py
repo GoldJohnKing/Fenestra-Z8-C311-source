@@ -20,7 +20,15 @@ from unicorn.arm64_const import (UC_ARM64_REG_PC, UC_ARM64_REG_SP, UC_ARM64_REG_
 ROOT = Path(__file__).resolve().parents[1]
 # The diagnostic core tests are an explicit opt-in: without Z8_DIAG_BUILD they
 # skip, so a leftover or half-deleted build directory can never enable them.
+# An unset variable and a set one whose target lacks build.json report distinct
+# reasons; the skip condition itself is the same as before.
 BUILD = ROOT/Path(os.environ['Z8_DIAG_BUILD']) if 'Z8_DIAG_BUILD' in os.environ else None
+if BUILD is None:
+    SKIP_REASON = 'set Z8_DIAG_BUILD to a local diag build directory to enable'
+elif not (BUILD/'build.json').is_file():
+    SKIP_REASON = 'Z8_DIAG_BUILD is set to '+os.environ['Z8_DIAG_BUILD']+' but build.json is missing'
+else:
+    SKIP_REASON = None
 REGS = (UC_ARM64_REG_X0, UC_ARM64_REG_X1, UC_ARM64_REG_X2, UC_ARM64_REG_X3, UC_ARM64_REG_X4)
 META_FIELDS = ('magic', 'version', 'state_bytes', 'magic_offset', 'phase_offset',
                'ready_offset', 'shutdown_offset', 'error_offset', 'worker_running_offset',
@@ -291,8 +299,7 @@ class Machine:
         return self.sent[-1]
 
 
-@unittest.skipUnless(BUILD is not None and (BUILD / 'build.json').is_file(),
-                     'requires Z8_DIAG_BUILD set to a locally compiled diagnostic core build directory')
+@unittest.skipIf(SKIP_REASON is not None, SKIP_REASON)
 class Z8DiagInstructionTests(unittest.TestCase):
     def test_prepare_clone_original_once_and_deferred_worker_enable(self):
         m = Machine(); result = m.event('startup_complete')
@@ -420,6 +427,10 @@ class Z8DiagInstructionTests(unittest.TestCase):
 
 def main():
     result = unittest.TextTestRunner(verbosity=2).run(unittest.defaultTestLoader.loadTestsFromTestCase(Z8DiagInstructionTests))
+    if SKIP_REASON is not None:
+        # The gate is closed: the tests above skipped with SKIP_REASON and no
+        # build directory exists to read or to write emulation.json into.
+        return int(not result.wasSuccessful())
     build = json.loads((BUILD/'build.json').read_text(encoding='utf-8'))
     evidence = {'schema': 'fenestra.z8-diagnostic-instruction-tests/v1', 'passed': result.wasSuccessful(),
         'tests_run': result.testsRun, 'failures': len(result.failures), 'errors': len(result.errors),
