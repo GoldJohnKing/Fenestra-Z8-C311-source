@@ -53,8 +53,8 @@
     },
     {
       "path": "Z8-PORT-INVENTORY.json",
-      "bytes": 55603,
-      "sha256": "f5a775167625e34454b8ae233bb2760f783ed8b08943663fabbb9b9930392720"
+      "bytes": 55806,
+      "sha256": "9155c95565d57358d7c99ea5bf40c473f850aa039dd8d085b6974197f63ca543"
     },
     {
       "path": "docs/api-reference.md",
@@ -450,6 +450,11 @@
       "path": "host/verify_wlm_native.py",
       "bytes": 2706,
       "sha256": "48ae414e07816e1226438f9a7bed1b495483b723c7c549204d226c0ea9a4446a"
+    },
+    {
+      "path": "host/verify_z8_card_abi.py",
+      "bytes": 21955,
+      "sha256": "7dd95ce61b9d60af770cd0203ec80e5113f19efb38ad08fdebab3c40a7f26e1e"
     },
     {
       "path": "host/verify_z8_core.py",
@@ -2390,6 +2395,11 @@
       "path": "tests/test_z8_cached_read.py",
       "bytes": 1970,
       "sha256": "336dab729d8c7699b83f2588b61bee7bae2eb9c92ce3a862fbc596fd24d914d8"
+    },
+    {
+      "path": "tests/test_z8_card_abi.py",
+      "bytes": 7726,
+      "sha256": "dc78a8c21cbe146bd9101d749bf9fb4e9105a866a7d19f38c54a266956b2d439"
     },
     {
       "path": "tests/test_z8_chinese_text.py",
