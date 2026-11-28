@@ -90,5 +90,44 @@ class Topology(unittest.TestCase):
         self.assertEqual(offenders, [])
 
 
+class SharedSites(unittest.TestCase):
+    def test_mov_sites(self):
+        self.assertEqual(registry.MOV_OPEN, 0x40cebe3c)
+        self.assertEqual(registry.MOV_CLOSE, 0x40ceef10)
+        self.assertEqual(registry.MOV_OWNER, 'shared.movie')
+        self.assertEqual(registry.MOV_HOOKS, (
+            {'address': 0x40cebe3c, 'preimage': 0xf9000268, 'symbol': 'fx_wlm_video_open_hook'},
+            {'address': 0x40ceef10, 'preimage': 0xf81e0ff4, 'symbol': 'fx_wlm_video_close_hook'}))
+
+    def test_route_sites_keep_declaration_order(self):
+        self.assertEqual(registry.ROUTE_SITES, (
+            (0x403a036c, frozenset({'framing', 'photo_tools'})),
+            (0x4032dc64, frozenset({'quality', 'photo_tools'})),
+            (0x4032dd34, frozenset({'quality', 'photo_tools'}))))
+        self.assertEqual(registry.ROUTE_CODE, 0x40980100)
+        self.assertEqual(registry.route_sites_for('framing'), (0x403a036c,))
+        self.assertEqual(registry.route_sites_for('photo_tools'),
+                         (0x403a036c, 0x4032dc64, 0x4032dd34))
+        self.assertEqual(registry.route_sites_for('quality'), (0x4032dc64, 0x4032dd34))
+
+    def test_route_provider_validation(self):
+        self.assertIsNone(registry.route_providers_allowed(
+            0x403a036c, frozenset({'framing', 'photo_tools'})))
+        self.assertIsNone(registry.route_providers_allowed(0x403a036c, frozenset({'framing'})))
+        with self.assertRaises(ValueError):
+            registry.route_providers_allowed(0x403a036c, frozenset({'framing', 'h265'}))
+        with self.assertRaises(ValueError):
+            registry.route_providers_allowed(0x40999999, frozenset({'framing'}))
+
+    def test_refinements_and_quality_routing(self):
+        self.assertEqual(registry.ANAMORPHIC_REFINEMENTS,
+                         (0x40960c98, 0x40962b58, 0x409616a4, 0x407138d0))
+        self.assertEqual(registry.QUALITY_OWNER_ROUTING, {
+            0x440c7b58: 'h265', 0x440c7b60: 'h265', 0x40a20000: 'h265', 0x440c7b68: 'prores'})
+        self.assertEqual(registry.quality_owner(0x440c7b58), 'h265')
+        self.assertEqual(registry.quality_owner(0x440c7b68), 'prores')
+        self.assertEqual(registry.quality_owner(0x440c7b70), 'shared.quality')
+
+
 if __name__ == '__main__':
     unittest.main()

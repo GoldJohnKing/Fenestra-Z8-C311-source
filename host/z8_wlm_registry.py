@@ -1,12 +1,15 @@
 """Shared WLM registry: the component topology every builder agrees on.
 
-Pure data, no imports, so `python3 -I` workers can read it without
-site-packages.  These are the values the builders used inline: slots and
+Pure data and pure functions, no imports, so `python3 -I` workers can
+read it without site-packages.  These are the values the builders used inline: slots and
 ranks from build_wlm_native_components, selector masks from its V051
 table, packaging owners from package_wlm_native_components, provider
 names and the movie bridge dispatch order from nativepacks/wlm_controls.
 DEPENDENCIES maps each owner to its exact upstream dependency; log_colour
-has none.  Shared sites and manifest() arrive with later tasks.
+has none.  The shared sites below are this repository's arbitration
+decisions (movie hook delegation, route trampolines, anamorphic
+refinements, quality owner routing), not upstream-internal layering.
+manifest() arrives with a later task.
 """
 
 COMPONENTS = ('framing', 'prores', 'h265', 'log_colour', 'photo_tools')
@@ -43,3 +46,41 @@ PACKAGING = {
     'h265': ['shared.locale', 'shared.menu', 'shared.quality', 'shared.movie']}
 MOVIE_OPEN_PREFIX = 'controls.movie_open.'
 MOVIE_CLOSE_PREFIX = 'controls.movie_close.'
+MOV_OPEN = 0x40cebe3c
+MOV_CLOSE = 0x40ceef10
+MOV_OWNER = 'shared.movie'
+MOV_HOOKS = (
+    {'address': 0x40cebe3c, 'preimage': 0xf9000268, 'symbol': 'fx_wlm_video_open_hook'},
+    {'address': 0x40ceef10, 'preimage': 0xf81e0ff4, 'symbol': 'fx_wlm_video_close_hook'})
+# Declaration order is a byte-level fact: it reproduces the insertion order
+# of the routes dict in _compose_recipe_v051, which fixes detail.routes key
+# order in catalog/all-owners-recipe.json.
+ROUTE_SITES = (
+    (0x403a036c, frozenset(('framing', 'photo_tools'))),
+    (0x4032dc64, frozenset(('quality', 'photo_tools'))),
+    (0x4032dd34, frozenset(('quality', 'photo_tools'))))
+ROUTE_CODE = 0x40980100
+ANAMORPHIC_REFINEMENTS = (0x40960c98, 0x40962b58, 0x409616a4, 0x407138d0)
+QUALITY_OWNER_ROUTING = {0x440c7b58: 'h265', 0x440c7b60: 'h265', 0x40a20000: 'h265',
+                         0x440c7b68: 'prores'}
+
+
+def route_sites_for(provider):
+    """Sites whose declared providers include `provider`, in declaration order."""
+    return tuple(site for site, allowed in ROUTE_SITES if provider in allowed)
+
+
+def quality_owner(site):
+    """Owner of a quality window; every unlisted site belongs to shared.quality."""
+    return QUALITY_OWNER_ROUTING.get(site, SHARED_QUALITY)
+
+
+def route_providers_allowed(site, providers):
+    """Validate that `providers` is a subset of the site's declared providers."""
+    allowed = dict(ROUTE_SITES).get(site)
+    if allowed is None:
+        raise ValueError(f'{site:#x} is not a declared shared route site')
+    if not frozenset(providers) <= allowed:
+        raise ValueError(f'unexpected providers {sorted(frozenset(providers))} '
+                         f'for shared route {site:#x}, allowed {sorted(allowed)}')
+    return None

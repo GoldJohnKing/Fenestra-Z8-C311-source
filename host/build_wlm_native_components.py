@@ -13,7 +13,7 @@ from wlm_bundle import decode_bundle
 from wlm_record_coalesce import coalesce_patches
 from z8_wlm_native_recipes import (BITS,COMPONENTS,compose_recipe_v051,component_windows,sha,BASE,
  apply_v051_locale,compact_v051_locales)
-from z8_wlm_registry import DEPENDENCIES,RANKS,SELECTORS,SLOTS
+from z8_wlm_registry import DEPENDENCIES,MOV_CLOSE,MOV_HOOKS,RANKS,SELECTORS,SLOTS
 from z8_native_capsule import (Patch,encode,decode,IMAGE,HOOK,EXEC,WRITE,INSTRUCTION,POINTER,DATA,NONE,
  V051_ARENA_PERMISSIONS,_spans_disjoint,_elf_symbol_bytes,_word_branch,
  derive_native_text,native_resource_supplements)
@@ -191,10 +191,11 @@ def component_capsule(stock,recipe,owner,controls=None,*,foundation,peer_spans=(
    va=controls['symbols']['fx_wlm_locale']
    if not any(not s['flags']&2 and s['va']<=va and va+32<=s['va']+s['memory_bytes']for s in controls['segments']):raise ValueError('locale descriptor is not sealed read-only')
   if owner=='shared.movie':
-   for site,symbol,word in ((0x40cebe3c,'fx_wlm_video_open_hook',0xf9000268),(0x40ceef10,'fx_wlm_video_close_hook',0xf81e0ff4)):
+   for hook in MOV_HOOKS:
+    site=hook['address']
     old=stock[site-BASE:site-BASE+4]
-    if old!=struct.pack('<I',word):raise ValueError('MOV stock instruction preimage differs')
-    patches.append(Patch(HOOK,INSTRUCTION,site,old,_word_branch(site,controls['symbols'][symbol])))
+    if old!=struct.pack('<I',hook['preimage']):raise ValueError('MOV stock instruction preimage differs')
+    patches.append(Patch(HOOK,INSTRUCTION,site,old,_word_branch(site,controls['symbols'][hook['symbol']])))
  if foundation is None:raise ValueError('v0.5.1 components require the exact cold-retry3 preimage')
  blocked=[*peer_spans,*((a,a+n) for a,n in CORE_CELLS),
           *((w.address,w.address+len(w.new)) for w in recipe.windows if w.owner!=owner)]
@@ -229,7 +230,7 @@ def verify_collection(stock,recipe,components,peer_spans=()):
  records.sort()
  starts=[r[0] for r in records]
  for window in recipe.windows:
-  if window.owner=='foundation.reserve-only' or window.address==0x40ceef10:continue
+  if window.owner=='foundation.reserve-only' or window.address==MOV_CLOSE:continue
   index=bisect_right(starts,window.address)-1
   cursor=0
   while index>=0 and cursor<len(window.new):

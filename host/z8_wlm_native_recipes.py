@@ -9,7 +9,8 @@ import hashlib
 import struct
 from z8_native_profile import BASE, check_main
 from z8_native_capsule import _runtime_address, COPY_END_SITE
-from z8_wlm_registry import BITS,COMPONENTS,SHARED_LOCALE,SHARED_QUALITY,SHARED_VIDEO
+from z8_wlm_registry import (ANAMORPHIC_REFINEMENTS,BITS,COMPONENTS,MOV_CLOSE,ROUTE_CODE,ROUTE_SITES,
+ SHARED_LOCALE,SHARED_QUALITY,SHARED_VIDEO,quality_owner,route_providers_allowed,route_sites_for)
 
 QUALITY_CODE=0x40a41000
 QUALITY_REPUBLISH=0x40a41250
@@ -18,11 +19,7 @@ VIDEO_CONFIG=0x40980f00
 VIDEO_ROWS=0x40a30000
 VIDEO_EVENTS=0x40a31000
 V051_VIDEO_CONFIG=0x40981000
-V051_ROUTE_CODE=0x40980100
 V051_LOCALE=dict(languages=36,text_count=3251,offsets_directory=0x4327c5a0,pools_directory=0x439daf58)
-CONDITION_SITE=0x403a036c
-ICON_SITES=(0x4032dc64,0x4032dd34)
-MOV_CLOSE=0x40ceef10
 
 
 def sha(data):return hashlib.sha256(data).hexdigest()
@@ -297,6 +294,9 @@ def _emit_v051_routes(routes,put):
     from z8opengate.e1 import OG_NEVER
     from z8area.icons_wide import NEW_BASE,NEW_COUNT
 
+    allowed=dict(ROUTE_SITES)
+    for site,providers in routes.items():
+        route_providers_allowed(site,frozenset(providers))
     result={}
     for site,providers in routes.items():
         preimages={row['old'] for row in providers.values()}
@@ -305,15 +305,17 @@ def _emit_v051_routes(routes,put):
         targets={name:branch_target(row) for name,row in providers.items()}
         if len(targets)==1:
             target=next(iter(targets.values()))
-        elif site==CONDITION_SITE and targets.keys()=={'framing','photo_tools'}:
-            target=V051_ROUTE_CODE
+        elif frozenset(targets)!=allowed[site]:
+            raise ValueError(f'unexpected providers for shared route {site:#x}, allowed {sorted(allowed[site])}')
+        elif site in route_sites_for('framing'):
+            target=ROUTE_CODE
             code=struct.pack('<4I',0x52800010|((OG_NEVER&0xffff)<<5),
                 0x72a00010|((OG_NEVER>>16)<<5),0x6b10001f,0x54000041)
             code+=branch(target+16,targets['framing'])+branch(target+20,targets['photo_tools'])
             put(target-BASE,code,'Open Gate sentinel, SDR HEIF and stock conditions',SHARED_VIDEO,expect_zero=True)
-        elif site in ICON_SITES and targets.keys()=={'quality','photo_tools'}:
-            by_pointer=site==ICON_SITES[0]
-            target=V051_ROUTE_CODE+(0x40 if by_pointer else 0x80)
+        elif site in route_sites_for('quality'):
+            by_pointer=site==route_sites_for('quality')[0]
+            target=ROUTE_CODE+(0x40 if by_pointer else 0x80)
             # w9 is the scratch register used by both upstream accessors.
             # Preserve the input number and output pointers for the selected tail.
             code=struct.pack('<5I',0xb9400009 if by_pointer else 0x2a0003e9,
@@ -359,11 +361,11 @@ def _compose_recipe_v051(stock,mask,photo=None):
         code,og_entries=_unit('opengate')
         part,detail['opengate']=opengate(img.old,code,og_entries,strings)
         menu.collect(part,0x2fc1)
-        merge_with_routes('framing',part.edits,route_sites=(CONDITION_SITE,))
+        merge_with_routes('framing',part.edits,route_sites=route_sites_for('framing'))
         code,entries=_unit('anamorphic')
         part,detail['anamorphic']=anamorphic(bytes(part.new),code,entries,strings)
         menu.collect(part,0x310f)
-        merge('framing',part.edits,(0x40960c98,0x40962b58,0x409616a4,0x407138d0))
+        merge('framing',part.edits,ANAMORPHIC_REFINEMENTS)
         callbacks['anamorphic']=entries['ap_menu_refresh_hook']
         code,fix_entries=_unit('framing-fixes')
         part,detail['framing-fixes']=fixes(bytes(img.new),code,fix_entries,og_entries,entries)
@@ -399,13 +401,8 @@ def _compose_recipe_v051(stock,mask,photo=None):
         edits,detail['quality']=quality_part(img.old,prores,h265,prores_ok,h265_ok)
         for row in edits:
             site=BASE+row['offset']
-            if site in (0x440c7b58,0x440c7b60,0x40a20000):
-                owner='h265'
-            elif site==0x440c7b68:
-                owner='prores'
-            else:
-                owner=SHARED_QUALITY
-            merge_with_routes(owner,[row],route_sites=ICON_SITES,route_name='quality')
+            owner=quality_owner(site)
+            merge_with_routes(owner,[row],route_sites=route_sites_for('quality'),route_name='quality')
     if log:
         from z8log.patcher import build_main
         code,entries=_unit('log')
@@ -418,7 +415,7 @@ def _compose_recipe_v051(stock,mask,photo=None):
         from z8_wlm_photo_v051 import emit_photo
         args=() if photo is None else (photo,)
         edits,detail['photo_tools']=emit_photo(img.old,strings,_unit,*args)
-        merge_with_routes('photo_tools',edits,route_sites=(CONDITION_SITE,*ICON_SITES))
+        merge_with_routes('photo_tools',edits,route_sites=route_sites_for('photo_tools'))
     if framing:
         from z8opengate.e1 import FT_ROWS,refresh_file_type_rows
         detail['opengate']['e1']['file_type_page']['rows_rebuilt_after_groups']=refresh_file_type_rows(img)
