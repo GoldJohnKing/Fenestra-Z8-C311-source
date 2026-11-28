@@ -34,7 +34,8 @@ FX_Z8_PHOTO_MENU_BUILD=build/cube-lut python -B -m pytest tests/test_cube_lut_me
 `host/verify_wlm_native.py` compares the production C composer with the host
 reference for all 31 selections, using a real components directory instead of
 synthetic data. Run it after a full WLM build. Compile the driver first, then
-run the verifier:
+run the verifier. The verifier refuses an existing --output directory, so
+use a fresh directory for every run:
 
 ```sh
 clang -std=c11 -O1 -Wall -Wextra -Werror -Wconversion -Wshadow \

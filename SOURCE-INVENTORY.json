@@ -54,7 +54,7 @@
     {
       "path": "Z8-PORT-INVENTORY.json",
       "bytes": 56020,
-      "sha256": "9bd17f99aa9599c2c63c354cd8408a695167b163329ccb7cff6e6f01dde4eb09"
+      "sha256": "118c557f7a5d767a6808bcd701532e6095704078a942eda9c9b680a910a62d14"
     },
     {
       "path": "docs/api-reference.md",
@@ -153,8 +153,8 @@
     },
     {
       "path": "docs/validation.md",
-      "bytes": 5232,
-      "sha256": "5222d191d7d736488c3216500e1e87a0e660380f3169f55aab92fc4fbb495a6c"
+      "bytes": 5326,
+      "sha256": "c083e98d400c2f3e970eb08f1bf996b08d13d918393ba865120d86393f05f20a"
     },
     {
       "path": "docs/wlm-current-build.zh-CN.md",
@@ -268,8 +268,8 @@
     },
     {
       "path": "host/build_z8_cube_jpeg.py",
-      "bytes": 15876,
-      "sha256": "2726988e7bdaa4f8fb13579ab79bc11e8804efacd2524275c69e47ea4cf9beac"
+      "bytes": 16018,
+      "sha256": "f8160d4fe4de9acf37005c6a36db029199514829507706d4fe2aaf441c766b7b"
     },
     {
       "path": "host/build_z8_diag.py",
@@ -288,8 +288,8 @@
     },
     {
       "path": "host/build_z8_rear_lut.py",
-      "bytes": 10732,
-      "sha256": "53b27ef9cbaa22e3f2d32e099a6408520535563c6411aae2e01271722f7bd8a7"
+      "bytes": 10880,
+      "sha256": "0903f70bfed2c2c080f4ad4b293988969fafcc933186abde5ee55655a95a9b48"
     },
     {
       "path": "host/card_upload.py",
@@ -2168,8 +2168,8 @@
     },
     {
       "path": "tests/test_cube_lut_menu.py",
-      "bytes": 34465,
-      "sha256": "13bf337106905940cbc2fb5ca116d1cfac7e83be720019720f48abcd795e5f5c"
+      "bytes": 34900,
+      "sha256": "5a5365e0922390c2820daae17682d7cc9c9331110b9c4b55446422b1dd8c20b7"
     },
     {
       "path": "tests/test_framing.py",

@@ -1,7 +1,9 @@
 """Build the JPEG LUT provider stage of the cube_lut WLM.
 
 The card-backed JPEG 3D LUT frontend is composed by build_z8_photo_menu as
-cube_lut's linked JPEG provider.
+cube_lut's linked JPEG provider. The sources under modules/jpeg_lut keep
+their directory name as upstream provenance for the retired jpeg_lut plugin
+this stage descends from.
 """
 
 import json

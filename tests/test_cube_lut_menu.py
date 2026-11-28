@@ -23,7 +23,7 @@ from z8_native_capsule import decode
 from z8_native_arena import STOCK_SHA256
 from build_z8_photo_menu import FOUNDATION, FOUNDATION_PATH, RELEASE, STOCK_PATH
 
-# The LUT preview menu tests are an explicit opt-in: without
+# The cube_lut menu tests are an explicit opt-in: without
 # FX_Z8_PHOTO_MENU_BUILD they skip, so a leftover or half-deleted build
 # directory can never enable them.
 OUT = Path(os.environ['FX_Z8_PHOTO_MENU_BUILD']) if 'FX_Z8_PHOTO_MENU_BUILD' in os.environ else None
@@ -87,6 +87,12 @@ def inputs():
     if not (OUT / 'cube_lut.wlm').is_file():
         pytest.skip(f'FX_Z8_PHOTO_MENU_BUILD is set to {os.environ["FX_Z8_PHOTO_MENU_BUILD"]}'
                     ' but cube_lut.wlm is missing')
+    if not (OUT / 'rear' / 'lut_preview.wlm').is_file():
+        pytest.skip(f'FX_Z8_PHOTO_MENU_BUILD is set to {os.environ["FX_Z8_PHOTO_MENU_BUILD"]}'
+                    ' but rear/lut_preview.wlm is missing')
+    if not (OUT / 'native' / '410' / 'photo_menu.elf').is_file():
+        pytest.skip(f'FX_Z8_PHOTO_MENU_BUILD is set to {os.environ["FX_Z8_PHOTO_MENU_BUILD"]}'
+                    ' but native/410/photo_menu.elf is missing')
     if not all(path.is_file() for path in (STOCK, BASE, PHOTO_TOOLS)):
         pytest.skip('requires the three pinned inputs: the stock main binary, the foundation core'
                     ' and the photo_tools release')
