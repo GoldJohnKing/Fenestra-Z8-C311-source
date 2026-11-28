@@ -53,8 +53,8 @@
     },
     {
       "path": "Z8-PORT-INVENTORY.json",
-      "bytes": 56043,
-      "sha256": "3cf58b642cb3f0e800a70ff3e45db126f62d346a03cf80a130197c1a829175ee"
+      "bytes": 55840,
+      "sha256": "48f847b9e101e78e3efef21717d9dbb6f87028310bbd2d197fb57277c821e783"
     },
     {
       "path": "docs/api-reference.md",
@@ -148,8 +148,8 @@
     },
     {
       "path": "docs/validation.md",
-      "bytes": 4550,
-      "sha256": "6055c7ecad416de385ca53c251fe02142c8b9f6bcc71f8aeded4b3387b87b1ad"
+      "bytes": 5238,
+      "sha256": "137f1bdbfd7d6d5f92af7b97d14ccfb250afa8bd2ecd7239a9570dfba9e3ba03"
     },
     {
       "path": "docs/wlm-current-build.zh-CN.md",
@@ -462,19 +462,9 @@
       "sha256": "f4ef9043b536f8afafefdc44c7d6abd0f15b1a66db7378ca89cbfdc521de5fbb"
     },
     {
-      "path": "host/verify_z8_linux_abi.py",
-      "bytes": 3052,
-      "sha256": "7a1bccc870c6f3c8ffeb6dd3e6fe45e6ea4fbd13aee723bd2002e2dc5486bf7d"
-    },
-    {
       "path": "host/verify_z8_native_abi.py",
       "bytes": 18004,
       "sha256": "d385461e54a636ffeda22f840c0ca2febec6fd3793c396c0cdd1b9a60063f377"
-    },
-    {
-      "path": "host/verify_z8_ui_abi.py",
-      "bytes": 5811,
-      "sha256": "a61e8d0c9f54139f8dabdd9c9f14bae7c8b41d396c1f08a0f69505f5f1c04ab3"
     },
     {
       "path": "host/wlm_bundle.py",

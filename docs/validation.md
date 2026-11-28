@@ -29,6 +29,23 @@ Z8_DIAG_BUILD=build/z8-diag-compile-v2 python -B tests/test_z8_diag_emulation.py
 FX_Z8_PHOTO_MENU_BUILD=build/cube-lut python -B -m pytest tests/test_lut_preview_menu.py
 ```
 
+## WLM C-composer equivalence
+
+`host/verify_wlm_native.py` compares the production C composer with the host
+reference for all 31 selections, using a real components directory instead of
+synthetic data. Run it after a full WLM build. Compile the driver first, then
+run the verifier:
+
+```sh
+clang -std=c11 -O1 -Wall -Wextra -Werror -Wconversion -Wshadow \
+  -Wno-misleading-indentation -I include \
+  tests/test_wlm_native_driver.c src/wlm_native.c src/memory.c src/sha256.c \
+  -o build/wlm-native-driver
+.venv/bin/python -B host/verify_wlm_native.py \
+  --components build/current-wlm/components \
+  --driver build/wlm-native-driver --output build/verify-wlm-native
+```
+
 ## Core builds
 
 Install LLVM and the Python dependencies, then supply the original application component matching each target profile:
