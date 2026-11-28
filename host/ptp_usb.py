@@ -1,7 +1,7 @@
 """Linux USB/PTP transport using PyUSB + libusb, without driver detachment/reset.
 
 PyUSB API: https://github.com/pyusb/pyusb/blob/master/docs/tutorial.rst
-Wire framing follows the original C1.10 PTP container parser (12-byte header).
+Wire framing follows the original PTP container parser (12-byte header).
 Import is inert. Only GetDeviceInfo/OpenSession/CloseSession and FXP2 are sent.
 """
 import secrets

@@ -109,8 +109,8 @@ def pack(elf: bytes, firmware: bytes, capabilities: int = 0, *, entry_abi: int =
 
 
 def main():
-    from target_c110 import load_profile, PACKAGE_SHA256, require_module_target
-    load_profile()
+    from platform_profiles import PROFILES
+    identity = PROFILES['z8-c311']['module_identity']
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("elf", type=Path)
     parser.add_argument("output", type=Path)
@@ -120,15 +120,20 @@ def main():
     parser.add_argument('--native-stack-bytes', type=lambda x: int(x,0))
     parser.add_argument('--user-stack-bytes', type=lambda x: int(x,0))
     args = parser.parse_args()
-    if args.firmware_sha256 != PACKAGE_SHA256:
-        parser.error("current module build target is fixed to ZR C1.10")
+    if args.firmware_sha256 != identity:
+        parser.error("current module build target is fixed to Nikon Z8 C 3.11")
     try:
         value = pack(args.elf.read_bytes(), bytes.fromhex(args.firmware_sha256), int(args.capabilities, 0),
                      entry_abi=int(args.entry_abi=='services'), native_stack_bytes=args.native_stack_bytes,
                      user_stack_bytes=args.user_stack_bytes)
     except (OSError, ValueError, struct.error) as exc:
         parser.error(str(exc))
-    require_module_target(value)
+    # Only a target/header admission check. src/module.c validates the whole
+    # package, segment/relocation ranges, body hash and external package pin.
+    from module_header import entry_abi
+    entry_abi(value)
+    if value[24:56] != bytes.fromhex(identity):
+        raise ValueError("module header must target the pinned Nikon Z8 C 3.11 identity")
     args.output.write_bytes(value)
     print(json.dumps({"path": str(args.output), "bytes": len(value),
                       "sha256": hashlib.sha256(value).hexdigest(), "camera_executed": False}))

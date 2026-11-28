@@ -54,7 +54,7 @@
     {
       "path": "Z8-PORT-INVENTORY.json",
       "bytes": 57178,
-      "sha256": "976e907a7b8ed717447075b59f04dd0008b1dce7e0ff57b973726b1871efb6fa"
+      "sha256": "d0b55fdf20f5eaf30054555390da9faede1f36967df24192fdf44e039305e207"
     },
     {
       "path": "docs/api-reference.md",
@@ -343,8 +343,8 @@
     },
     {
       "path": "host/pack_module.py",
-      "bytes": 7898,
-      "sha256": "795afbfae89a1636b5c18dc414afdbe07bbf27caa4be08c1b57b50bedc4ef58d"
+      "bytes": 8223,
+      "sha256": "98bd66027b287efcd189fa81f9a4a8ba13d59ef3a125a74edc04b000b5031480"
     },
     {
       "path": "host/package_wlm_native_components.py",
@@ -383,8 +383,8 @@
     },
     {
       "path": "host/ptp_linux.py",
-      "bytes": 15512,
-      "sha256": "33453e81a1771d599dd7c2665ec29d64ffd31676e07f542a76cbca4b9ac85575"
+      "bytes": 15511,
+      "sha256": "dba87d2a3f88955b73d560a5d305d70c952ef5f2b93c49b7e70b7d8bef28f566"
     },
     {
       "path": "host/ptp_observe.py",
@@ -423,8 +423,8 @@
     },
     {
       "path": "host/ptp_usb.py",
-      "bytes": 8673,
-      "sha256": "ffa62bc1f5947bdfedf22219072289678b441e66b526f1da7d4d906f4a7e42c4"
+      "bytes": 8667,
+      "sha256": "92a04fec86577a3afa159a6ea9137a581a1191e7857f9512e6c0fdf680ec57eb"
     },
     {
       "path": "host/ptp_wpd.py",
@@ -1228,8 +1228,8 @@
     },
     {
       "path": "linux/fenestra_agent.c",
-      "bytes": 18543,
-      "sha256": "000bab8fdfa3bc61ca4d70ffa9e3efd33688277b4580b3866b40410530e8c1b3"
+      "bytes": 18426,
+      "sha256": "2e6ba41fa3aa79cff814d1a14596183e7a11c8091f3fd5b834938167f7c65f69"
     },
     {
       "path": "modules/card_wav/module.c",

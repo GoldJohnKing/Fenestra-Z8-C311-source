@@ -113,7 +113,7 @@ class LinuxBridge:
         # SHA256 below identifies the host ELF; it is not a remote SHA assertion.
         self.command('base64 -d '+directory+'/agent.b64 | gzip -dc > '+directory+'/agent',stage=2 if typed else None)
         self.command('chmod 700 '+directory+'/agent && '+directory+
-            f'/agent {status["address"]:x} {self.nonce:x} C1.10 </dev/null >/dev/null 2>&1 &',stage=3 if typed else None)
+            f'/agent {status["address"]:x} {self.nonce:x} FXL3 </dev/null >/dev/null 2>&1 &',stage=3 if typed else None)
         end=time.monotonic()+10
         while time.monotonic()<end:
             if self.status()['ready']:

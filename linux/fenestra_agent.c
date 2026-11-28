@@ -287,9 +287,8 @@ int main(int argc,char **argv) {
 #endif
     char *end;errno=0;uint64_t physical=strtoull(argv[1],&end,16);if(errno || *end || (physical&4095u) || physical>INT64_MAX-SHARED)return 64;
     errno=0;uint64_t nonce=strtoull(argv[2],&end,16);if(errno || *end || !nonce)return 64;
-    /* This selects the shared-memory ABI, not the camera model. The historical
-     * C1.10 token remains accepted for existing ZR firmware and clients. */
-    if(strcmp(argv[3],"FXL3") && strcmp(argv[3],"C1.10"))return 64;
+    /* This selects the shared-memory ABI, not the camera model. */
+    if(strcmp(argv[3],"FXL3"))return 64;
 #ifdef FX_LINUX_SHARED_FIXTURE
     int fd=open(argv[4],O_RDWR|O_CLOEXEC);physical=0;
 #else
