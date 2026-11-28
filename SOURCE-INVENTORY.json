@@ -53,8 +53,8 @@
     },
     {
       "path": "Z8-PORT-INVENTORY.json",
-      "bytes": 56041,
-      "sha256": "17f9f0e03dff2bd8edf65e9bab5a28f3757b30a030ff534af5d77d4a6837b46a"
+      "bytes": 56020,
+      "sha256": "9bd17f99aa9599c2c63c354cd8408a695167b163329ccb7cff6e6f01dde4eb09"
     },
     {
       "path": "docs/api-reference.md",
@@ -153,8 +153,8 @@
     },
     {
       "path": "docs/validation.md",
-      "bytes": 5158,
-      "sha256": "5e554cbb1f2e91d2fd3c41aa3fa56ce479738d8d97b96aa1e2fbee3d515457e4"
+      "bytes": 5232,
+      "sha256": "5222d191d7d736488c3216500e1e87a0e660380f3169f55aab92fc4fbb495a6c"
     },
     {
       "path": "docs/wlm-current-build.zh-CN.md",
@@ -2168,8 +2168,8 @@
     },
     {
       "path": "tests/test_cube_lut_menu.py",
-      "bytes": 34327,
-      "sha256": "5882fbca12db142b3496fd6a1a4eea2fe2fe6bb365089b75ee7935709240d83d"
+      "bytes": 34465,
+      "sha256": "13bf337106905940cbc2fb5ca116d1cfac7e83be720019720f48abcd795e5f5c"
     },
     {
       "path": "tests/test_framing.py",
@@ -2463,8 +2463,8 @@
     },
     {
       "path": "tests/test_z8_peer_overlap.py",
-      "bytes": 1575,
-      "sha256": "c171101291d3ae36f21b565ff1f7fcab60b50aff5777cf46cae734ac86b48d7c"
+      "bytes": 2387,
+      "sha256": "e9e71af0ecdab58126d272df134a2423c17247785f6a8259bc43067de07963cc"
     },
     {
       "path": "tests/test_z8_photo_journal.py",
@@ -2667,7 +2667,7 @@
       "sha256": "a1a6980ac5761a939b20ae3eb7743484c7bc767c9a7f94d0c388c7836cf9e679"
     },
     {
-      "path": "\u542f\u52a8Z8\u8c03\u8bd5\u5de5\u4f5c\u53f0.cmd",
+      "path": "启动Z8调试工作台.cmd",
       "bytes": 41,
       "sha256": "1e5e54f63ea56a2715b5d63cfaae99384abcde298de63593c9263fe50b7f7da2"
     }

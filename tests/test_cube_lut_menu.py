@@ -21,7 +21,7 @@ from wlm_bundle import decode_bundle
 from wlm_native import compose_components
 from z8_native_capsule import decode
 from z8_native_arena import STOCK_SHA256
-from build_z8_photo_menu import FOUNDATION, FOUNDATION_PATH, LLVM, RELEASE, STOCK_PATH
+from build_z8_photo_menu import FOUNDATION, FOUNDATION_PATH, RELEASE, STOCK_PATH
 
 # The LUT preview menu tests are an explicit opt-in: without
 # FX_Z8_PHOTO_MENU_BUILD they skip, so a leftover or half-deleted build
@@ -206,9 +206,12 @@ class Machine:
 
 @pytest.fixture(scope='module')
 def symbols(inputs):
-    nm = shutil.which('llvm-nm') or LLVM / 'llvm-nm.exe'
+    nm = shutil.which('llvm-nm')
+    if nm is None:
+        raise RuntimeError('llvm-nm is required to read the photo_menu symbols; '
+                           'add the pinned LLVM bin directory to PATH')
     elf = OUT / 'native/410/photo_menu.elf'
-    rows = subprocess.check_output([str(nm), '-n', str(elf)], text=True, timeout=10)
+    rows = subprocess.check_output([nm, '-n', str(elf)], text=True, timeout=10)
     return {row[2]: int(row[0], 16) for line in rows.splitlines() if len(row := line.split()) == 3}
 
 

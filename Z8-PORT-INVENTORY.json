@@ -34,7 +34,7 @@
     "docs/releases/photo-tools-r10-c1-20261120.md": "e3953daa65ec81d0a5c41c1be0354c782410668418d3e538e7fe2e0dc78cd80a",
     "docs/releases/wlm-current-20261126.md": "b548f41fb82cff977fc54d50d13d84d315957307e1bfa48683ef35ad47a466aa",
     "docs/repacker.md": "2e0152ef4e8773f59f9818b4a5310f8979db5b1952ada09805a7622f811d0388",
-    "docs/validation.md": "5e554cbb1f2e91d2fd3c41aa3fa56ce479738d8d97b96aa1e2fbee3d515457e4",
+    "docs/validation.md": "5222d191d7d736488c3216500e1e87a0e660380f3169f55aab92fc4fbb495a6c",
     "docs/wlm-current-build.zh-CN.md": "a16aada7857d6f17064d8d6f560f1bc3b5a6f4b5cf3c266cf4f8e507754b31ca",
     "docs/z8-build.zh-CN.md": "a38bf595cf6d6aea15ec870235b3e7ecc9500004d00089d4026fdf510e0c58b2",
     "docs/z8-sdk.md": "9e07e943bb6196d9ea211320e50b1bf3895f180b2c67602bb40cfcaaa7293022",
@@ -437,7 +437,7 @@
     "tests/test_capsule_rendezvous.c": "3dabc61ba0177aaa44ca3d349d45e2894e7dbf6fc2375c16610075a8905b32ea",
     "tests/test_card_upload.py": "a0f45b3dc8be3adcb06bb7560acfd3d391be33e28b509ffa997a37c689fdb090",
     "tests/test_cipher_patch.py": "b444fe4abd8d192a20f9d1bb1cf72033baf8625707a572bf46b0f753010b653a",
-    "tests/test_cube_lut_menu.py": "5882fbca12db142b3496fd6a1a4eea2fe2fe6bb365089b75ee7935709240d83d",
+    "tests/test_cube_lut_menu.py": "13bf337106905940cbc2fb5ca116d1cfac7e83be720019720f48abcd795e5f5c",
     "tests/test_framing.py": "0aa5927c037afdadb5f6c16941794e516fa23f2e1241dc52339fb1e68a5eaa00",
     "tests/test_framing_module.c": "53ed66e3ff18b361a45571312d3114052c1ff2a9c1ec52c1c07de71f5ccd2087",
     "tests/test_jpeg_cube_curves.c": "85a54f2c3acff150b6abedfdb6b224216f3e8841c4c47c020b265dfdd5aaff56",
@@ -496,7 +496,7 @@
     "tests/test_z8_native_capsule.py": "470f118d8654efb30243af787814c9792fdd74103fd50c0db5d4a1cc833541df",
     "tests/test_z8_native_golden.py": "c284ec9a41f26b0cae1d4bfaff6f9f44201358a167671f475836c457bf82aa87",
     "tests/test_z8_native_profile.py": "4d59bbc08e5c3c85c4826138f54d9d656a0a031dead66a31ba0789b42c267934",
-    "tests/test_z8_peer_overlap.py": "c171101291d3ae36f21b565ff1f7fcab60b50aff5777cf46cae734ac86b48d7c",
+    "tests/test_z8_peer_overlap.py": "e9e71af0ecdab58126d272df134a2423c17247785f6a8259bc43067de07963cc",
     "tests/test_z8_photo_journal.py": "c390f7e3940e1757a291be651879653d1276c5de1bfe5af4001afd4372224fbd",
     "tests/test_z8_port.py": "88c08f9b829c2bbb29fc4b5eb3c328264f53cf1761456570098137870486b527",
     "tests/test_z8_power_diagnostic.c": "94d37eb96004861c7e745fe68fae9034cc58e065020e1fbb7298a561a709c0d6",
@@ -537,6 +537,6 @@
     "vendor/NikonFirmwarePatch-features-v051.lock.json": "74787fbf4724fc2802b397750d40ed3dba22236b68882c39db9cfedbabd7306a",
     "verify_source.py": "2b0935bb1788687c85e8a6afbcb36420114939d95f80be814a9fea3ca80823e2",
     "verify_z8_source.py": "a1a6980ac5761a939b20ae3eb7743484c7bc767c9a7f94d0c388c7836cf9e679",
-    "\u542f\u52a8Z8\u8c03\u8bd5\u5de5\u4f5c\u53f0.cmd": "1e5e54f63ea56a2715b5d63cfaae99384abcde298de63593c9263fe50b7f7da2"
+    "启动Z8调试工作台.cmd": "1e5e54f63ea56a2715b5d63cfaae99384abcde298de63593c9263fe50b7f7da2"
   }
 }
