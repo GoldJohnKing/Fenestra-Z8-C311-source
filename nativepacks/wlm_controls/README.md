@@ -19,7 +19,7 @@ Every slot is 64 KiB. No allocation at or beyond 0x40951000 is changed by
 this builder. The producer must independently check stock-zero IMAGE spans,
 exact native preimages, dependency closure, symbols and component ownership.
 Shared components are embedded by their users and deduplicated by the generic
-loader; they are not a separate BOOT.FNC installation.
+loader.
 
 shared.movie contains only original MOV hook trampolines and callback dispatch.
 At its final stage it resolves paired named callbacks from earlier staged

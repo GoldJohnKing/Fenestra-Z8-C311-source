@@ -59,7 +59,7 @@ _AREA_DELTA = AREA_RX - 0x40B7C000
 
 def _replace(source, before, after):
     if source.count(before) != 1:
-        raise ValueError(f"Upstream photo source no longer matches {before!r}")
+        raise ValueError(f"Upstream photo source does not match {before!r}")
     return source.replace(before, after)
 
 

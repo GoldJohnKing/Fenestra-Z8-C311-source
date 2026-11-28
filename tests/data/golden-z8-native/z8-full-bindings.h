@@ -1,4 +1,4 @@
-/* Explicit Z8 native values; no Z9 address fallback. */
+/* Explicit Z8 native values. */
 #ifndef FX_Z8_FULL_BINDINGS_H
 #define FX_Z8_FULL_BINDINGS_H
 #include "z8_full_ui.h"

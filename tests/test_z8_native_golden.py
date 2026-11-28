@@ -1,4 +1,4 @@
-"""Z8-native golden snapshots: frozen phase-2 equivalence evidence, no camera transport."""
+"""Z8-native golden snapshots for the profile, generated bindings and card capacity; no camera transport."""
 from pathlib import Path
 import json
 import shutil

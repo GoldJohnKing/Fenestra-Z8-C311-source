@@ -1,7 +1,7 @@
 """Build the rear-LUT Layer 0 stage of the cube_lut WLM.
 
 This headless Z8 C3.11 Layer 0 v2 provider is composed by build_z8_photo_menu
-as cube_lut's rear-LUT build stage. Standalone distribution is retired.
+as cube_lut's rear-LUT build stage.
 """
 
 import json

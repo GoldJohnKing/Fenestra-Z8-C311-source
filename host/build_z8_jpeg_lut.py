@@ -1,7 +1,7 @@
 """Build the JPEG LUT provider stage of the cube_lut WLM.
 
 The card-backed JPEG 3D LUT frontend is composed by build_z8_photo_menu as
-cube_lut's linked JPEG provider. Standalone distribution is retired.
+cube_lut's linked JPEG provider.
 """
 
 import json

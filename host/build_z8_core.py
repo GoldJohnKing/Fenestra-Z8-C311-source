@@ -24,7 +24,7 @@ LIMIT = 0x40200000
 RAM_BEGIN, RAM_END = 0xa00000000, 0xa40000000
 LLVM_DEFAULT = Path('C:/Program Files/Microsoft Visual Studio/2022/Community/VC/Tools/Llvm/x64/bin')
 PLATFORM = 'src/platform/z8_c311_full/'
-# Hook dictionaries use direct Z8 native address keys, never Z9 identities.
+# Hook dictionaries use direct Z8 native address keys.
 ENTRY_HOOKS = {
     0x403db694: 'fx_z8_menu_page', 0x4032e130: 'fx_z8_menu_text',
     0x40d60ec8: 'fx_z8_system_dispatch', 0x403af53c: 'fx_z8_menu_navigate',
@@ -266,7 +266,7 @@ def build(firmware, output, *, ui_profile=None, llvm_bin=None, native_capsules=F
     (out/'ui-profile.input.json').write_text(json.dumps(ui, indent=2)+'\n')
     (out/'ui-original-checks.json').write_text(json.dumps(ui_checks, indent=2)+'\n')
     (out/'z8_full_ui.h').write_text(ui_header())
-    header = ['/* Explicit Z8 native values; no Z9 address fallback. */', '#ifndef FX_Z8_FULL_BINDINGS_H', '#define FX_Z8_FULL_BINDINGS_H',
+    header = ['/* Explicit Z8 native values. */', '#ifndef FX_Z8_FULL_BINDINGS_H', '#define FX_Z8_FULL_BINDINGS_H',
               '#include "z8_full_ui.h"', '#define FX_Z8_CODE_BEGIN '+hex(CODE), '#define FX_Z8_CODE_END '+hex(LIMIT),
               '#define FX_Z8_RAM_BEGIN '+hex(RAM_BEGIN), '#define FX_Z8_RAM_END '+hex(RAM_END),
               '#define FX_Z8_LINUX_QUEUE_BLOCK_END (FX_Z8_ADDR_a0f000000 + 0x801000)',
