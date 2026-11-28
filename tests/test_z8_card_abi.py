@@ -29,7 +29,7 @@ class Z8CardAbiTests(unittest.TestCase):
         self.assertEqual(self.report['application_sha256'], PROFILES['z8-c311']['sha256'])
         self.assertFalse(self.report['runtime_ready'])
         self.assertTrue(self.report['engine'].startswith('Unicorn '))
-        self.assertEqual(len(self.report['checks']), 49)
+        self.assertEqual(len(self.report['checks']), 50)
         self.assertTrue(all(row['original_instructions_executed'] > 0 for row in self.report['checks']))
         self.assertEqual(self.report['address_flag_update'], 'none')
 
@@ -41,12 +41,24 @@ class Z8CardAbiTests(unittest.TestCase):
                          [(0, 7), (3, 4)])
         self.assertEqual(full['details']['count_pointer'], 'caller-actual')
         self.assertTrue(full['details']['payload_preserved'])
-        error = self.cases['read.partial_then_error']
+        error = self.cases['read.error_with_partial_progress']
         self.assertEqual(error['return_u32'], 0x80000002)
         self.assertEqual(error['details']['final_actual'], 3)
         self.assertEqual(len(error['details']['calls']), 1)
         self.assertEqual(self.cases['read.zero_progress']['details']['final_actual'], 0)
         self.assertEqual(self.cases['read.immediate_error']['return_u32'], 0x80000002)
+
+    def test_read_error_path_accumulation_is_wrapper_owned(self):
+        case = self.cases['read.partial_then_error']
+        self.assertEqual(case['return_u32'], 0x80000002)
+        self.assertEqual(len(case['details']['calls']), 2)
+        self.assertEqual([(row['buffer_delta'], row['request']) for row in case['details']['calls']],
+                         [(0, 7), (3, 4)])
+        self.assertEqual(case['details']['final_actual'], 4)
+        # The fixture wrote only 1 into the caller pointer on the last call.
+        # The wrapper overwrote it with the accumulated total of 4.
+        self.assertEqual(case['details']['calls'][1]['amount'], 1)
+        self.assertEqual(case['details']['count_pointer'], 'caller-actual')
 
     def test_write_backpressure_is_distinct_from_generic_error(self):
         self.assertEqual(self.cases['write.full_generic_error']['return_u32'], 0x80000002)
@@ -62,9 +74,9 @@ class Z8CardAbiTests(unittest.TestCase):
         self.assertEqual(reset['return_u32'], 0x80005010)
         self.assertEqual(len(reset['details']['calls']), 4)
         self.assertEqual(reset['details']['final_actual'], 5)
-        self.assertEqual(self.cases['write.partial_then_error']['return_u32'], 0x80000002)
-        self.assertEqual(self.cases['write.partial_then_error']['details']['final_actual'], 3)
-        self.assertEqual(len(self.cases['write.partial_then_error']['details']['calls']), 1)
+        self.assertEqual(self.cases['write.error_with_partial_progress']['return_u32'], 0x80000002)
+        self.assertEqual(self.cases['write.error_with_partial_progress']['details']['final_actual'], 3)
+        self.assertEqual(len(self.cases['write.error_with_partial_progress']['details']['calls']), 1)
         self.assertEqual(self.cases['write.fifth_argument_ignored']['return_u32'], 0)
         self.assertEqual(self.cases['write.fifth_argument_ignored']['details']['final_actual'], 7)
         self.assertTrue(all(row['details']['count_pointer'] == 'wrapper-local'

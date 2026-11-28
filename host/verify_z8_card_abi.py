@@ -9,10 +9,11 @@ not run a card, controller, DMA, cache coherence, RTOS scheduling or camera
 firmware.
 
 Z8 inputs only: no Z9 firmware, no correspondence table and no mapped_address.
-Every expected value below is a pinned observation of this image, re-derived
-where the retired Z9-referencing tool had derived its expectation from static
-Z9-side analysis (host/verify_z8_file_abi.py at dce4766). Pinned observations
-that differ from that retired tool are marked in comments.
+Every expected value below is a pinned observation of this image. The
+behavioral invariants and the partial_then_error plan come from the retired
+Z9-referencing tool (host/verify_z8_file_abi.py at dce4766); its expectations
+hold on this image, and probe shapes that simplify or extend them are marked
+in comments.
 """
 import argparse
 import json
@@ -200,10 +201,16 @@ READ_PLANS = [
     ('partial_then_full', [(3, 0), (4, 0)], 0, 7),
     ('zero_progress', [(0, 0)], 0, 0),
     ('immediate_error', [(0, 0x80000002)], 0x80000002, 0),
-    # Re-derived pin. The retired Z9-referencing tool planned a second retry call
-    # after an erroring partial transfer (final count 4). This image returns at
-    # the first non-backpressure error status, keeping the accumulated progress.
-    ('partial_then_error', [(3, 0x80000002)], 0x80000002, 3),
+    # Pinned: the first non-backpressure error returns immediately and the
+    # accumulated progress survives in the caller count pointer. This is the
+    # retired tool's own two-call shape: 3 clean bytes, then 1 erroring byte,
+    # final count 4. The fixture writes only 1 on the last call, so the 4
+    # proves the wrapper wrote the accumulated total.
+    ('partial_then_error', [(3, 0), (1, 0x80000002)], 0x80000002, 4),
+    # A simplified shape of the same property: an error status that already
+    # carries partial progress on the first call also returns immediately
+    # with the count kept. Same semantics as the retired tool's plan.
+    ('error_with_partial_progress', [(3, 0x80000002)], 0x80000002, 3),
 ]
 
 WRITE_PLANS = [
@@ -211,7 +218,7 @@ WRITE_PLANS = [
     ('partial_then_full', [(3, 0), (4, 0)], 0, 7),
     ('zero_progress', [(0, 0)], 0, 0),
     ('immediate_error', [(0, 0x80000002)], 0x80000002, 0),
-    ('partial_then_error', [(3, 0x80000002)], 0x80000002, 3),
+    ('error_with_partial_progress', [(3, 0x80000002)], 0x80000002, 3),
     # Pinned: backpressure is distinct from a generic error. A generic error at
     # full progress returns its own code with the full progress, while the first
     # consecutive backpressure at full progress normalizes to success.
@@ -345,7 +352,7 @@ def verify(application):
                 limitations=['The filesystem backend functions, the serialized entry/exit guards and the mutex implementation are intercepted boundaries with explicit synthetic return values and outputs.',
                              'Synthetic seek boundaries do not execute the real backend or establish hardware behavior; noncanonical return values are only wrapper-normalization probes.',
                              'No card/controller/sector I/O, file task, directory-name encoding, cache/DMA coherence, RTOS scheduling or persistence was exercised.',
-                             'The retired Z9-referencing tool expected a second retry after an erroring partial transfer; this image returns at the first non-backpressure error. That expectation was re-derived here from the pinned Z8 image.',
+                             'The retired tool expected the first non-backpressure error to return immediately with the accumulated count. This image agrees; the single-call error probes here are simplified shapes of that tool\'s two-call plan, not corrections.',
                              'required-addresses.json abi_validated flags are records of past validation; this report adds runtime evidence and does not change them.',
                              'This is bounded software ABI evidence for the listed cases only; complete ABI and hardware qualification remain separate.'])
 
