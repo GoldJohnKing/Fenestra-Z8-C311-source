@@ -98,8 +98,11 @@ def inputs():
 
 @pytest.fixture(scope='module')
 def variants(inputs):
-    lut = components(OUT / 'rear' / 'lut_preview.wlm')
-    return {'lut': compose(lut), 'both': compose(components(PHOTO_TOOLS), lut)}
+    # Compose the shipped cube_lut bundle: 'lut' is the LUT-only install,
+    # 'both' adds the pinned r10 photo_tools peers, mirroring the builder's
+    # own with_r10_c1 verification of the two deliverable combinations.
+    cube = components(OUT / 'cube_lut.wlm')
+    return {'lut': compose(cube), 'both': compose(components(PHOTO_TOOLS), cube)}
 
 
 class Machine:

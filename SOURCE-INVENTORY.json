@@ -54,7 +54,7 @@
     {
       "path": "Z8-PORT-INVENTORY.json",
       "bytes": 55938,
-      "sha256": "0afbaf62b8870598a2b52da1a92ba8a9ed6e5910b82c0d1ce07e9c798534b262"
+      "sha256": "20c64cf08e2082659a8e01d3429b9e3956904b319bbc2ef74f629aa40f754e81"
     },
     {
       "path": "docs/api-reference.md",
@@ -2223,8 +2223,8 @@
     },
     {
       "path": "tests/test_lut_preview_menu.py",
-      "bytes": 34114,
-      "sha256": "d197f1ad9e213c4f3b5b02464a0825a754615744a09ac93313de90cd885c419e"
+      "bytes": 34327,
+      "sha256": "5882fbca12db142b3496fd6a1a4eea2fe2fe6bb365089b75ee7935709240d83d"
     },
     {
       "path": "tests/test_native_font_languages.c",

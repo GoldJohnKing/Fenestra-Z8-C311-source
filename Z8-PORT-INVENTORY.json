@@ -448,7 +448,7 @@
     "tests/test_jpeg_smp.c": "90a09e66e45b2c5c8e08e5cf67916b50d5c3c2db01409963982be269923a9ff8",
     "tests/test_jpeg_smp.py": "d79456b32965d50fbd78efeb054d00c9b354def5364a70858ec66a7291b21fac",
     "tests/test_linux_agent_paths.py": "b85f62997069aeacf370dabfb827349dedf54b4827fe11b312e5b10a3c2585f6",
-    "tests/test_lut_preview_menu.py": "d197f1ad9e213c4f3b5b02464a0825a754615744a09ac93313de90cd885c419e",
+    "tests/test_lut_preview_menu.py": "5882fbca12db142b3496fd6a1a4eea2fe2fe6bb365089b75ee7935709240d83d",
     "tests/test_native_font_languages.c": "4e3b4bae37c134be590e61f8acfcc7cd7082b97ca19c3a96807881c142c92867",
     "tests/test_native_font_languages.py": "426c6b062d43db71dd04af47c7055cde7fd5b30c39a0113cb330be17de95ed3f",
     "tests/test_native_module_manager.c": "d6774c0595f699f9a59848dbf4b42590bddafe102efbd92750f5058d4f9babd5",
