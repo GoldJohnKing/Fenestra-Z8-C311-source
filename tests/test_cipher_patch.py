@@ -8,7 +8,6 @@ import unittest
 import zipfile
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]/'host'))
 from cipher_patch import apply_patch, make_patch, atomic_new
-from repack import zr_transform, zr_tail
 
 class CipherPatchTests(unittest.TestCase):
     def setUp(self):
@@ -107,20 +106,6 @@ class CipherPatchTests(unittest.TestCase):
     def test_truncated_archive(self):
         self.patch.write_bytes(self.patch.read_bytes()[:100])
         self.rejected()
-
-    def test_zr_aes_counter_position(self):
-        from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes
-        material = bytes(range(48)) # public synthetic test key; not device material
-        body = bytes(range(256))
-        stream = Cipher(algorithms.AES(material[:32]), modes.CTR(material[32:])).encryptor()
-        expected = body[:32] + (stream.update(body) + stream.finalize())[32:]
-        self.assertEqual(zr_transform(body, material), expected)
-        self.assertEqual(zr_transform(expected, material), body)
-
-    def test_tail_length_and_sha1_seed(self):
-        self.assertEqual(len(zr_tail(bytes(20))), 12)
-        self.assertEqual(zr_tail(bytes(20)), zr_tail(bytes(1)+b'X'*19))
-        self.assertNotEqual(zr_tail(bytes(20)), zr_tail(b'\1'+bytes(19)))
 
 if __name__ == '__main__':
     unittest.main()

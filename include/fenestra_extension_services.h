@@ -4,7 +4,7 @@
 #include "fenestra_overlay.h"
 
 /* Additive SDK operations. These bits are NOT in FX_SDK_CAPS: the current
- * C1.10 backend has no qualified native ROM/file interception or XM6 driver. */
+ * backend has no qualified native ROM/file interception or XM6 driver. */
 #define FX_SDK_SUBSTITUTION (1u<<22)
 #define FX_SDK_ACCELERATOR (1u<<23)
 enum { FX_S_SUBSTITUTION=17u,FX_S_ACCELERATOR,FX_S_FILE_OPEN,FX_S_FILE_CHUNK,FX_S_FILE_CLOSE };

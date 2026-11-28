@@ -38,7 +38,7 @@ Fenestra owns core management pages; WonderLantern hosts module pages. Modules s
 
 Input arrives through a module event queue. Modules do not register arbitrary function pointers directly on stock touch objects. Control revision and focus epoch distinguish delayed input for obsolete pages or controls. A successful UI submission means the native compositor accepted the update, not that the panel has already scanned it out.
 
-Graphics services use named bindings such as `camera.display.scene`. The demo module owns its character field, animation timing and title reveal; the core provides general drawing submission.
+Graphics services use named bindings such as `camera.display.scene`. A module that draws owns its character field, animation timing and title reveal; the core provides general drawing submission.
 
 ## Native calls, hooks and memory
 

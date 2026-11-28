@@ -44,12 +44,6 @@ python host/ptp_linux.py --agent build/linux-agent/fenestra-agent exec -- /bin/u
 
 Run the builder in Linux or supply an available cross-compiler. It does not select a WSL distribution, container or remote host. Bootstrap checks that `/tmp` is tmpfs before creating a directory there. Access is limited by the native process's UID/GID. The agent provides shell, exec, file and process-memory access under those permissions.
 
-## Observation and pixel data
-
-`ptp_observe.py`, `ptp_sensor_trace.py` and `ptp_frame_sample.py` implement their respective host schemas. Query firmware capabilities and schema versions first.
-
-Interpret pixel data together with dimensions, stride, packing, source address space, lease lifetime and first-fault information. A recorded format or buffer address alone does not establish sensor ADC depth or complete-frame capture.
-
 ## Remote PTP over SSH
 
 Install matching host files and dependencies on the computer connected to the camera, then verify local PTP access. Configure SSH authentication separately. The remote endpoint is:

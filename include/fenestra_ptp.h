@@ -18,7 +18,7 @@ enum { FX_PTP_OK, FX_PTP_ARGUMENT, FX_PTP_CLOSED, FX_PTP_STALE,
        FX_PTP_BUSY, FX_PTP_UNSUPPORTED, FX_PTP_INTEGRITY };
 enum { FX_PTP_STATUS=1, FX_PTP_ECHO=2, FX_PTP_DIAGNOSTICS=3,
        FX_PTP_REGIONS=4, FX_PTP_READ_REGION=5, FX_PTP_LINUX_BRIDGE=6, FX_PTP_RTOS_MONITOR=7,
-       FX_PTP_OBSERVATION=8, FX_PTP_IDENTITY=9 };
+       FX_PTP_IDENTITY=9 };
 #define FX_PTP_BASE_CAPABILITIES 255u
 #define FX_PTP_CAPABILITIES 511u
 #define FX_PTP_IDENTITY_BYTES 256u
@@ -70,12 +70,4 @@ void fx_ptp_put64(uint8_t *,uint64_t);
 /* Copy a standard PTP AUINT16 OperationsSupported array and append any
  * missing Fenestra vendor operations. Bounds failure never writes output. */
 uint32_t fx_ptp_extend_operations(uint8_t *,uint32_t,const uint8_t *,uint32_t);
-
-/* Native platform entry points; state is owned by the menu heap allocation. */
-FxPtp *fx_c110_menu_ptp(void);
-void fx_c110_ptp_init(FxPtp *);
-int fx_c110_menu_ptp_active(void);
-struct FxC110Demo;
-void fx_c110_ptp_poll(struct FxC110Demo *);
-uint32_t fx_c110_rtos_debug(const uint8_t *,uint32_t,uint8_t *,uint32_t *);
 #endif

@@ -1,8 +1,8 @@
 """Exact Z8 C3.11 native UI metadata, original bytes and bounded ABI checks.
 
-This module is independent of address correspondence generation. It verifies
-native layout and call-site prerequisites; it does not claim physical camera
-validation. All addresses refer to the SHA-256-pinned unmodified MAIN image.
+It verifies native layout and call-site prerequisites; it does not claim
+physical camera validation. All addresses refer to the SHA-256-pinned
+unmodified MAIN image.
 """
 import copy
 import hashlib
