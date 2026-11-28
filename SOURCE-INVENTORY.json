@@ -53,8 +53,8 @@
     },
     {
       "path": "Z8-PORT-INVENTORY.json",
-      "bytes": 55806,
-      "sha256": "27b9a053b6626420c8e2d415fed43d54b899839017fd1b4bb0c56db170b2cc03"
+      "bytes": 55917,
+      "sha256": "95e54e15a67a78924a035d0d676ab429f69a25cb8a324a8c9875fc6c5b638cba"
     },
     {
       "path": "docs/api-reference.md",
@@ -2433,8 +2433,8 @@
     },
     {
       "path": "tests/test_z8_full_lifecycle.py",
-      "bytes": 47301,
-      "sha256": "815349e034c7c6093466173b13b9838180a557475f1ee163c0f3af8b7e7df558"
+      "bytes": 47310,
+      "sha256": "ceba642ec99336db0f7ddc79fcc5a2cd5b209afafbfcb9a1c9a6dbb74dfa9255"
     },
     {
       "path": "tests/test_z8_host.py",
@@ -2480,6 +2480,11 @@
       "path": "tests/test_z8_power_diagnostic.py",
       "bytes": 2898,
       "sha256": "b554ef4194d694c668a753f197d0440a1766ccab4731720166b233bac24e5dff"
+    },
+    {
+      "path": "tests/test_z8_required_addresses.py",
+      "bytes": 3396,
+      "sha256": "0d7d9a1ba7083fb8a0c27cf32846b025b82054a004b03427bbb6a1495e40a71d"
     },
     {
       "path": "tests/test_z8_revocation.c",

@@ -4,7 +4,7 @@ No Nikon function body is executed. Actual original initialized UI data is used;
 locale style roots, allocation, RTOS task edges and missing card files are modeled.
 This is neither a full-system boot nor physical USB/display/storage qualification.
 
-Boundary keys are Z8 addresses. Every literal below is declared with evidence in
+Boundary keys are Z8 addresses. Every boundary literal below is declared with evidence in
 src/platform/z8_c311_full/required-addresses.json, and that manifest is pinned to
 the compiled build through build.json's source_sha256.
 """
