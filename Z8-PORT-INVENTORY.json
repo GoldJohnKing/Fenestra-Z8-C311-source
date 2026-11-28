@@ -496,6 +496,7 @@
     "tests/test_z8_native_golden.py": "c284ec9a41f26b0cae1d4bfaff6f9f44201358a167671f475836c457bf82aa87",
     "tests/test_z8_native_profile.py": "4d59bbc08e5c3c85c4826138f54d9d656a0a031dead66a31ba0789b42c267934",
     "tests/test_z8_peer_overlap.py": "c171101291d3ae36f21b565ff1f7fcab60b50aff5777cf46cae734ac86b48d7c",
+    "tests/test_z8_photo_journal.py": "c390f7e3940e1757a291be651879653d1276c5de1bfe5af4001afd4372224fbd",
     "tests/test_z8_port.py": "88c08f9b829c2bbb29fc4b5eb3c328264f53cf1761456570098137870486b527",
     "tests/test_z8_power_diagnostic.c": "94d37eb96004861c7e745fe68fae9034cc58e065020e1fbb7298a561a709c0d6",
     "tests/test_z8_power_diagnostic.py": "bf280e06e135e40961b87725354f6c3694061dfb9a1064a8a3ff4167d2fd6b3a",
