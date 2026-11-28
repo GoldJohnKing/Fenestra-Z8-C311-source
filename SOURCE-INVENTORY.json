@@ -54,7 +54,7 @@
     {
       "path": "Z8-PORT-INVENTORY.json",
       "bytes": 56224,
-      "sha256": "f664d3ba5c8ab1003479b522762c26a21579d3bc3d548856e7e2c1044d8dc167"
+      "sha256": "31419bb14ccdb546a2276a00e0b8250e8ea6dbb1d55cd2f1c8484b49e1b9a95d"
     },
     {
       "path": "docs/api-reference.md",
@@ -1333,8 +1333,8 @@
     },
     {
       "path": "nativepacks/wlm_controls/build.py",
-      "bytes": 12195,
-      "sha256": "d991d6e4c1f4859b65d78026f58ae09bbf5318d5465c8c7393fa1d2893e23d15"
+      "bytes": 12513,
+      "sha256": "8201aa27bde8e10d761825cdf59de00c3aecaf22bb7054b2376663e6e9499478"
     },
     {
       "path": "nativepacks/wlm_controls/controls.ld",
@@ -1358,8 +1358,8 @@
     },
     {
       "path": "nativepacks/wlm_controls/movie_bridge.c",
-      "bytes": 4957,
-      "sha256": "b1b2dd50a3eb8213a4e52331c9a62cf0cb4c16c1aa9597087cd9f80a35a460e2"
+      "bytes": 4912,
+      "sha256": "13979be099199b936336bf93ab75e58a388445355b745d0145192bc7f5d0c0da"
     },
     {
       "path": "nativepacks/wlm_controls/photo_backend.c",
@@ -1378,13 +1378,13 @@
     },
     {
       "path": "nativepacks/wlm_controls/tests/run_checks.py",
-      "bytes": 17313,
-      "sha256": "c93884f5a357e85ca83db1642a0e761cbf8b2071a83ea8b04adb44bbdfa2c78e"
+      "bytes": 17241,
+      "sha256": "242a1bcbc803a28744f64f73ee2f7667f2160d7631a4941960dd2b9ed99b90c7"
     },
     {
       "path": "nativepacks/wlm_controls/tests/test_build.py",
-      "bytes": 2496,
-      "sha256": "40ea5524aa8a5a7a9f0189db01b294bce23dd88ea6257abf4289356044738d59"
+      "bytes": 2519,
+      "sha256": "2b5b7234620019b50875aa34e0ab097c7ecb389394f988a9821385bd39339d72"
     },
     {
       "path": "nativepacks/wlm_controls/wlm_controls.h",
@@ -2533,8 +2533,8 @@
     },
     {
       "path": "tests/test_z8_wlm_registry.py",
-      "bytes": 7221,
-      "sha256": "ede144ddf06b6002b7707f0971f5bad997bba1cac053d0640ac6fe47802d50d2"
+      "bytes": 8094,
+      "sha256": "e7f38b496d87885cd7a360beead60a5309da391e1c7ab8694020c28948e0685a"
     },
     {
       "path": "tests/toolchain.py",

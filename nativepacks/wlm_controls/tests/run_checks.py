@@ -13,14 +13,16 @@ from unicorn import Uc,UC_ARCH_ARM64,UC_MODE_ARM,UC_HOOK_CODE
 from unicorn.arm64_const import *
 ROOT=Path(__file__).resolve().parents[3]
 sys.path.insert(0,str(ROOT/'nativepacks/wlm_controls'))
+sys.path.insert(0,str(ROOT/'host'))
 import build
+import z8_wlm_registry as registry
 REGS=[UC_ARM64_REG_X0,UC_ARM64_REG_X1,UC_ARM64_REG_X2,UC_ARM64_REG_X3,UC_ARM64_REG_X4,UC_ARM64_REG_X5,UC_ARM64_REG_X6,UC_ARM64_REG_X7]
 ALLREGS=[UC_ARM64_REG_X0,UC_ARM64_REG_X1,UC_ARM64_REG_X2,UC_ARM64_REG_X3,UC_ARM64_REG_X4,UC_ARM64_REG_X5,UC_ARM64_REG_X6,UC_ARM64_REG_X7,UC_ARM64_REG_X8,UC_ARM64_REG_X9,UC_ARM64_REG_X10,UC_ARM64_REG_X11,UC_ARM64_REG_X12,UC_ARM64_REG_X13,UC_ARM64_REG_X14,UC_ARM64_REG_X15,UC_ARM64_REG_X16,UC_ARM64_REG_X17,UC_ARM64_REG_X18]
 STOP,ALLOC,RELEASE,LOOKUP=0x70000000,0x70000100,0x70000200,0x70000300
 API,OUT,COOKIE,REQUEST,REPLY=0x71000000,0x71000100,0x71000200,0x71000400,0x71000800
 HEAP,STACK=0x72000000,0x73000000
 RET=bytes.fromhex('c0035fd6')
-PROVIDERS={'framing':'camera.video.framing','prores':'camera.video.prores','h265':'camera.video.h265','log_colour':'camera.video.log_colour','photo_tools':'camera.photo.tools'}
+PROVIDERS=registry.PROVIDER_NAMES
 
 class Harness:
  def __init__(self,metas,mask):

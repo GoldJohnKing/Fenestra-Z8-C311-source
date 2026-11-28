@@ -17,8 +17,8 @@ class BuildValidation(unittest.TestCase):
   self.assertEqual(sorted(build.FEATURES.values()),[1,2,4,8,16]);self.assertEqual(len(set(build.BASES.values())),7)
   for base in build.BASES.values():self.assertGreaterEqual(base,0x408d0000);self.assertLessEqual(base+65536,0x40950000)
  def test_dependency_exports_are_unique(self):
-  self.assertEqual(len({v[0] for v in build.DEPENDENCIES.values()}),4)
-  self.assertEqual(build.DEPENDENCIES['prores'][1],build.DEPENDENCIES['h265'][1])
+  self.assertEqual(len({v['symbol'] for v in build.DEPENDENCIES.values()}),4)
+  self.assertEqual(build.DEPENDENCIES['prores']['address'],build.DEPENDENCIES['h265']['address'])
  def test_own_slot_exec_segment(self):
   entry,segments=build.load_segments(fixture(),0x408d0000);self.assertEqual(entry,0x408d0000);self.assertEqual(segments[0]['memory_bytes'],16)
  def test_reject_writable_executable(self):

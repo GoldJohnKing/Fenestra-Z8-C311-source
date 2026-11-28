@@ -129,5 +129,18 @@ class SharedSites(unittest.TestCase):
         self.assertEqual(registry.quality_owner(0x440c7b70), 'shared.quality')
 
 
+class GeneratedBridgeHeader(unittest.TestCase):
+    def test_header_content_is_derivable_from_the_registry(self):
+        opens = ','.join(repr(registry.MOVIE_OPEN_PREFIX + name) for name in registry.BRIDGE_ORDER)
+        closes = ','.join(repr(registry.MOVIE_CLOSE_PREFIX + name) for name in registry.BRIDGE_ORDER)
+        self.assertEqual(opens, repr('controls.movie_open.prores') + ',' +
+                         repr('controls.movie_open.h265') + ',' +
+                         repr('controls.movie_open.log_colour') + ',' +
+                         repr('controls.movie_open.framing') + ',' +
+                         repr('controls.movie_open.photo_tools'))
+        self.assertEqual(registry.BRIDGE_UPSTREAM_INDEX, registry.BRIDGE_ORDER.index('framing'))
+        self.assertEqual(registry.DEPENDENCIES['framing']['symbol'], 'controls.movie_close_original.framing')
+
+
 if __name__ == '__main__':
     unittest.main()

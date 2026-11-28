@@ -5,10 +5,11 @@
  */
 #include "fenestra_native_pack.h"
 #include "fenestra_memory.h"
+#include "movie_bridge_providers.h"
 typedef struct {
     FxNativePackHost host;
     _Atomic uint32_t published,entered;
-    uintptr_t open[5],close[5];
+    uintptr_t open[FX_WLM_BRIDGE_PROVIDERS],close[FX_WLM_BRIDGE_PROVIDERS];
     FxNativePackSymbol symbols[2];
 } FxWlmMovieBridge;
 static _Atomic uintptr_t current;
@@ -33,30 +34,30 @@ void fx_wlm_movie_dispatch_open(uintptr_t native_context){
     FxWlmMovieBridge *s=(void *)atomic_load_explicit(&current,memory_order_acquire);
     if(!s||!atomic_load_explicit(&s->published,memory_order_acquire))return;
     atomic_fetch_add_explicit(&s->entered,1u,memory_order_acquire);
-    for(uint32_t i=0u;i<5u;++i)if(s->open[i])((void (*)(uintptr_t))s->open[i])(native_context);
+    for(uint32_t i=0u;i<FX_WLM_BRIDGE_PROVIDERS;++i)if(s->open[i])((void (*)(uintptr_t))s->open[i])(native_context);
     atomic_fetch_sub_explicit(&s->entered,1u,memory_order_release);
 }
 void fx_wlm_movie_dispatch_close(uintptr_t native_context){
     FxWlmMovieBridge *s=(void *)atomic_load_explicit(&current,memory_order_acquire);
     if(!s||!atomic_load_explicit(&s->published,memory_order_acquire))return;
     atomic_fetch_add_explicit(&s->entered,1u,memory_order_acquire);
-    for(uint32_t i=0u;i<5u;++i)if(s->close[i])((void (*)(uintptr_t))s->close[i])(native_context);
+    for(uint32_t i=0u;i<FX_WLM_BRIDGE_PROVIDERS;++i)if(s->close[i])((void (*)(uintptr_t))s->close[i])(native_context);
     atomic_fetch_sub_explicit(&s->entered,1u,memory_order_release);
 }
 FxResult fx_wlm_movie_bridge_entry(const FxNativePackHost *host,FxNativePackExports *out){
-    static const char *opens[]={"controls.movie_open.prores","controls.movie_open.h265","controls.movie_open.log_colour","controls.movie_open.framing","controls.movie_open.photo_tools"};
-    static const char *closes[]={"controls.movie_close.prores","controls.movie_close.h265","controls.movie_close.log_colour","controls.movie_close.framing","controls.movie_close.photo_tools"};
+    static const char *opens[]=FX_WLM_BRIDGE_OPENS;
+    static const char *closes[]=FX_WLM_BRIDGE_CLOSES;
     if(!host||!out||host->abi!=FX_NATIVE_PACK_ABI||host->bytes<sizeof(*host)||!host->allocate||!host->release||!host->lookup)return FX_ARGUMENT;
     if(atomic_load_explicit(&current,memory_order_acquire))return FX_STATE;
-    uintptr_t open[5]={0},close[5]={0},upstream=0u;uint32_t count=0u;
-    for(uint32_t i=0u;i<5u;++i){
+    uintptr_t open[FX_WLM_BRIDGE_PROVIDERS]={0},close[FX_WLM_BRIDGE_PROVIDERS]={0},upstream=0u;uint32_t count=0u;
+    for(uint32_t i=0u;i<FX_WLM_BRIDGE_PROVIDERS;++i){
         FxResult a=host->lookup(host->context,opens[i],1u,&open[i]),b=host->lookup(host->context,closes[i],1u,&close[i]);
         if((a!=FX_OK&&a!=FX_CAPABILITY)||(b!=FX_OK&&b!=FX_CAPABILITY)||a!=b||
            (a==FX_OK&&(!open[i]||!close[i]))||(a==FX_CAPABILITY&&(open[i]||close[i])))return FX_INTEGRITY;
         count+=a==FX_OK;
     }
-    FxResult original=host->lookup(host->context,"controls.movie_close_original.framing",1u,&upstream);
-    if(original!=(open[3]?FX_OK:FX_CAPABILITY)||!!upstream!=!!open[3])return FX_INTEGRITY;
+    FxResult original=host->lookup(host->context,FX_WLM_BRIDGE_UPSTREAM_NAME,1u,&upstream);
+    if(original!=(open[FX_WLM_BRIDGE_UPSTREAM_INDEX]?FX_OK:FX_CAPABILITY)||!!upstream!=!!open[FX_WLM_BRIDGE_UPSTREAM_INDEX])return FX_INTEGRITY;
     if(!count)return FX_CAPABILITY;
     FxWlmMovieBridge *s=host->allocate(host->context,sizeof(*s),16u);if(!s)return FX_BUDGET;
     if((uintptr_t)s&15u){host->release(host->context,s);return FX_INTEGRITY;}

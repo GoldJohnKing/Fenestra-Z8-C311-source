@@ -9,17 +9,12 @@ import sys
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / 'host'))
 from compiler_dependencies import dependencies
+from z8_wlm_registry import (BRIDGE_ORDER, BRIDGE_UPSTREAM_INDEX, BITS, COMPONENTS, CONTROLS_DIRS,
+                             DEPENDENCIES, MOVIE_CLOSE_PREFIX, MOVIE_OPEN_PREFIX, PROVIDER_NAMES, SLOTS)
 LLVM = Path('C:/Program Files/Microsoft Visual Studio/2022/Community/VC/Tools/Llvm/x64/bin')
 PACK = 'nativepacks/wlm_controls/'
-FEATURES = {'framing': 1, 'prores': 2, 'h265': 4, 'log_colour': 8, 'photo_tools': 16}
-BASES = {'bridge': 0x408d0000, 'prores': 0x408e0000, 'h265': 0x408f0000,
-         'log_colour': 0x40900000, 'framing': 0x40910000, 'photo_tools': 0x40920000,
-         'locale': 0x40930000}
-DEPENDENCIES = {
-    'prores': ('controls.dependency.tier_republish.prores', 0x40a41250, 'quality', 'tier_star_republish'),
-    'h265': ('controls.dependency.tier_republish.h265', 0x40a41250, 'quality', 'tier_star_republish'),
-    'framing': ('controls.movie_close_original.framing', 0x40960870, 'opengate', 'writer_close_hook'),
-    'photo_tools': ('controls.dependency.psm_worker.photo_tools', 0x409a4550, 'pixelshift', 'psm_worker')}
+FEATURES = {name: BITS[name] for name in COMPONENTS}
+BASES = {CONTROLS_DIRS.get(name, name): base for name, base in SLOTS.items()}
 
 def sha(data): return hashlib.sha256(data).hexdigest()
 
@@ -63,17 +58,17 @@ def build(component, out, llvm, locale=None):
     dep=DEPENDENCIES.get(component)
     metadata_raw=metadata_path.read_bytes();native=json.loads(metadata_raw)['units']
     if sha(metadata_raw)!=COMPILED_SHA256: raise ValueError('pinned native dependency metadata differs')
-    if dep and int(native[dep[2]]['symbols'][dep[3]]['va'],0)!=dep[1]: raise ValueError('pinned native dependency changed')
+    if dep and int(native[dep['unit']]['symbols'][dep['upstream_symbol']]['va'],0)!=dep['address']: raise ValueError('pinned native dependency changed')
     generated=[]
     if bit:
         header=['/* Generated exact selected native dependency; no feature aggregation. */',
                 '#define FX_WLM_DEPENDENCY_COUNT '+str(int(dep is not None))+'u',
-                '#define FX_WLM_TIER_REPUBLISH UINT64_C('+hex(dep[1] if component in ('prores','h265') else 0)+')',
-                '#define FX_WLM_PSM_WORKER UINT64_C('+hex(dep[1] if component=='photo_tools' else 0)+')',
+                '#define FX_WLM_TIER_REPUBLISH UINT64_C('+hex(dep['address'] if component in ('prores','h265') else 0)+')',
+                '#define FX_WLM_PSM_WORKER UINT64_C('+hex(dep['address'] if component=='photo_tools' else 0)+')',
                 'const uint8_t fx_wlm_dependency_digest[32]={'+','.join(hex(v) for v in hashlib.sha256(metadata_raw).digest())+'};',
                 'const uint32_t fx_wlm_dependency_count='+str(int(dep is not None))+'u;',
                 'const FxNativePackSymbol fx_wlm_dependency='+
-                    ('{.name="'+dep[0]+'",.version=1u,.flags=FX_NATIVE_PACK_SYMBOL_FUNCTION,.address=UINT64_C('+hex(dep[1])+')};' if dep else '{0};')]
+                    ('{.name="'+dep['symbol']+'",.version=1u,.flags=FX_NATIVE_PACK_SYMBOL_FUNCTION,.address=UINT64_C('+hex(dep['address'])+')};' if dep else '{0};')]
         path=out/'fx_wlm_dependencies.h';path.write_text('\n'.join(header)+'\n',encoding='utf-8');generated.append(path)
     if component=='locale':
         if not locale: raise ValueError('locale needs explicit selected text descriptor')
@@ -83,6 +78,13 @@ def build(component, out, llvm, locale=None):
             macro='FX_WLM_'+name.upper();header.append('#define '+macro+' '+('UINT64_C('+hex(value)+')' if name.endswith('directory') else str(value)+'u'))
         path=out/'fx_wlm_locale.h';path.write_text('\n'.join(header)+'\n',encoding='utf-8');generated.append(path)
     if component=='bridge':
+        header=['/* Generated from host/z8_wlm_registry.py; do not edit or aggregate features here. */',
+                '#define FX_WLM_BRIDGE_PROVIDERS '+str(len(BRIDGE_ORDER))+'u',
+                '#define FX_WLM_BRIDGE_UPSTREAM_INDEX '+str(BRIDGE_UPSTREAM_INDEX)+'u',
+                '#define FX_WLM_BRIDGE_UPSTREAM_NAME "'+DEPENDENCIES[BRIDGE_ORDER[BRIDGE_UPSTREAM_INDEX]]['symbol']+'"',
+                '#define FX_WLM_BRIDGE_OPENS {'+','.join('"'+MOVIE_OPEN_PREFIX+name+'"' for name in BRIDGE_ORDER)+'}',
+                '#define FX_WLM_BRIDGE_CLOSES {'+','.join('"'+MOVIE_CLOSE_PREFIX+name+'"' for name in BRIDGE_ORDER)+'}']
+        path=out/'movie_bridge_providers.h';path.write_text('\n'.join(header)+'\n',encoding='utf-8');generated.append(path)
         sources=[PACK+'movie_bridge.c',PACK+'hooks.S','src/memory.c'];entry_name='fx_wlm_movie_bridge_entry';rank=100
     elif component=='locale':
         sources=[PACK+'locale.c'];entry_name='fx_wlm_locale_entry';rank=90
@@ -117,15 +119,15 @@ def build(component, out, llvm, locale=None):
     inputs.update([PACK+'build.py',linker,metadata_path.relative_to(ROOT).as_posix()])
     if bit:
         exports=[dict(name='controls.movie_open.'+component,version=1,flags=1,address=symbols['fx_wlm_movie_open']),dict(name='controls.movie_close.'+component,version=1,flags=1,address=symbols['fx_wlm_movie_close'])]
-        if dep: exports.append(dict(name=dep[0],version=1,flags=1,address=dep[1]))
+        if dep: exports.append(dict(name=dep['symbol'],version=1,flags=1,address=dep['address']))
     elif component=='bridge':
         exports=[dict(name='controls.video_open_hook',version=1,flags=1,address=symbols['fx_wlm_video_open_hook']),dict(name='controls.video_close_hook',version=1,flags=1,address=symbols['fx_wlm_video_close_hook'])]
     else: exports=[dict(name='camera.locale.text',version=1,flags=2,address=symbols['fx_wlm_locale'])]
-    providers=[] if not bit else [dict(name={'framing':'camera.video.framing','prores':'camera.video.prores','h265':'camera.video.h265','log_colour':'camera.video.log_colour','photo_tools':'camera.photo.tools'}[component],version=1)]
+    providers=[] if not bit else [dict(name=PROVIDER_NAMES[component],version=1)]
     result=dict(schema=1,abi=1,suite='v051',component=component,component_id=(component if bit else 'shared.'+('movie' if component=='bridge' else 'locale')),
                 exports=exports,providers=providers,kind='control' if bit else 'shared',features=bit,features5=bit,feature_bits=FEATURES,
                 fixed_base=base,limit=base+65536,entry=entry,stage_rank=rank,
-                dependencies=[] if not dep else [dict(name=dep[0],version=1,address=dep[1])],
+                dependencies=[] if not dep else [dict(name=dep['symbol'],version=1,address=dep['address'])],
                 native_metadata_sha256=sha(metadata_raw),locale_descriptor=locale if component=='locale' else None,
                 elf=str(elf_path),elf_sha256=sha(elf),symbols=symbols,segments=segments,
                 sources_sha256={name:sha((ROOT/name).read_bytes()) for name in sorted(inputs)},
