@@ -76,6 +76,19 @@ class Topology(unittest.TestCase):
                              capture_output=True, text=True, check=True)
         self.assertEqual(ast.literal_eval(out.stdout.strip()), registry.COMPONENTS)
 
+    def test_five_component_list_literal_lives_only_in_the_registry(self):
+        import re
+        pattern = re.compile(r"['\"]framing['\"]\s*,\s*['\"]prores['\"]\s*,\s*['\"]h265['\"]\s*,"
+                             r"\s*['\"]log_colour['\"]\s*,\s*['\"]photo_tools['\"]")
+        offenders = []
+        for group in (ROOT / 'host').glob('*.py'):
+            if group.name != 'z8_wlm_registry.py' and pattern.search(group.read_text(encoding='utf-8')):
+                offenders.append(group.name)
+        for group in (ROOT / 'nativepacks').rglob('*.py'):
+            if pattern.search(group.read_text(encoding='utf-8')):
+                offenders.append(str(group.relative_to(ROOT)))
+        self.assertEqual(offenders, [])
+
 
 if __name__ == '__main__':
     unittest.main()

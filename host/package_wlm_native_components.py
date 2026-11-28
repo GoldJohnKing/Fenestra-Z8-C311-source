@@ -9,16 +9,11 @@ from pathlib import Path
 from z8_native_capsule import decode,encode,Patch,IMAGE,WRITE,NONE
 from z8_native_arena import arena_profile
 from z8_wlm_native_recipes import BITS,COMPONENTS
-from build_wlm_native_components import COMPONENT_VERSION, RANKS, V051_SELECTORS
+from build_wlm_native_components import COMPONENT_VERSION
+from z8_wlm_registry import PACKAGING,RANKS,SELECTORS
 from z8_wlm_v051_validation import budget
 from z8_wlm_v051_locale import EXPECTED_DEPENDENCIES, LANGUAGES, PRORES_SELECTION, TEXT_COUNT, reachable_ids
 from wlm_native import encode_component,decode_component,compose_components
-
-DEPENDENCIES={'framing':['shared.locale','shared.menu','shared.movie'],
- 'prores':['shared.locale','shared.menu','shared.quality','shared.movie'],
- 'h265':['shared.locale','shared.menu','shared.quality','shared.movie'],
- 'log_colour':['shared.locale','shared.menu','shared.movie'],
- 'photo_tools':['shared.locale','shared.menu','shared.movie']}
 
 def sha(data):return hashlib.sha256(data).hexdigest()
 def signature(p):return p.kind,p.flags,p.address,p.old,p.new
@@ -42,7 +37,7 @@ def load_catalog(directory):
  profile=arena_profile()
  if m['arena_profile']!=profile or m['feature_bits']!=BITS:raise ValueError('catalog arena or feature identity differs')
  if m.get('suite')!='v051':raise ValueError('catalog recipe suite differs')
- selectors=V051_SELECTORS
+ selectors=SELECTORS
  target=bytes.fromhex(m['target_main_sha256']);required=profile['requires_id'];result={}
  for c in m['components']:
   if c.get('id')not in RANKS or c.get('version')!=COMPONENT_VERSION or c.get('selector_bit')!=BITS.get(c['id'],0)or c.get('rank')!=RANKS[c['id']]:raise ValueError('catalog component identity/entry rank differs')
@@ -63,7 +58,7 @@ def load_catalog(directory):
  return m,result,target,required
 
 
-def selected_inputs(blobs,mask,duplicates=True,*,dependencies=DEPENDENCIES):
+def selected_inputs(blobs,mask,duplicates=True,*,dependencies=PACKAGING):
  # This models actual WLM ownership: each installed plugin contributes itself
  # and only its declared shared resources. Duplicate shared bytes are retained
  # as inputs so the cold composer's exact dedup path is exercised.
@@ -81,7 +76,7 @@ def package_catalog(catalog,output):
  catalog=Path(catalog).resolve()
  if output==catalog or output in catalog.parents or catalog in output.parents:raise ValueError('input/output trees overlap')
  blobs={}
- dependencies=DEPENDENCIES
+ dependencies=PACKAGING
  for name,(info,variants)in source.items():
   cuts=locale_block_cuts(variants) if name=='shared.locale' else ()
   blobs[name]=encode_component(name,info['version'],info['selector_bit'],info['rank'],variants,

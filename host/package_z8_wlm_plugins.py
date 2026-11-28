@@ -5,6 +5,7 @@ import argparse,hashlib,json,sys
 from pathlib import Path
 from wlm_bundle import encode_bundle,decode_bundle
 from wlm_native import compose_components
+from z8_wlm_registry import COMPONENTS
 ROOT=Path(__file__).resolve().parents[1]
 def sha(data):return hashlib.sha256(data).hexdigest()
 def build(components,frontends,output):
@@ -16,7 +17,7 @@ def build(components,frontends,output):
   raw=(c/row['file']).read_bytes()
   if len(raw)!=row['bytes']or sha(raw)!=row['sha256']:raise ValueError('component hash differs: '+row['id'])
   data[row['id']]=raw
- names=['framing','prores','h265','log_colour','photo_tools'];frontrows={r['id']:r for r in front['frontends']};out.mkdir(parents=True);card=out/'FENESTRA';card.mkdir();rows=[]
+ names=list(COMPONENTS);frontrows={r['id']:r for r in front['frontends']};out.mkdir(parents=True);card=out/'FENESTRA';card.mkdir();rows=[]
  for name in names:
   row=frontrows[name];frontend=(f/'frontends'/name/row['file']).read_bytes()
   if sha(frontend)!=row['sha256']or len(frontend)!=row['bytes']:raise ValueError('frontend changed: '+name)

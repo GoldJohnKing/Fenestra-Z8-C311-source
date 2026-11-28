@@ -13,6 +13,7 @@ from wlm_bundle import decode_bundle
 from wlm_record_coalesce import coalesce_patches
 from z8_wlm_native_recipes import (BITS,COMPONENTS,compose_recipe_v051,component_windows,sha,BASE,
  apply_v051_locale,compact_v051_locales)
+from z8_wlm_registry import DEPENDENCIES,RANKS,SELECTORS,SLOTS
 from z8_native_capsule import (Patch,encode,decode,IMAGE,HOOK,EXEC,WRITE,INSTRUCTION,POINTER,DATA,NONE,
  V051_ARENA_PERMISSIONS,_spans_disjoint,_elf_symbol_bytes,_word_branch,
  derive_native_text,native_resource_supplements)
@@ -23,14 +24,6 @@ from z8_wlm_v051_validation import (
  peer_destinations, read_peers, validate_record)
 from z8_wlm_v051_locale import LocaleAudit, reachable_ids, resolve_texts, text_digest
 
-SLOTS={'shared.movie':0x408d0000,'prores':0x408e0000,'h265':0x408f0000,
- 'log_colour':0x40900000,'framing':0x40910000,'photo_tools':0x40920000,'shared.locale':0x40930000}
-RANKS={**{name:10+i for i,name in enumerate(COMPONENTS)},'shared.locale':90,'shared.menu':0,'shared.quality':0,'shared.movie':100}
-DEPENDENCIES={'framing':('controls.movie_close_original.framing',0x40960870),
- 'prores':('controls.dependency.tier_republish.prores',0x40a41250),
- 'h265':('controls.dependency.tier_republish.h265',0x40a41250),
- 'photo_tools':('controls.dependency.psm_worker.photo_tools',0x409a4550)}
-V051_SELECTORS={'shared.locale':BITS['prores'],'shared.menu':31,'shared.quality':6}
 COMPONENT_VERSION=2
 
 
@@ -51,7 +44,7 @@ def verify_elf_metadata(result,m):
   for key in ('va','flags','file_offset','file_bytes','memory_bytes'):
    if expected.get(key)!=actual[key]:raise ValueError('component segment '+key+' differs')
   if expected.get('sha')!=sha(actual['data'][:actual['file_bytes']]) or expected.get('memory_sha256')!=sha(actual['data']):raise ValueError('component segment digest differs')
- expected_deps=[] if component not in DEPENDENCIES else [dict(name=DEPENDENCIES[component][0],version=1,address=DEPENDENCIES[component][1])]
+ expected_deps=[] if component not in DEPENDENCIES else [dict(name=DEPENDENCIES[component]['symbol'],version=1,address=DEPENDENCIES[component]['address'])]
  if m.get('dependencies')!=expected_deps:raise ValueError('component dependency aliases differ')
  if bit:
   expected=[dict(name='controls.movie_open.'+component,version=1,flags=1,address=result['symbols']['fx_wlm_movie_open']),dict(name='controls.movie_close.'+component,version=1,flags=1,address=result['symbols']['fx_wlm_movie_close'])]
@@ -262,7 +255,7 @@ def _create_catalog(firmware,controls_root,output,*,foundation_path=FOUNDATION,p
  target=bytes.fromhex(sha(stock))
  peers=peer_destinations(read_peers(target) if peer_wlms is None else
                         {path:decode_bundle(path.read_bytes(),target=target) for path in peer_wlms})
- selectors=V051_SELECTORS
+ selectors=SELECTORS
  _spans_disjoint(V051_ARENA_PERMISSIONS,'v0.5.1 IMAGE page permissions')
  controls_root=Path(controls_root).resolve();output=Path(output).resolve()
  if output.exists():raise FileExistsError('new native catalog output required')

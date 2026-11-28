@@ -9,12 +9,8 @@ import hashlib
 import struct
 from z8_native_profile import BASE, check_main
 from z8_native_capsule import _runtime_address, COPY_END_SITE
+from z8_wlm_registry import BITS,COMPONENTS,SHARED_LOCALE,SHARED_QUALITY,SHARED_VIDEO
 
-COMPONENTS=('framing','prores','h265','log_colour','photo_tools')
-BITS={name:1<<i for i,name in enumerate(COMPONENTS)}
-SHARED_LOCALE='shared.locale'
-SHARED_VIDEO='shared.menu'
-SHARED_QUALITY='shared.quality'
 QUALITY_CODE=0x40a41000
 QUALITY_REPUBLISH=0x40a41250
 VIDEO_CODE=0x40980000

@@ -4,6 +4,7 @@ No target memory writes, firmware entry calls or physical transports are used.
 import argparse,hashlib,json,subprocess,sys
 from pathlib import Path
 from wlm_native import compose_components
+from z8_wlm_registry import COMPONENTS
 ROOT=Path(__file__).resolve().parents[1]
 
 def verify(components,driver,output):
@@ -13,7 +14,7 @@ def verify(components,driver,output):
   raw=(directory/row['file']).read_bytes()
   if len(raw)!=row['bytes']or hashlib.sha256(raw).hexdigest()!=row['sha256']:raise ValueError('component changed: '+name)
   data[name]=raw
- names=['framing','prores','h265','log_colour','photo_tools'];results=[];out=Path(output);out.mkdir(parents=True,exist_ok=False)
+ names=list(COMPONENTS);results=[];out=Path(output);out.mkdir(parents=True,exist_ok=False)
  for mask in range(1,32):
   # Repeated shared inputs model independent installed WLM directories.
   selected=[n for i,n in enumerate(names)if mask&(1<<i)];ids=[n for name in selected for n in [name,*manifest['plugin_dependencies'][name]]]
