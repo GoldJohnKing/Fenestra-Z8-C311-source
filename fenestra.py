@@ -27,6 +27,8 @@ def main():
         from z8_repack import produce_from_original
         result=produce_from_original(args.firmware,args.external_project,args.work,args.output)
         print(json.dumps(result,indent=2))
+    else:
+        raise ValueError('unknown target')
 
 if __name__ == '__main__':
     main()

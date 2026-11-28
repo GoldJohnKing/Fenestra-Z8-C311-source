@@ -19,5 +19,5 @@ int main(void){
     assert(!fx_z8_photo_tools_pending(0));fx_z8_photo_tools_poll(0);
     fx_z8_photo_tools_poll(&state);assert(fx_z8_photo_tools_resume(&state)==FX_OK);
     assert(fx_z8_photo_tools_stop(&state)==FX_OK);
-    puts("PASS: retired suite backend installs no capability, provider refuses, generic lifecycle guards remain");
+    puts("PASS: platform translation unit installs no capability, provider refuses, generic lifecycle guards remain");
 }

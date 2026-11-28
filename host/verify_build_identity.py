@@ -4,7 +4,7 @@ from pathlib import Path,PureWindowsPath
 from compiler_dependencies import dependencies
 
 
-def verify(root,build,target,report,nm):
+def verify(root,build,report,nm):
     root=Path(root).resolve(strict=True);build=Path(build).resolve(strict=True)
     config=report.get('debug_identity_configuration')
     if not isinstance(config,dict):raise ValueError('debug identity configuration missing')

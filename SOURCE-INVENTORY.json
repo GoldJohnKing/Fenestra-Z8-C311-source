@@ -54,7 +54,7 @@
     {
       "path": "Z8-PORT-INVENTORY.json",
       "bytes": 55917,
-      "sha256": "95e54e15a67a78924a035d0d676ab429f69a25cb8a324a8c9875fc6c5b638cba"
+      "sha256": "36fb0e60ab9acc0b68a0ae50d9c982e56cb601ace839b70bf2ef5d688fef9b5f"
     },
     {
       "path": "docs/api-reference.md",
@@ -223,8 +223,8 @@
     },
     {
       "path": "fenestra.py",
-      "bytes": 1616,
-      "sha256": "1d6610c9391dd82028aa51aa897a7f9ef2b52835f5c1b560e3749cbf97e0f2f9"
+      "bytes": 1669,
+      "sha256": "12cfdc4a50315c13e742205f21dbe7105f58f85862efa1ebcc3973e2a416b9e5"
     },
     {
       "path": "fenestra_z8.py",
@@ -433,8 +433,8 @@
     },
     {
       "path": "host/verify_build_identity.py",
-      "bytes": 3394,
-      "sha256": "a16c80145286cd79b03b2db8c587e45f302c7c76a85d82bec3e4a45173e1de8c"
+      "bytes": 3387,
+      "sha256": "ee32e69fc96b2dbdc5489571e13cace0df8e7d553629a6ba8988e08334a790ee"
     },
     {
       "path": "host/verify_native_namespace.py",
@@ -458,8 +458,8 @@
     },
     {
       "path": "host/verify_z8_core.py",
-      "bytes": 9351,
-      "sha256": "0b2a2c5fa1af6a5553eda8f27b5d27d6f67379a5282e7d83c62981059aff5c64"
+      "bytes": 9341,
+      "sha256": "f4ef9043b536f8afafefdc44c7d6abd0f15b1a66db7378ca89cbfdc521de5fbb"
     },
     {
       "path": "host/verify_z8_linux_abi.py",
@@ -553,8 +553,8 @@
     },
     {
       "path": "host/z8_repack.py",
-      "bytes": 5766,
-      "sha256": "978be840dfe224276cdf13fb8919594ef85a0ab7a1cad32754b4a5e08ac47e9a"
+      "bytes": 5776,
+      "sha256": "055dc0426e9a366495bb6c99042f12a0b104cb97ca829c05069b1d46bfa0b0df"
     },
     {
       "path": "host/z8_status.py",
@@ -2113,13 +2113,13 @@
     },
     {
       "path": "tests/data/golden-z8-native/card-capacity.json",
-      "bytes": 224,
-      "sha256": "9ac2fb3f6ef31c1ffa02328742b5a3844d77b283f9df0d8cbd41e03f9a91e5cc"
+      "bytes": 225,
+      "sha256": "3c063a073c5dc30b678aa0b07a4dc55ee69d2762b6a061b0e749f1c3f6167e78"
     },
     {
       "path": "tests/data/golden-z8-native/core-roots.json",
-      "bytes": 104,
-      "sha256": "706a4d27209191af94881b16ec018e5b1889375dac93ddb3409187405331933b"
+      "bytes": 105,
+      "sha256": "34276664297b94b0b0579f6d06d48283b40e60f987b4441acba72d5e84cdde8e"
     },
     {
       "path": "tests/data/golden-z8-native/platform-bindings.h",
@@ -2128,8 +2128,8 @@
     },
     {
       "path": "tests/data/golden-z8-native/profile.json",
-      "bytes": 4275,
-      "sha256": "c1b5727b70f61ab573991ca7cf43fb825aeee3b9c7b9882e4449ac958782fe74"
+      "bytes": 4276,
+      "sha256": "acdacd531cde23f7d009d045b7c2f4cc5e80c07d82e0b10cf2acbe626c3a8fdf"
     },
     {
       "path": "tests/data/golden-z8-native/z8-full-bindings.h",
@@ -2278,8 +2278,8 @@
     },
     {
       "path": "tests/test_photo_tools.c",
-      "bytes": 1290,
-      "sha256": "734728d3f33b0eff120a627446b0a0cdf975688461b79bef84568a8ee5317d51"
+      "bytes": 1294,
+      "sha256": "02abcccf088fe319d781aa3aab24d5f2632740916759c023afcc8583e9edd313"
     },
     {
       "path": "tests/test_photo_tools.py",
@@ -2458,8 +2458,8 @@
     },
     {
       "path": "tests/test_z8_native_golden.py",
-      "bytes": 2475,
-      "sha256": "abeca3fcaced46b542c78b1e587f62373fc1735c40716eb9845bc760200c1ce2"
+      "bytes": 2587,
+      "sha256": "c284ec9a41f26b0cae1d4bfaff6f9f44201358a167671f475836c457bf82aa87"
     },
     {
       "path": "tests/test_z8_native_profile.py",

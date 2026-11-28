@@ -56,7 +56,7 @@ def produce(firmware,build,validation,external_project,work,output):
  work.mkdir(parents=True)
  manifest=make_patch(raw,packet,'z8-c311',output)
  provenance['invocation']='Package(original); replace_eg(verified MAIN plus CRC, original module name); complete readback'
- receipt=dict(schema='fenestra.z8-repack/v1',target='z8-c311',original_sha256=sha(raw),result_sha256=sha(packet),application_sha256=sha(replacement),bytes=len(packet),external_dependency=provenance,non_main_components_unchanged=True,plaintext_outside_main_unchanged=True,full_core_validation_sha256=sha(Path(validation).read_bytes()),physical_qualified=False,installed=False,patch=str(output),manifest=manifest)
+ receipt=dict(schema='fenestra.z8-repack/v1',target='z8-c311',original_sha256=sha(raw),result_sha256=sha(packet),application_sha256=sha(replacement),bytes=len(packet),external_dependency=provenance,non_main_components_unchanged=True,plaintext_outside_main_unchanged=True,full_core_validation_sha256=sha(Path(validation).read_bytes()),physical_qualified=False,installed=False,patch_path=str(output),manifest=manifest)
  atomic_new(work/'repack.json',(json.dumps(receipt,indent=2)+'\n').encode())
  return receipt
 
@@ -75,5 +75,5 @@ def produce_from_original(firmware,external_project,work,output):
 def main():
  p=argparse.ArgumentParser(description=__doc__)
  for name in('firmware','build','validation','external-project','work','output'):p.add_argument('--'+name,type=Path,required=True)
- a=p.parse_args();r=produce(a.firmware,a.build,a.validation,a.external_project,a.work,a.output);print(json.dumps({k:r[k]for k in('target','result_sha256','application_sha256','bytes','patch','installed')}))
+ a=p.parse_args();r=produce(a.firmware,a.build,a.validation,a.external_project,a.work,a.output);print(json.dumps({k:r[k]for k in('target','result_sha256','application_sha256','bytes','patch_path','installed')}))
 if __name__=='__main__':main()

@@ -1,4 +1,4 @@
-"""Z8-native golden snapshots for the profile, generated bindings and card capacity; no camera transport."""
+"""Z8-native golden snapshots for the profile, generated bindings, card capacity and core roots; no camera transport."""
 from pathlib import Path
 import json
 import shutil
@@ -21,6 +21,7 @@ class Z8NativeGoldenTests(unittest.TestCase):
         self.assertEqual(list(golden),list(live))
         self.assertEqual(list(golden['functions']),list(live['functions']))
         self.assertEqual(list(golden['tables']),list(live['tables']))
+        self.assertEqual(list(golden['native_pages']['kinds']),list(live['native_pages']['kinds']))
     def test_card_capacity_golden_matches_the_live_derived_chain(self):
         chain,loop,error=card_capacity_profile()
         self.assertEqual({'chain':[[hex(a),hex(b)] for a,b in chain],'loop':hex(loop),'error':hex(error)},

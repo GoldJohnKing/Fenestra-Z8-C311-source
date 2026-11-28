@@ -99,7 +99,7 @@ def verify(firmware,build,nm=None):
   pointer=offset+16+4*displacement
   require(0<=pointer<=len(code)-8 and struct.unpack_from('<Q',code,pointer)[0]==address+16,'native continuation destination differs: '+symbol)
  from verify_build_identity import verify as verify_identity
- identity=verify_identity(ROOT,build,'z8-c311',report,nm)
+ identity=verify_identity(ROOT,build,report,nm)
  from verify_native_namespace import verify as verify_namespace
  namespace=verify_namespace('z8-c311',firmware,build)
  return dict(schema='fenestra.z8-core-verification/v1',passed=True,target='z8-c311',application_sha256=profile['sha256'],candidate_sha256=sha(candidate),
