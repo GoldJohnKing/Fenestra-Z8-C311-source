@@ -10,7 +10,7 @@ from z8_native_capsule import decode,encode,Patch,IMAGE,WRITE,NONE
 from z8_native_arena import arena_profile
 from z8_wlm_native_recipes import BITS,COMPONENTS
 from build_wlm_native_components import COMPONENT_VERSION
-from z8_wlm_registry import PACKAGING,RANKS,SELECTORS,manifest
+from z8_wlm_registry import PACKAGING,RANKS,SELECTORS
 from z8_wlm_v051_validation import budget
 from z8_wlm_v051_locale import EXPECTED_DEPENDENCIES, LANGUAGES, PRORES_SELECTION, TEXT_COUNT, reachable_ids
 from wlm_native import encode_component,decode_component,compose_components
@@ -70,6 +70,14 @@ def selected_inputs(blobs,mask,duplicates=True,*,dependencies=PACKAGING):
 
 def package_catalog(catalog,output):
  m,source,target,required=load_catalog(catalog);output=Path(output).resolve()
+ # The summary must describe the packaged record, never the live registry:
+ # a catalog directory without the embedded shared_sites section is stale.
+ sites=m.get('shared_sites')
+ if not isinstance(sites,dict):raise ValueError('catalog.json lacks the shared_sites record')
+ registry=sites.get('registry')
+ if not isinstance(registry,dict):raise ValueError('catalog.json lacks the shared_sites.registry record')
+ for key in('mov_sites','routes','refinements'):
+  if key not in registry:raise ValueError('catalog.json lacks shared_sites.registry.'+key)
  workspace=Path(__file__).resolve().parents[1]
  if output.exists():raise FileExistsError('new component output required')
  if not output.is_relative_to(workspace/'build'):raise ValueError('component output must stay in workspace build')
@@ -150,8 +158,7 @@ def package_catalog(catalog,output):
    conflicting_shared_version_rejected=conflict_rejected,same_version_different_sha_rejected=same_version_rejected),
   qualification=dict(host_exact_composition=True,runtime_native_transaction=False,physical_camera=False))
  result['locale_audit']=audit
- shared=manifest()
- result['shared_sites']={key:shared[key]for key in('mov_sites','routes','refinements')}
+ result['shared_sites']={key:registry[key]for key in('mov_sites','routes','refinements')}
  (output/'manifest.json').write_text(json.dumps(result,indent=2)+'\n')
  return result
 

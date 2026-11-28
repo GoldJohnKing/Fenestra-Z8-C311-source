@@ -1,7 +1,11 @@
 """Audit the shared-sites facts of a built native component catalog."""
+import shutil
 import struct
 import sys
+import tempfile
 import unittest
+from contextlib import redirect_stdout
+from io import StringIO
 from pathlib import Path
 sys.dont_write_bytecode = True
 ROOT = Path(__file__).resolve().parents[1]
@@ -67,6 +71,44 @@ class BaselineCatalog(unittest.TestCase):
         self.assertEqual(sorted(report['routes']), sorted(hex(site) for site, _ in registry.ROUTE_SITES))
         self.assertEqual(report['bridge_exports'][registry.MOV_OWNER],
                          ['controls.video_open_hook', 'controls.video_close_hook'])
+
+
+class PendingCatalogFile(unittest.TestCase):
+    """verify_catalog audits the named catalog file; the default stays catalog.json."""
+
+    @unittest.skipUnless((ROOT / 'build/baseline-zr-z9/catalog/catalog.json').exists(),
+                         'baseline catalog required')
+    def test_a_pending_file_name_is_audited_while_the_final_name_is_absent(self):
+        with tempfile.TemporaryDirectory(prefix='shared-sites-') as tmp:
+            work = Path(tmp)
+            shutil.copytree(ROOT / 'build/baseline-zr-z9/catalog', work, dirs_exist_ok=True)
+            pending = work / 'catalog.json.pending'
+            pending.write_bytes((work / 'catalog.json').read_bytes())
+            (work / 'catalog.json').unlink()
+            report = audit.verify_catalog(work, catalog_file='catalog.json.pending')
+        self.assertEqual(report, audit.verify_catalog(ROOT / 'build/baseline-zr-z9/catalog'))
+
+    @unittest.skipUnless((ROOT / 'build/baseline-zr-z9/catalog/catalog.json').exists(),
+                         'baseline catalog required')
+    def test_the_default_catalog_file_name_stays_catalog_json(self):
+        with tempfile.TemporaryDirectory(prefix='shared-sites-') as tmp:
+            work = Path(tmp)
+            shutil.copytree(ROOT / 'build/baseline-zr-z9/catalog', work, dirs_exist_ok=True)
+            (work / 'catalog.json').unlink()
+            with self.assertRaises(FileNotFoundError):
+                audit.verify_catalog(work)
+
+    @unittest.skipUnless((ROOT / 'build/baseline-zr-z9/catalog/catalog.json').exists(),
+                         'baseline catalog required')
+    def test_the_cli_audits_the_default_catalog_file(self):
+        with tempfile.TemporaryDirectory(prefix='shared-sites-') as tmp:
+            work = Path(tmp)
+            shutil.copytree(ROOT / 'build/baseline-zr-z9/catalog', work, dirs_exist_ok=True)
+            with redirect_stdout(StringIO()):
+                self.assertEqual(audit.main(['--catalog', str(work)]), 0)
+            (work / 'catalog.json').unlink()
+            with self.assertRaises(FileNotFoundError):
+                audit.main(['--catalog', str(work)])
 
 
 class MovRecords(unittest.TestCase):

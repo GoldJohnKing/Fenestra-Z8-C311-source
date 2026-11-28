@@ -139,15 +139,17 @@ def check_bridge_exports(controls_meta):
     return None
 
 
-def verify_catalog(catalog_dir):
+def verify_catalog(catalog_dir, catalog_file='catalog.json'):
     """Audit a built catalog directory against the shared-sites registry.
 
-    Reads catalog.json, the all-owners recipe and every capsule, runs the
-    five checks and returns the report dict.  Raises ValueError naming the
-    site or owner on any violation.
+    Reads the named catalog file, the all-owners recipe and every capsule,
+    runs the five checks and returns the report dict.  Raises ValueError
+    naming the site or owner on any violation.  The catalog builder audits
+    its pending file before the final catalog.json exists, so the file name
+    stays a parameter; every other caller keeps the default.
     """
     catalog_dir = Path(catalog_dir)
-    catalog = json.loads((catalog_dir / 'catalog.json').read_text(encoding='utf-8'))
+    catalog = json.loads((catalog_dir / catalog_file).read_text(encoding='utf-8'))
     recipe_name = catalog.get('full_recipe', {}).get('file', 'all-owners-recipe.json')
     recipe = json.loads((catalog_dir / recipe_name).read_text(encoding='utf-8'))
     if recipe.get('mask') != sum(BITS.values()):

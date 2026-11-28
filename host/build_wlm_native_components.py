@@ -328,12 +328,20 @@ def _create_catalog(firmware,controls_root,output,*,foundation_path=FOUNDATION,p
   result.update(foundation_sha256=FOUNDATION_SHA,core_build_identity=CORE_ID,locale_audit=locale_audit,
                 full_recipe=dict(file=evidence,sha256=sha(evidence_bytes)))
  # Audit the catalog exactly as written, then embed the derived report:
- # verify_catalog reads catalog.json back from disk before shared_sites
- # exists in it; the field is derived data, so the rewrite only appends it.
- (output/'catalog.json').write_text(json.dumps(result,indent=2)+'\n')
- audit_report=verify_catalog(output)
- result['shared_sites']=dict(registry=manifest(),audit=audit_report)
- (output/'catalog.json').write_text(json.dumps(result,indent=2)+'\n')
+ # verify_catalog reads the pending file back from disk before shared_sites
+ # exists in it.  The final catalog.json is written once, only after the
+ # audit passed, so no failure leaves a usable-looking catalog behind.
+ pending=output/'catalog.json.pending'
+ try:
+  pending.write_text(json.dumps(result,indent=2)+'\n')
+  audit_report=verify_catalog(output,catalog_file='catalog.json.pending')
+  result['shared_sites']=dict(registry=manifest(),audit=audit_report)
+  (output/'catalog.json').write_text(json.dumps(result,indent=2)+'\n')
+ except BaseException:
+  (output/'catalog.json').unlink(missing_ok=True)
+  raise
+ finally:
+  pending.unlink(missing_ok=True)
  return result
 
 

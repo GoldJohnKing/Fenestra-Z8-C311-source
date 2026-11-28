@@ -53,8 +53,8 @@
     },
     {
       "path": "Z8-PORT-INVENTORY.json",
-      "bytes": 56429,
-      "sha256": "07f9618b69de65a0fc42667118e0705515d733ca92ce8739765d09109846e505"
+      "bytes": 56538,
+      "sha256": "047c65cabb69f8ae5efe938b48cb931439f29f234d30eeed1ea18ff76c0f62bd"
     },
     {
       "path": "docs/api-reference.md",
@@ -253,8 +253,8 @@
     },
     {
       "path": "host/build_wlm_native_components.py",
-      "bytes": 23049,
-      "sha256": "5395aa4f62532ae910602318108c1268cbff9ae36e6450852f0d0d1a782f42a4"
+      "bytes": 23315,
+      "sha256": "abf495fe07127b598629f1455af42869fb7451afc154ad7912d78baad86c2b59"
     },
     {
       "path": "host/build_z8_card_wav.py",
@@ -353,13 +353,13 @@
     },
     {
       "path": "host/package_wlm_native_components.py",
-      "bytes": 10555,
-      "sha256": "35df93378cebd7f5a0c22b513faff8d019692883138fd481816747a1b570eeb2"
+      "bytes": 11080,
+      "sha256": "20933f1bd55339f557c3a171d01c91e5461f70514505459f7b7078d0d98d7baf"
     },
     {
       "path": "host/package_z8_wlm_plugins.py",
-      "bytes": 3647,
-      "sha256": "5ca3bb1423a41e5048638233c90a06704096ae7d870c1d7d987e641710782286"
+      "bytes": 4030,
+      "sha256": "52913169536c2cd88b7a21770a1b15618e95e1e101dc92e4f921af4d4aec8c3f"
     },
     {
       "path": "host/platform_profiles.py",
@@ -453,8 +453,8 @@
     },
     {
       "path": "host/verify_shared_sites.py",
-      "bytes": 10162,
-      "sha256": "80eac4e7865be34bbebc46a7441a5c5eedca7e7f549cc069e90aaff41d73bde2"
+      "bytes": 10364,
+      "sha256": "6e2961607421db102f017340deb2fc9b2fb0237b4fc1cdd42fd61b7717e9dc7e"
     },
     {
       "path": "host/verify_wlm_native.py",
@@ -2343,8 +2343,8 @@
     },
     {
       "path": "tests/test_shared_sites.py",
-      "bytes": 9024,
-      "sha256": "fb36ab3a8f02aabbd28c0064dc87727b77fc61bbbcc43ce654d9af7828fa6752"
+      "bytes": 11239,
+      "sha256": "71afccb2d98efb334271816b638455a74c2c75575d43a25aa3df0e3f7a281f3c"
     },
     {
       "path": "tests/test_suite_video.c",
@@ -2390,6 +2390,11 @@
       "path": "tests/test_wlm_native_driver.c",
       "bytes": 2021,
       "sha256": "81c8004188f2930157e22e9a5039a1a6ff8c6c662d89d37e70533d72e759c6ef"
+    },
+    {
+      "path": "tests/test_wlm_packaging_chain.py",
+      "bytes": 7049,
+      "sha256": "9eab9040268cdcbfbd7a108d65e259e274cdb05563fb26d91a52dda7ba79bd15"
     },
     {
       "path": "tests/test_workbench_bridge.py",

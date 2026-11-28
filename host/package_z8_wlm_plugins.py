@@ -5,13 +5,19 @@ import argparse,hashlib,json,sys
 from pathlib import Path
 from wlm_bundle import encode_bundle,decode_bundle
 from wlm_native import compose_components
-from z8_wlm_registry import COMPONENTS,manifest
+from z8_wlm_registry import COMPONENTS
 ROOT=Path(__file__).resolve().parents[1]
 def sha(data):return hashlib.sha256(data).hexdigest()
 def build(components,frontends,output):
  c=Path(components).resolve(strict=True);f=Path(frontends).resolve(strict=True);out=Path(output).resolve()
  if out.exists()or not out.is_relative_to(ROOT/'build'):raise ValueError('new owned build directory required')
  doc=json.loads((c/'manifest.json').read_text());front=json.loads((f/'artifact-catalog.json').read_text());target=bytes.fromhex(doc['target_main_sha256']);required=int(doc['requires_id'],0)
+ # The summary must describe the packaged components, never the live registry:
+ # a components manifest without the embedded shared_sites section is stale.
+ sites=doc.get('shared_sites')
+ if not isinstance(sites,dict):raise ValueError('manifest.json lacks the shared_sites record')
+ for key in('mov_sites','routes','refinements'):
+  if key not in sites:raise ValueError('manifest.json lacks shared_sites.'+key)
  data={}
  for row in doc['components']:
   raw=(c/row['file']).read_bytes()
@@ -31,7 +37,7 @@ def build(components,frontends,output):
   expected=next(r for r in doc['selections']if r['mask']==mask)
   if sha(private)!=expected['sha256']:raise ValueError('installed WLM composition differs: '+str(mask))
   selections.append(dict(mask=mask,plugin_ids=chosen,private_plan_sha256=sha(private),private_plan_bytes=len(private),entry_addresses=meta['entries']))
- shared=manifest();report=dict(schema='fenestra.z8-wlm-plugins/v1',passed=True,target_main_sha256=target.hex(),requires_id=hex(required),components_manifest_sha256=sha((c/'manifest.json').read_bytes()),frontend_catalog_sha256=sha((f/'artifact-catalog.json').read_bytes()),plugins=rows,selections=selections,external_boot_files=False,independent_installation=True,cold_restart_required=True,physical_qualified=False,shared_sites={key:shared[key]for key in('mov_sites','routes','refinements')})
+ report=dict(schema='fenestra.z8-wlm-plugins/v1',passed=True,target_main_sha256=target.hex(),requires_id=hex(required),components_manifest_sha256=sha((c/'manifest.json').read_bytes()),frontend_catalog_sha256=sha((f/'artifact-catalog.json').read_bytes()),plugins=rows,selections=selections,external_boot_files=False,independent_installation=True,cold_restart_required=True,physical_qualified=False,shared_sites={key:sites[key]for key in('mov_sites','routes','refinements')})
  (out/'plugins.json').write_text(json.dumps(report,indent=2)+'\n');return report
 def main():
  p=argparse.ArgumentParser(description=__doc__);p.add_argument('--components',required=True);p.add_argument('--frontends',required=True);p.add_argument('--output',required=True);a=p.parse_args();r=build(a.components,a.frontends,a.output);print(json.dumps(dict(passed=r['passed'],plugins=[dict(id=x['id'],bytes=x['bytes'])for x in r['plugins']]),indent=2))
