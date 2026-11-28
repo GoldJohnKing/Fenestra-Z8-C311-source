@@ -83,8 +83,10 @@ class Z8HostTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             identify('Z 8', '3.11', 'z9-c532')
 
-    def test_upstream_model_aliases_preserved(self):
-        self.assertEqual(identify('Z 9', 'V5.32'), 'z9-c532')
+    def test_retired_z9_identity_is_rejected(self):
+        for model, version in (('Z 9', '5.32'), ('Z 9', 'V5.32'), ('Z9', 'V5.32')):
+            with self.assertRaises(ValueError):
+                identify(model, version)
         with self.assertRaises(ValueError):
             identify('ZR', '1.10')
 

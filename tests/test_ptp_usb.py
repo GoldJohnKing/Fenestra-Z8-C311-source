@@ -83,16 +83,15 @@ class UsbTests(unittest.TestCase):
         with self.assertRaises(ValueError):UsbPtp().__enter__()
         self.assertEqual(self.opcodes(),[0x1001])
         self.assertEqual(self.actions[-2:],['release_interface','dispose_resources'])
-    def test_z9_uses_its_own_model_and_version_before_session(self):
+    def test_retired_z9_identity_is_rejected_before_session(self):
         self.device.model='Z 9';self.device.version='5.32'
-        with UsbPtp(profile='z9-c532') as t:
-            self.assertEqual(t.profile,'z9-c532')
-            self.assertEqual(t.identity['model'],'Z 9')
-            self.assertEqual(t.read(0x95e0,(),64),b'hello')
-        self.assertEqual(self.opcodes(),[0x1001,0x1002,0x95e0,0x1003])
-    def test_explicit_wrong_profile_does_not_open_session(self):
-        with self.assertRaises(ValueError):UsbPtp(profile='z9-c532').__enter__()
+        with self.assertRaises(ValueError):UsbPtp().__enter__()
         self.assertEqual(self.opcodes(),[0x1001])
+        self.assertEqual(self.actions[-2:],['release_interface','dispose_resources'])
+    def test_retired_profile_name_is_rejected_without_device_io(self):
+        with self.assertRaises(ValueError):UsbPtp(profile='z9-c532')
+        self.assertEqual(self.opcodes(),[])
+        self.assertEqual(self.actions,[])
     def test_no_kernel_detach_or_close_foreign_session(self):
         self.device.kernel=True
         with self.assertRaises(RuntimeError):UsbPtp().__enter__()

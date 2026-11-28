@@ -54,7 +54,7 @@
     {
       "path": "Z8-PORT-INVENTORY.json",
       "bytes": 55694,
-      "sha256": "1d91d5ea88bdacef7d32398524cd7ec1fb47363bf3eeecf948e27cf329e1e415"
+      "sha256": "1f67b04bb170b8d0cb243ee9f1fe5f83f8ee39920eb863262cfb0b5fcd933c63"
     },
     {
       "path": "docs/api-reference.md",
@@ -158,8 +158,8 @@
     },
     {
       "path": "docs/z8-build.zh-CN.md",
-      "bytes": 4685,
-      "sha256": "18c1167c9921b9d4e4a38a718762bd1ebfe7ec37b53d0b595de2b3ec4a01f348"
+      "bytes": 4621,
+      "sha256": "96147de73503894052a51c70a885b45dc589c5285dd10331eed147f7c328d6fe"
     },
     {
       "path": "docs/z8-sdk.md",
@@ -368,8 +368,8 @@
     },
     {
       "path": "host/ptp_contract.py",
-      "bytes": 2465,
-      "sha256": "f7c18bfac48c4f271a37f9273a24d7b2811de49275b8bb2172ca4c6335ddc863"
+      "bytes": 2414,
+      "sha256": "810f9e7c7724d03aa9d4418c098fcc7526d98996fc42844d35a3f1386bbe7660"
     },
     {
       "path": "host/ptp_identity.py",
@@ -1908,8 +1908,8 @@
     },
     {
       "path": "src/platform/z8_c311_full/required-addresses.json",
-      "bytes": 159534,
-      "sha256": "828556cd9d4b317cb0578d82cb2c879579d1dc7d005d9f47149e1b7460697fd4"
+      "bytes": 133133,
+      "sha256": "09757d7598d059dfb42715797a7d99ff34e7ece1e2ef0e2e6a2a99fc3495182e"
     },
     {
       "path": "src/platform/z8_c311_full/revocation.h",
@@ -2333,8 +2333,8 @@
     },
     {
       "path": "tests/test_ptp_usb.py",
-      "bytes": 7123,
-      "sha256": "cb15d85713f0121429ca604c9775dea63a685c9b53369405cdcd2e6e422f6781"
+      "bytes": 7068,
+      "sha256": "4a732f54fc69af8ef723d59d324dc97654f9102f0b66394a282b9761f6fa51ba"
     },
     {
       "path": "tests/test_rear_color_neon.py",
@@ -2433,8 +2433,8 @@
     },
     {
       "path": "tests/test_z8_host.py",
-      "bytes": 8096,
-      "sha256": "b32dd9761958043638bd52438e0f7180111182c417d0a31f08599e2a27b4952c"
+      "bytes": 8206,
+      "sha256": "a7cb2c09bc7f25048107f94f45d7f2252417b63db1686bcca574105feb139a0c"
     },
     {
       "path": "tests/test_z8_lut_release.c",
