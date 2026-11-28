@@ -91,6 +91,11 @@ class Topology(unittest.TestCase):
 
 
 class SharedSites(unittest.TestCase):
+    def test_audit_constants(self):
+        self.assertEqual(registry.ROUTE_PURPOSE_PREFIX, 'shared native route')
+        self.assertEqual(registry.BRIDGE_EXPORT_NAMES,
+                         ('controls.video_open_hook', 'controls.video_close_hook'))
+
     def test_mov_sites(self):
         self.assertEqual(registry.MOV_OPEN, 0x40cebe3c)
         self.assertEqual(registry.MOV_CLOSE, 0x40ceef10)
@@ -127,6 +132,77 @@ class SharedSites(unittest.TestCase):
         self.assertEqual(registry.quality_owner(0x440c7b58), 'h265')
         self.assertEqual(registry.quality_owner(0x440c7b68), 'prores')
         self.assertEqual(registry.quality_owner(0x440c7b70), 'shared.quality')
+
+
+class Manifest(unittest.TestCase):
+    maxDiff = None
+
+    def test_schema_and_component_rows(self):
+        manifest = registry.manifest()
+        self.assertEqual(manifest['schema'], 'fenestra.wlm-shared-sites/v1')
+        self.assertEqual([row['id'] for row in manifest['components']],
+                         ['framing', 'prores', 'h265', 'log_colour', 'photo_tools',
+                          'shared.locale', 'shared.menu', 'shared.quality', 'shared.movie'])
+        self.assertEqual(manifest['components'], [
+            dict(id='framing', bit=1, slot='0x40910000', rank=10, controls_dir='framing'),
+            dict(id='prores', bit=2, slot='0x408e0000', rank=11, controls_dir='prores'),
+            dict(id='h265', bit=4, slot='0x408f0000', rank=12, controls_dir='h265'),
+            dict(id='log_colour', bit=8, slot='0x40900000', rank=13, controls_dir='log_colour'),
+            dict(id='photo_tools', bit=16, slot='0x40920000', rank=14, controls_dir='photo_tools'),
+            dict(id='shared.locale', bit=0, slot='0x40930000', rank=90, controls_dir='locale'),
+            dict(id='shared.menu', bit=0, slot=None, rank=0, controls_dir=None),
+            dict(id='shared.quality', bit=0, slot=None, rank=0, controls_dir=None),
+            dict(id='shared.movie', bit=0, slot='0x408d0000', rank=100, controls_dir='bridge')])
+
+    def test_bridge_section(self):
+        bridge = registry.manifest()['bridge']
+        self.assertEqual(bridge, dict(
+            owner='shared.movie',
+            order=['prores', 'h265', 'log_colour', 'framing', 'photo_tools'],
+            upstream_index=3,
+            opens=['controls.movie_open.prores', 'controls.movie_open.h265',
+                   'controls.movie_open.log_colour', 'controls.movie_open.framing',
+                   'controls.movie_open.photo_tools'],
+            closes=['controls.movie_close.prores', 'controls.movie_close.h265',
+                    'controls.movie_close.log_colour', 'controls.movie_close.framing',
+                    'controls.movie_close.photo_tools']))
+        self.assertEqual(bridge['opens'],
+                         [registry.MOVIE_OPEN_PREFIX + name for name in registry.BRIDGE_ORDER])
+        self.assertEqual(bridge['closes'],
+                         [registry.MOVIE_CLOSE_PREFIX + name for name in registry.BRIDGE_ORDER])
+
+    def test_mov_sites_and_routes(self):
+        manifest = registry.manifest()
+        self.assertEqual(manifest['mov_sites'], [
+            dict(address='0x40cebe3c', owner='shared.movie', preimage='0xf9000268',
+                 symbol='fx_wlm_video_open_hook'),
+            dict(address='0x40ceef10', owner='shared.movie', preimage='0xf81e0ff4',
+                 symbol='fx_wlm_video_close_hook')])
+        self.assertEqual(manifest['routes'], [
+            dict(address='0x403a036c', providers=['framing', 'photo_tools'], code='0x40980100'),
+            dict(address='0x4032dc64', providers=['photo_tools', 'quality'], code='0x40980100'),
+            dict(address='0x4032dd34', providers=['photo_tools', 'quality'], code='0x40980100')])
+        self.assertEqual(manifest['routes'][0],
+                         {'address': '0x403a036c', 'providers': ['framing', 'photo_tools'],
+                          'code': '0x40980100'})
+
+    def test_refinements_and_packaging(self):
+        manifest = registry.manifest()
+        self.assertEqual(manifest['refinements'], dict(
+            anamorphic=['0x40960c98', '0x40962b58', '0x409616a4', '0x407138d0'],
+            quality_owner_routing={'0x440c7b58': 'h265', '0x440c7b60': 'h265',
+                                   '0x40a20000': 'h265', '0x440c7b68': 'prores'}))
+        self.assertEqual(manifest['packaging'], {
+            'framing': ['shared.locale', 'shared.menu', 'shared.movie'],
+            'log_colour': ['shared.locale', 'shared.menu', 'shared.movie'],
+            'photo_tools': ['shared.locale', 'shared.menu', 'shared.movie'],
+            'prores': ['shared.locale', 'shared.menu', 'shared.quality', 'shared.movie'],
+            'h265': ['shared.locale', 'shared.menu', 'shared.quality', 'shared.movie']})
+        self.assertIn('shared.quality', manifest['packaging']['prores'])
+
+    def test_manifest_is_json_round_trippable(self):
+        import json
+        self.assertEqual(json.loads(json.dumps(registry.manifest())), registry.manifest())
 
 
 class GeneratedBridgeHeader(unittest.TestCase):

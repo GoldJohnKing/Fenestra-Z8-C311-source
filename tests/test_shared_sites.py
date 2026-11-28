@@ -31,7 +31,11 @@ def _movie_hooks():
 ROUTE_WINDOWS = [_window(site, registry.SHARED_VIDEO, f'shared native route {site:#x}')
                  for site, _ in registry.ROUTE_SITES]
 ROUTE_DETAIL = {'0x403a036c': {'target': '0x40980100',
-                               'providers': {'framing': '0x40910000', 'photo_tools': '0x40920000'}}}
+                               'providers': {'framing': '0x40910000', 'photo_tools': '0x40920000'}},
+                '0x4032dc64': {'target': '0x40980140',
+                               'providers': {'quality': '0x40a41090', 'photo_tools': '0x40b84000'}},
+                '0x4032dd34': {'target': '0x40980180',
+                               'providers': {'quality': '0x40a41150', 'photo_tools': '0x40b84080'}}}
 REFINEMENT_WINDOWS = [_window(site, 'framing', 'menu rows; help heading')
                        for site in registry.ANAMORPHIC_REFINEMENTS]
 QUALITY_WINDOWS = [_window(site, owner, 'NCTG 24h: tier star')
@@ -103,8 +107,10 @@ class RouteWindows(unittest.TestCase):
             audit.check_route_windows(windows, ROUTE_DETAIL)
 
     def test_an_unexpected_provider_is_rejected(self):
-        detail = {'0x403a036c': {'providers': {'framing': '0x40910000', 'photo_tools': '0x40920000',
-                                               'h265': '0x408f0000'}}}
+        detail = {key: dict(value) for key, value in ROUTE_DETAIL.items()}
+        detail['0x403a036c'] = dict(
+            target='0x40980100',
+            providers={'framing': '0x40910000', 'photo_tools': '0x40920000', 'h265': '0x408f0000'})
         with self.assertRaisesRegex(ValueError, '0x403a036c'):
             audit.check_route_windows([dict(w) for w in ROUTE_WINDOWS], detail)
 
@@ -112,6 +118,17 @@ class RouteWindows(unittest.TestCase):
         windows = [dict(w) for w in ROUTE_WINDOWS if int(w['address'], 16) != 0x4032dd34]
         with self.assertRaisesRegex(ValueError, '0x4032dd34'):
             audit.check_route_windows(windows, ROUTE_DETAIL)
+
+    def test_a_missing_providers_detail_entry_is_rejected(self):
+        detail = {key: value for key, value in ROUTE_DETAIL.items() if key != '0x4032dc64'}
+        with self.assertRaisesRegex(ValueError, '0x4032dc64'):
+            audit.check_route_windows([dict(w) for w in ROUTE_WINDOWS], detail)
+
+    def test_a_providers_detail_entry_without_providers_is_rejected(self):
+        detail = {key: dict(value) for key, value in ROUTE_DETAIL.items()}
+        detail['0x4032dd34'] = dict(target='0x40980180')
+        with self.assertRaisesRegex(ValueError, '0x4032dd34'):
+            audit.check_route_windows([dict(w) for w in ROUTE_WINDOWS], detail)
 
 
 class RefinementWindows(unittest.TestCase):

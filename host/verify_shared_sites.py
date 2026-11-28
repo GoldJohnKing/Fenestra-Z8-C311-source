@@ -13,12 +13,10 @@ import struct
 import sys
 
 from z8_native_capsule import HOOK, INSTRUCTION, decode
-from z8_wlm_registry import (ANAMORPHIC_REFINEMENTS, BITS, COMPONENTS, MOV_HOOKS, MOV_OWNER,
-                             MOVIE_CLOSE_PREFIX, MOVIE_OPEN_PREFIX, QUALITY_OWNER_ROUTING,
-                             ROUTE_SITES, SHARED_VIDEO, route_providers_allowed)
-
-ROUTE_PURPOSE = 'shared native route'
-BRIDGE_EXPORT_NAMES = ['controls.video_open_hook', 'controls.video_close_hook']
+from z8_wlm_registry import (ANAMORPHIC_REFINEMENTS, BITS, BRIDGE_EXPORT_NAMES, COMPONENTS,
+                              MOV_HOOKS, MOV_OWNER, MOVIE_CLOSE_PREFIX, MOVIE_OPEN_PREFIX,
+                              QUALITY_OWNER_ROUTING, ROUTE_PURPOSE_PREFIX, ROUTE_SITES,
+                              SHARED_VIDEO, route_providers_allowed)
 # The merged anamorphic refinements belong to the framing component; the
 # registry lists the sites, the framing owner is a recipe-level fact.
 REFINEMENT_OWNER = 'framing'
@@ -65,8 +63,9 @@ def check_route_windows(windows, routes_detail):
     """Validate shared native route windows and their provider detail.
 
     Every declared route site needs one shared.menu window whose purpose
-    names the route; every detail entry must sit on a declared site with a
-    provider subset the registry allows.
+    names the route and one providers entry in the detail; every detail
+    entry must sit on a declared site with a provider subset the registry
+    allows.
     """
     declared = dict(ROUTE_SITES)
     for site in declared:
@@ -76,12 +75,15 @@ def check_route_windows(windows, routes_detail):
         if window['owner'] != SHARED_VIDEO:
             raise ValueError(f'shared route {site:#x} is owned by {window["owner"]}, '
                              f'expected {SHARED_VIDEO}')
-        if not window['purpose'].startswith(ROUTE_PURPOSE):
+        if not window['purpose'].startswith(ROUTE_PURPOSE_PREFIX):
             raise ValueError(f'shared route {site:#x} purpose {window["purpose"]!r} differs')
+        entry = routes_detail.get(hex(site))
+        if entry is None or 'providers' not in entry:
+            raise ValueError(f'shared route site {site:#x} has no providers entry')
     for key, entry in routes_detail.items():
         route_providers_allowed(int(key, 16), frozenset(entry.get('providers', ())))
     for window in windows:
-        if window['purpose'].startswith(ROUTE_PURPOSE) and int(window['address'], 16) not in declared:
+        if window['purpose'].startswith(ROUTE_PURPOSE_PREFIX) and int(window['address'], 16) not in declared:
             raise ValueError(f'undeclared shared route window at {window["address"]}')
     return None
 
@@ -123,8 +125,9 @@ def check_bridge_exports(controls_meta):
     if bridge is None:
         raise ValueError(f'{MOV_OWNER} controls metadata is missing')
     names = [export['name'] for export in bridge['exports']]
-    if names != BRIDGE_EXPORT_NAMES:
-        raise ValueError(f'{MOV_OWNER} exports {names} instead of {BRIDGE_EXPORT_NAMES}')
+    expected = list(BRIDGE_EXPORT_NAMES)
+    if names != expected:
+        raise ValueError(f'{MOV_OWNER} exports {names} instead of {expected}')
     for component in COMPONENTS:
         entry = controls_meta.get(component)
         if entry is None:

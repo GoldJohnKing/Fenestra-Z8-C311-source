@@ -63,4 +63,6 @@ cp "$work/cube/cube_lut.wlm" "$work/portrait/portrait_video.wlm" "$work/final/FE
 (cd "$work/final/FENESTRA" && sha256sum *.wlm)
 ```
 
+构建出的 `catalog/catalog.json` 顶层带 `shared_sites` 段，记录共享点位登记与审计结果，可用 `host/verify_shared_sites.py` 独立复验。
+
 对照发布 ZIP 内的 `SHA256SUMS.txt` 校验 8 个输出：全部原生组件与发布逐字节一致；每个 WLM 的 frontend 内嵌 ELF 头的 `e_shoff`（节头表起点）字段随编译宿主平台而不同（Linux 19.1.5 为 `0x1d60`，发布工件为 `0x1ca8`），机器码逐字节一致，装载器不校验该字段。逐字节复现发布工件需 Windows x64 LLVM 19.1.5。整组发布使用上述打包后的记录合并步骤。查看[功能和安装说明](releases/wlm-current-20261126.md)。

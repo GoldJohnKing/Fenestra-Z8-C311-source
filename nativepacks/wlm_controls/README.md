@@ -45,6 +45,10 @@ recipe addresses are deployable. Each output contains controls.elf and
 controls.json with PT_LOAD spans, entry, unique exports, source hashes and
 stage rank. The generated ELF contains no imports or runtime relocations.
 
+The component topology and the provider facts come from `host/z8_wlm_registry.py`.
+The bridge build generates `movie_bridge_providers.h` from that registry. Do
+not edit that header by hand.
+
 Focused validation:
 
     .venv/Scripts/python.exe nativepacks/wlm_controls/tests/test_build.py

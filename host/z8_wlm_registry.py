@@ -9,7 +9,10 @@ DEPENDENCIES maps each owner to its exact upstream dependency; log_colour
 has none.  The shared sites below are this repository's arbitration
 decisions (movie hook delegation, route trampolines, anamorphic
 refinements, quality owner routing), not upstream-internal layering.
-manifest() arrives with a later task.
+ROUTE_PURPOSE_PREFIX reproduces the recipe composer's route purpose text
+and BRIDGE_EXPORT_NAMES the bridge export contract, so the audit reads
+them here instead of keeping its own copies.  manifest() projects the
+whole registry as plain data for build outputs.
 """
 
 COMPONENTS = ('framing', 'prores', 'h265', 'log_colour', 'photo_tools')
@@ -52,6 +55,9 @@ MOV_OWNER = 'shared.movie'
 MOV_HOOKS = (
     {'address': 0x40cebe3c, 'preimage': 0xf9000268, 'symbol': 'fx_wlm_video_open_hook'},
     {'address': 0x40ceef10, 'preimage': 0xf81e0ff4, 'symbol': 'fx_wlm_video_close_hook'})
+# The movie bridge exports exactly this name pair (movie_bridge.c); the
+# audit compares catalog controls metadata against it.
+BRIDGE_EXPORT_NAMES = ('controls.video_open_hook', 'controls.video_close_hook')
 # Declaration order is a byte-level fact: it reproduces the insertion order
 # of the routes dict in _compose_recipe_v051, which fixes detail.routes key
 # order in catalog/all-owners-recipe.json.
@@ -60,6 +66,9 @@ ROUTE_SITES = (
     (0x4032dc64, frozenset(('quality', 'photo_tools'))),
     (0x4032dd34, frozenset(('quality', 'photo_tools'))))
 ROUTE_CODE = 0x40980100
+# The recipe composer writes route window purposes as this prefix plus the
+# site address; the audit matches windows by it.
+ROUTE_PURPOSE_PREFIX = 'shared native route'
 ANAMORPHIC_REFINEMENTS = (0x40960c98, 0x40962b58, 0x409616a4, 0x407138d0)
 QUALITY_OWNER_ROUTING = {0x440c7b58: 'h265', 0x440c7b60: 'h265', 0x40a20000: 'h265',
                          0x440c7b68: 'prores'}
@@ -84,3 +93,33 @@ def route_providers_allowed(site, providers):
         raise ValueError(f'unexpected providers {sorted(frozenset(providers))} '
                          f'for shared route {site:#x}, allowed {sorted(allowed)}')
     return None
+
+
+def manifest():
+    """Project the whole registry as plain data for build outputs.
+
+    Addresses, slots and preimages render as hex strings; providers sort
+    alphabetically.  shared.menu and shared.quality own recipe windows in
+    the stock image instead of resident images, so their component rows
+    carry no slot and no controls directory.
+    """
+    rows = [dict(id=owner, bit=BITS.get(owner, 0),
+                 slot=hex(SLOTS[owner]) if owner in SLOTS else None,
+                 rank=RANKS[owner],
+                 controls_dir=CONTROLS_DIRS.get(owner, owner) if owner in SLOTS else None)
+            for owner in (*COMPONENTS, SHARED_LOCALE, SHARED_VIDEO, SHARED_QUALITY, MOV_OWNER)]
+    bridge = dict(owner=MOV_OWNER, order=list(BRIDGE_ORDER), upstream_index=BRIDGE_UPSTREAM_INDEX,
+                  opens=[MOVIE_OPEN_PREFIX + name for name in BRIDGE_ORDER],
+                  closes=[MOVIE_CLOSE_PREFIX + name for name in BRIDGE_ORDER])
+    mov_sites = [dict(address=hex(hook['address']), owner=MOV_OWNER,
+                      preimage=hex(hook['preimage']), symbol=hook['symbol'])
+                 for hook in MOV_HOOKS]
+    routes = [dict(address=hex(site), providers=sorted(providers), code=hex(ROUTE_CODE))
+              for site, providers in ROUTE_SITES]
+    refinements = dict(anamorphic=[hex(site) for site in ANAMORPHIC_REFINEMENTS],
+                       quality_owner_routing={hex(site): owner
+                                              for site, owner in QUALITY_OWNER_ROUTING.items()})
+    packaging = {name: list(shared) for name, shared in PACKAGING.items()}
+    return dict(schema='fenestra.wlm-shared-sites/v1', components=rows, bridge=bridge,
+                mov_sites=mov_sites, routes=routes, refinements=refinements,
+                packaging=packaging)

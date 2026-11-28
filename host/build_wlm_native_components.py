@@ -13,7 +13,7 @@ from wlm_bundle import decode_bundle
 from wlm_record_coalesce import coalesce_patches
 from z8_wlm_native_recipes import (BITS,COMPONENTS,compose_recipe_v051,component_windows,sha,BASE,
  apply_v051_locale,compact_v051_locales)
-from z8_wlm_registry import DEPENDENCIES,MOV_CLOSE,MOV_HOOKS,RANKS,SELECTORS,SLOTS
+from z8_wlm_registry import DEPENDENCIES,MOV_CLOSE,MOV_HOOKS,RANKS,SELECTORS,SLOTS,manifest
 from verify_shared_sites import verify_catalog
 from z8_native_capsule import (Patch,encode,decode,IMAGE,HOOK,EXEC,WRITE,INSTRUCTION,POINTER,DATA,NONE,
  V051_ARENA_PERMISSIONS,_spans_disjoint,_elf_symbol_bytes,_word_branch,
@@ -327,8 +327,13 @@ def _create_catalog(firmware,controls_root,output,*,foundation_path=FOUNDATION,p
   (output/evidence).write_bytes(evidence_bytes)
   result.update(foundation_sha256=FOUNDATION_SHA,core_build_identity=CORE_ID,locale_audit=locale_audit,
                 full_recipe=dict(file=evidence,sha256=sha(evidence_bytes)))
+ # Audit the catalog exactly as written, then embed the derived report:
+ # verify_catalog reads catalog.json back from disk before shared_sites
+ # exists in it; the field is derived data, so the rewrite only appends it.
  (output/'catalog.json').write_text(json.dumps(result,indent=2)+'\n')
- verify_catalog(output)
+ audit_report=verify_catalog(output)
+ result['shared_sites']=dict(registry=manifest(),audit=audit_report)
+ (output/'catalog.json').write_text(json.dumps(result,indent=2)+'\n')
  return result
 
 
