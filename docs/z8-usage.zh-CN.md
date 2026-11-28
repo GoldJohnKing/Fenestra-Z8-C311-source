@@ -48,6 +48,7 @@ New-Item -ItemType Directory -Path inputs -Force
 
 ```powershell
 $llvm = 'C:\Program Files\LLVM\bin'
+# build_cold_retry3.py 只存在于 cold-retry3-source 标签的检出里，先完成上一步的 clone 再执行。
 & $py -B scripts/build_cold_retry3.py --firmware inputs/Z_8_0311.bin --llvm-bin $llvm
 Get-FileHash -Algorithm SHA256 -LiteralPath build/cold-retry3/Z_8_0311.bin
 ```

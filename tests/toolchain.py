@@ -10,6 +10,11 @@ def host_compiler(*names):
     Visual Studio and the LLVM installer do not put clang on PATH, so their
     usual folders are checked too. A missing compiler is an error, not a skip:
     these fixtures execute the real C sources.
+
+    This repository pins clang 19.1.5 for its builds. gcc is a best-effort
+    fallback only: the compact single-line C style can trip gcc's
+    -Werror=misleading-indentation on call sites that pass -Werror without
+    the matching -Wno flag.
     """
     names = names or ('clang', 'gcc', 'cc')
     for name in names:

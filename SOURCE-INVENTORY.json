@@ -53,8 +53,8 @@
     },
     {
       "path": "Z8-PORT-INVENTORY.json",
-      "bytes": 55946,
-      "sha256": "c5ebb78afb0b82f2e62fe8c8cc559efd7f7228a27df0fce7835407bf5fbd9f2f"
+      "bytes": 56046,
+      "sha256": "1a84a75ae6fe05fe31a137d6e493f2dd0381a287687ad46b62493645466b3826"
     },
     {
       "path": "docs/api-reference.md",
@@ -90,6 +90,11 @@
       "path": "docs/plugins/card_wav.md",
       "bytes": 1359,
       "sha256": "af52af147de711bd3a89486d91cfa4833aff41446045626e9afaf5554e5dfce1"
+    },
+    {
+      "path": "docs/plugins/cube_lut.md",
+      "bytes": 2729,
+      "sha256": "e2f55833c761dcad2e1c39a51ffaf65ecd0a41aa4a32ced6f571a2f85eacfc03"
     },
     {
       "path": "docs/plugins/framing.md",
@@ -168,8 +173,8 @@
     },
     {
       "path": "docs/z8-usage.zh-CN.md",
-      "bytes": 11473,
-      "sha256": "d1782d5bb2202d3102a5a590fc6b0b9777d6ad25eeea157bd525d89acec1227d"
+      "bytes": 11590,
+      "sha256": "822f9a14925838cb75faa7c55625ed3b3616ff25e1f2f41fff9b3dcc1b2f9d9b"
     },
     {
       "path": "emulation/z8_core.ld",
@@ -198,8 +203,8 @@
     },
     {
       "path": "examples/native_probe/README.md",
-      "bytes": 2201,
-      "sha256": "faab41e5edf5261779cf3e48b88d9ae5e09a917a33765a81125f3f2ef3514785"
+      "bytes": 2211,
+      "sha256": "35dc73921bb51353b76d161b85a0ed1bdfea6744121f50d4a7fb28660be587e0"
     },
     {
       "path": "examples/native_probe/module.c",
@@ -1283,8 +1288,8 @@
     },
     {
       "path": "modules/photo_tools/r10/module.c",
-      "bytes": 8849,
-      "sha256": "517c3bf23c231e7196f79606444ae229684fa0ff694cefad29f2cadd98ffab45"
+      "bytes": 8848,
+      "sha256": "3db50cd35696352c7106f1594d014013859c54915bcc74e7471175b28d2b1326"
     },
     {
       "path": "modules/photo_tools/r10/precapture.c",
@@ -2363,8 +2368,8 @@
     },
     {
       "path": "tests/test_wlm_native.py",
-      "bytes": 6029,
-      "sha256": "89f83c65dcd285326ea2294454bd6259e6727ac40e037673b19217afad7f2aa6"
+      "bytes": 6022,
+      "sha256": "78526e9e52371dbac23949141e3b2d83a17ad89288476cf0a99cf6981663cb77"
     },
     {
       "path": "tests/test_wlm_native_driver.c",
@@ -2523,8 +2528,8 @@
     },
     {
       "path": "tests/toolchain.py",
-      "bytes": 1141,
-      "sha256": "ff3e45b03b94731ec5e3b49c83b906812ca87d5e6920872488d3ebf363274e3d"
+      "bytes": 1386,
+      "sha256": "d2f314d160e0ec8d1ccb2bfa719823a4758b6b4225b5693f1677e83c21a7fe21"
     },
     {
       "path": "vendor/NikonFirmwarePatch-container/LICENSE",

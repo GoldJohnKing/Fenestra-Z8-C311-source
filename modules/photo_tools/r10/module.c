@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-only
  * Loadable control surface for camera.photo.tools/v1. Native code and all file
- * I/O remain owned by the reviewed feature-suite core until reboot.
+ * I/O remain owned by the reviewed WLM feature suite until reboot.
  */
 #include "fenestra_sdk.h"
 #include "fenestra_photo_tools.h"

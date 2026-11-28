@@ -1,8 +1,9 @@
 """Exercise production C WLM native composition; original I/O is not called."""
-import hashlib,json,os,random,shutil,struct,subprocess,sys,tempfile,unittest
+import hashlib,json,os,random,struct,subprocess,sys,tempfile,unittest
 from pathlib import Path
-ROOT=Path(__file__).resolve().parents[1];sys.path.insert(0,str(ROOT/'host'))
+ROOT=Path(__file__).resolve().parents[1];sys.path.insert(0,str(ROOT/'host'));sys.path.insert(0,str(Path(__file__).resolve().parent))
 import wlm_native as w
+from toolchain import host_compiler
 from z8_native_capsule import Patch,encode,decode,IMAGE,HOOK,EXEC,WRITE,POINTER,DATA,STOCK_SHA256
 TARGET=bytes.fromhex(STOCK_SHA256);REQUIRED=0x81947c592af69a37
 
@@ -11,7 +12,7 @@ class NativeTests(unittest.TestCase):
  def setUpClass(cls):
   (ROOT/'build').mkdir(exist_ok=True)
   cls.temp=tempfile.TemporaryDirectory(prefix='wlm-native-test-',dir=ROOT/'build');cls.folder=Path(cls.temp.name);cls.exe=cls.folder/('driver.exe' if os.name=='nt' else 'driver')
-  clang=shutil.which('clang') or 'C:/Program Files/Microsoft Visual Studio/2022/Community/VC/Tools/Llvm/x64/bin/clang.exe'
+  clang=host_compiler('clang')
   command=[clang,'-std=c11','-O1','-Wall','-Wextra','-Werror','-Wconversion','-Wshadow','-Wno-misleading-indentation','-I'+str(ROOT/'include'),*[str(ROOT/f)for f in ('tests/test_wlm_native_driver.c','src/wlm_native.c','src/memory.c','src/sha256.c')],'-o',str(cls.exe)]
   subprocess.run(command,check=True,capture_output=True,timeout=45)
  @classmethod
