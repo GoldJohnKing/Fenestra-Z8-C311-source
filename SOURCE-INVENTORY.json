@@ -53,8 +53,8 @@
     },
     {
       "path": "Z8-PORT-INVENTORY.json",
-      "bytes": 55694,
-      "sha256": "1f67b04bb170b8d0cb243ee9f1fe5f83f8ee39920eb863262cfb0b5fcd933c63"
+      "bytes": 55496,
+      "sha256": "d522506c24a8720c7e22b9c28f12083e790a70dcf36d491c5afe3f15dceafba2"
     },
     {
       "path": "docs/api-reference.md",
@@ -652,11 +652,6 @@
       "sha256": "583f2f9d5e23ad3792fcc3e214ca7b8711ae8eba78d211e039454fad64b68775"
     },
     {
-      "path": "include/fenestra_debug.h",
-      "bytes": 1794,
-      "sha256": "8481b0d0bd29e16e438564881bc92a71147b3012efdb21a74d7005c359f3a95a"
-    },
-    {
       "path": "include/fenestra_demo.h",
       "bytes": 1163,
       "sha256": "ab91b129687231db8e82967b3ab832abf685da2f6d7c59203e931c1e7d30230f"
@@ -978,8 +973,8 @@
     },
     {
       "path": "include/fenestra_ptp.h",
-      "bytes": 3471,
-      "sha256": "3937c4ae286ed8f30493ae376edb1a2838e1a64a75ab49d4bf809bbf0c4a96ec"
+      "bytes": 3398,
+      "sha256": "633dfa7d395a00858ff86dedd8b09b5a830b92b7febce025ed0f28f453ab3693"
     },
     {
       "path": "include/fenestra_records.h",
@@ -1115,11 +1110,6 @@
       "path": "include/fenestra_ui_document.h",
       "bytes": 1338,
       "sha256": "77161cf6deadc4125dd54f5990c200e23e4d0efbd8db1ce05906fcf7793324e0"
-    },
-    {
-      "path": "include/fenestra_usb.h",
-      "bytes": 1508,
-      "sha256": "bec491e12984b3bbe0a995f88cbc5f9c72e63e7c0520776e2133c93417fbfb02"
     },
     {
       "path": "include/fenestra_video_configuration.h",
