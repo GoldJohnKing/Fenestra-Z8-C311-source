@@ -488,6 +488,7 @@
     "tests/test_z8_debug_gui.py": "1cd299077b3f3384e3003ac3367b267b9c42b5ebb11961efb71b35b91e8f920f",
     "tests/test_z8_diag_emulation.py": "0ec9dd5e0945812879db0380d9121311547951551dd823e5cfc738264d44e6fc",
     "tests/test_z8_frozen_stage.c": "8fc01d45b938a2018bba31bfe0aa6c44521807f0018913cc014a17dff7b4e466",
+    "tests/test_z8_full_lifecycle.py": "815349e034c7c6093466173b13b9838180a557475f1ee163c0f3af8b7e7df558",
     "tests/test_z8_host.py": "a7cb2c09bc7f25048107f94f45d7f2252417b63db1686bcca574105feb139a0c",
     "tests/test_z8_lut_release.c": "93360d4b747de90b858a936cf39b0c4031cf517ad9e8de49cb0f7a2e3432b59d",
     "tests/test_z8_lut_release.py": "b63c9fbe81690cc2402a058b68cd92f7fefbff82056b42a8ea5c70dd7b6d4a2b",
