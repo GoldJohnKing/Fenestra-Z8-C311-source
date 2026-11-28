@@ -4,7 +4,10 @@ import os,shutil,subprocess,unittest
 ROOT=Path(__file__).resolve().parents[1]
 class PowerDiagnosticTests(unittest.TestCase):
     def test_actual_c311_backend_and_portable_protocol(self):
-        headers = ROOT / os.environ.get('FX_Z8_BUILD', 'build/local-native-core')
+        build=os.environ.get('FX_Z8_BUILD')
+        if not build:
+            self.skipTest('requires FX_Z8_BUILD set to a locally compiled Z8 core build directory')
+        headers = ROOT / build
         if not (headers / 'z8_full_bindings.h').is_file():
             self.skipTest('requires headers from a locally compiled Z8 core')
         compiler=shutil.which('clang') or shutil.which('gcc')

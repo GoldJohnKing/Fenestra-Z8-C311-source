@@ -25,7 +25,9 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT/'host'))
 from z8_ui_profile import get_profile, INIT_FILE, INIT_RAM, INIT_BYTES, read_original
 
-BUILD = ROOT/Path(os.environ.get('FX_Z8_BUILD', os.environ.get('Z8_FULL_BUILD', 'build/z8-full-compile-4')))
+# The full lifecycle tests are an explicit opt-in: without FX_Z8_BUILD they
+# skip, so a leftover or half-deleted build directory can never enable them.
+BUILD = ROOT/Path(os.environ['FX_Z8_BUILD']) if 'FX_Z8_BUILD' in os.environ else None
 ORIGINAL = ROOT/Path(os.environ.get('Z8_ORIGINAL_MAIN', 'inputs/z8-c311-main.bin'))
 MANIFEST = ROOT/'src/platform/z8_c311_full/required-addresses.json'
 
@@ -252,6 +254,8 @@ class FullMachine(BaseMachine):
 class FullLifecycleTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
+        if BUILD is None:
+            raise unittest.SkipTest('requires FX_Z8_BUILD set to a compiled complete Z8 core build directory')
         if not (BUILD/'build.json').is_file() or not ORIGINAL.is_file():
             raise unittest.SkipTest('complete Z8 compiled core and original UI data fixtures are required')
 

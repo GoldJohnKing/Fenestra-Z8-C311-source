@@ -56,6 +56,6 @@ All outputs remain experimental, unqualified for physical hardware, and flashabl
 
 After building build/z8-diag-compile-v2, run:
 
-    python -B tests/test_z8_diag_emulation.py
+    Z8_DIAG_BUILD=build/z8-diag-compile-v2 python -B tests/test_z8_diag_emulation.py
 
-Set Z8_DIAG_BUILD to select another local build directory. The tests read ELF symbols and the compiled metadata array for owner layouts; they execute the compiled diagnostic A64 core in Unicorn. Native allocation, task creation/resume/delay, original dispatcher and PTP transfer functions are explicit boundary fixtures. Tests cover clone/publication, startup/shutdown ordering and failures, unchanged stock page bytes, deferred enabling and the bounded FXP2 status/echo/identity path. The emulation.json result records the tested code hash and the unmodeled hardware scope. No original Nikon function body, full-system boot or physical USB device is executed.
+Set Z8_DIAG_BUILD to the local build directory; the tests skip unless this variable is set. The tests read ELF symbols and the compiled metadata array for owner layouts; they execute the compiled diagnostic A64 core in Unicorn. Native allocation, task creation/resume/delay, original dispatcher and PTP transfer functions are explicit boundary fixtures. Tests cover clone/publication, startup/shutdown ordering and failures, unchanged stock page bytes, deferred enabling and the bounded FXP2 status/echo/identity path. The emulation.json result records the tested code hash and the unmodeled hardware scope. No original Nikon function body, full-system boot or physical USB device is executed.

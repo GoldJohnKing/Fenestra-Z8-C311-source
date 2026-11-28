@@ -2,6 +2,7 @@
 import copy
 import hashlib
 import json
+import os
 from pathlib import Path
 import struct
 import sys
@@ -14,7 +15,12 @@ from z8_wlm_native_recipes import OwnedWindow
 class ComponentInputs(unittest.TestCase):
  @classmethod
  def setUpClass(cls):
-  cls.directory=ROOT/'build/native-wlm-controls-20261106/final/components/prores'
+  # Native component tests are an explicit opt-in: without Z8_WLM_BUILD they
+  # skip, so a leftover or half-deleted build directory can never enable them.
+  components=os.environ.get('Z8_WLM_BUILD')
+  if not components:
+   raise unittest.SkipTest('requires Z8_WLM_BUILD set to the local native WLM components directory')
+  cls.directory=ROOT/Path(components)/'prores'
   if not (cls.directory/'controls.elf').is_file():
    raise unittest.SkipTest('local native components have not been built')
   cls.blob=(cls.directory/'controls.elf').read_bytes();cls.metadata=json.loads((cls.directory/'controls.json').read_text())

@@ -54,7 +54,7 @@
     {
       "path": "Z8-PORT-INVENTORY.json",
       "bytes": 55917,
-      "sha256": "aa6585e945eda8fe4989e80ca7fb4ac89388d829435ffc459f79eeadba22a793"
+      "sha256": "ad3b4acfd1cde0173dc01d52b1b4b510b7fb558591a3aa0bdeba06e350988860"
     },
     {
       "path": "docs/api-reference.md",
@@ -1733,8 +1733,8 @@
     },
     {
       "path": "src/platform/z8_c311/README.md",
-      "bytes": 7655,
-      "sha256": "cbb8a26032f811c02efcab150ed73273c9795c5b110784edc5798421ad56fa59"
+      "bytes": 7727,
+      "sha256": "e185a5b7cf55544750df7078077ed441de16c70371659503b773b385a06dc280"
     },
     {
       "path": "src/platform/z8_c311/bindings.example.json",
@@ -2423,8 +2423,8 @@
     },
     {
       "path": "tests/test_z8_diag_emulation.py",
-      "bytes": 22319,
-      "sha256": "0ec9dd5e0945812879db0380d9121311547951551dd823e5cfc738264d44e6fc"
+      "bytes": 22566,
+      "sha256": "cb1320125db434edb6a2c397b67b57461b5d086fa4938d9b53a7c623ca167975"
     },
     {
       "path": "tests/test_z8_frozen_stage.c",
@@ -2433,8 +2433,8 @@
     },
     {
       "path": "tests/test_z8_full_lifecycle.py",
-      "bytes": 47310,
-      "sha256": "ceba642ec99336db0f7ddc79fcc5a2cd5b209afafbfcb9a1c9a6dbb74dfa9255"
+      "bytes": 47577,
+      "sha256": "65f515f18311f47fd4588b90537d957f530af3ca8af6ea76b318f1dea53fe8a2"
     },
     {
       "path": "tests/test_z8_host.py",
@@ -2478,8 +2478,8 @@
     },
     {
       "path": "tests/test_z8_power_diagnostic.py",
-      "bytes": 2898,
-      "sha256": "b554ef4194d694c668a753f197d0440a1766ccab4731720166b233bac24e5dff"
+      "bytes": 3013,
+      "sha256": "96786c147ad89cb435c35aadab336b215bc906e916084125a48b6d209fbdc25a"
     },
     {
       "path": "tests/test_z8_required_addresses.py",
@@ -2513,8 +2513,8 @@
     },
     {
       "path": "tests/test_z8_wlm_native_component_inputs.py",
-      "bytes": 3610,
-      "sha256": "a5529f9cf6b2de905b60d9a27f26d3fd09bda2ab5778ffe7093be7ada85aeab4"
+      "bytes": 3907,
+      "sha256": "aa45dcc47ff5b5fd594a7615dd284b6ef358d5b6b35b08679b82050e8f20102c"
     },
     {
       "path": "tests/test_z8_wlm_native_recipes.py",

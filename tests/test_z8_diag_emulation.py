@@ -18,7 +18,9 @@ from unicorn.arm64_const import (UC_ARM64_REG_PC, UC_ARM64_REG_SP, UC_ARM64_REG_
     UC_ARM64_REG_X1, UC_ARM64_REG_X2, UC_ARM64_REG_X3, UC_ARM64_REG_X4, UC_ARM64_REG_X30)
 
 ROOT = Path(__file__).resolve().parents[1]
-BUILD = ROOT/Path(os.environ.get('Z8_DIAG_BUILD', 'build/z8-diag-compile-v2'))
+# The diagnostic core tests are an explicit opt-in: without Z8_DIAG_BUILD they
+# skip, so a leftover or half-deleted build directory can never enable them.
+BUILD = ROOT/Path(os.environ['Z8_DIAG_BUILD']) if 'Z8_DIAG_BUILD' in os.environ else None
 REGS = (UC_ARM64_REG_X0, UC_ARM64_REG_X1, UC_ARM64_REG_X2, UC_ARM64_REG_X3, UC_ARM64_REG_X4)
 META_FIELDS = ('magic', 'version', 'state_bytes', 'magic_offset', 'phase_offset',
                'ready_offset', 'shutdown_offset', 'error_offset', 'worker_running_offset',
@@ -289,7 +291,8 @@ class Machine:
         return self.sent[-1]
 
 
-@unittest.skipUnless((BUILD / 'build.json').is_file(), 'requires a locally compiled diagnostic core')
+@unittest.skipUnless(BUILD is not None and (BUILD / 'build.json').is_file(),
+                     'requires Z8_DIAG_BUILD set to a locally compiled diagnostic core build directory')
 class Z8DiagInstructionTests(unittest.TestCase):
     def test_prepare_clone_original_once_and_deferred_worker_enable(self):
         m = Machine(); result = m.event('startup_complete')
