@@ -119,7 +119,7 @@
     "host/z8_ui_profile.py": "3e2a3e0f47bd4f98b379b1a8b0ef68301735f1da404b2d2f658242bb68f7f703",
     "host/z8_wlm_native_recipes.py": "06071974b9ac8e2963b9b189b8752992c8aa3cd08ef3b33420b7ea3278839605",
     "host/z8_wlm_photo_v051.py": "22694611c584f4e0eaba61d10ef080fe9794bd401b2d602f0aadbf309e010f90",
-    "host/z8_wlm_registry.py": "1015f9d06d844ce93137e065f3a7e0a33b5e974ca7b2c941c7b0d853681e8cdd",
+    "host/z8_wlm_registry.py": "e461630aba6998411b8bd1b713a30dcd15822d28c810e662a8683e2ff0cb86f1",
     "host/z8_wlm_v051_locale.py": "ffb44a4d5fd5c5c03f8ae0fcb121de51a5e56fcffa463d78e2d12bcdc37a0c8a",
     "host/z8_wlm_v051_validation.py": "e10e1bf984702ae306dfffe50ecc761c5163bf6909e7e1fac8488c8a0317eeaa",
     "include/fenestra.h": "b9404d88f77467ca36610443458b6a09d45d8edf1f7572a766c112531f344a6f",

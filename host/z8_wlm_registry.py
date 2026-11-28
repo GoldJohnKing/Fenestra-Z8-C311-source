@@ -102,6 +102,11 @@ def manifest():
     alphabetically.  shared.menu and shared.quality own recipe windows in
     the stock image instead of resident images, so their component rows
     carry no slot and no controls directory.
+
+    Each routes[].code value is the shared route-trampoline base address
+    (ROUTE_CODE), not that site's own code address: the three trampolines
+    sit at this base and at +0x40 and +0x80 from it, per-site offsets
+    chosen by the recipe composer, not this registry.
     """
     rows = [dict(id=owner, bit=BITS.get(owner, 0),
                  slot=hex(SLOTS[owner]) if owner in SLOTS else None,
