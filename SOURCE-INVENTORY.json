@@ -53,8 +53,8 @@
     },
     {
       "path": "Z8-PORT-INVENTORY.json",
-      "bytes": 56224,
-      "sha256": "31419bb14ccdb546a2276a00e0b8250e8ea6dbb1d55cd2f1c8484b49e1b9a95d"
+      "bytes": 56429,
+      "sha256": "41314caadf79e074d994907269a41cfba2fcfe134d50e6c8b84c732fbe2c40f3"
     },
     {
       "path": "docs/api-reference.md",
@@ -253,8 +253,8 @@
     },
     {
       "path": "host/build_wlm_native_components.py",
-      "bytes": 22597,
-      "sha256": "48a6559c4deed312bb8e3ebfe583bfb12814ac8ca3fb0211537fb2ce7b43228f"
+      "bytes": 22668,
+      "sha256": "86b2268c8093d577af9b24f2ddff02e04b7ad81f8a1a48bd6e458bd82bf22c4e"
     },
     {
       "path": "host/build_z8_card_wav.py",
@@ -450,6 +450,11 @@
       "path": "host/verify_platform_build.py",
       "bytes": 645,
       "sha256": "b61ee4a289a899164b657e2e2f4dd373ac42cb1aa2fe7d66f252e1a019eb9eb4"
+    },
+    {
+      "path": "host/verify_shared_sites.py",
+      "bytes": 9948,
+      "sha256": "3db6790ff48350765082d960c169e3a289bf203f8e220a1770792635e5088fa4"
     },
     {
       "path": "host/verify_wlm_native.py",
@@ -2335,6 +2340,11 @@
       "path": "tests/test_rear_color_neon.py",
       "bytes": 7202,
       "sha256": "f93f0bdbfb059f0c3f47afb1414f3a9aa88a43e393a315f29f2802471c7d3850"
+    },
+    {
+      "path": "tests/test_shared_sites.py",
+      "bytes": 7987,
+      "sha256": "517f376aebdd558a48b05f7cf910eda692e406fecd55596cbe9a56698003ba79"
     },
     {
       "path": "tests/test_suite_video.c",

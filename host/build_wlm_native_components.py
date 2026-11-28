@@ -14,6 +14,7 @@ from wlm_record_coalesce import coalesce_patches
 from z8_wlm_native_recipes import (BITS,COMPONENTS,compose_recipe_v051,component_windows,sha,BASE,
  apply_v051_locale,compact_v051_locales)
 from z8_wlm_registry import DEPENDENCIES,MOV_CLOSE,MOV_HOOKS,RANKS,SELECTORS,SLOTS
+from verify_shared_sites import verify_catalog
 from z8_native_capsule import (Patch,encode,decode,IMAGE,HOOK,EXEC,WRITE,INSTRUCTION,POINTER,DATA,NONE,
  V051_ARENA_PERMISSIONS,_spans_disjoint,_elf_symbol_bytes,_word_branch,
  derive_native_text,native_resource_supplements)
@@ -327,6 +328,7 @@ def _create_catalog(firmware,controls_root,output,*,foundation_path=FOUNDATION,p
   result.update(foundation_sha256=FOUNDATION_SHA,core_build_identity=CORE_ID,locale_audit=locale_audit,
                 full_recipe=dict(file=evidence,sha256=sha(evidence_bytes)))
  (output/'catalog.json').write_text(json.dumps(result,indent=2)+'\n')
+ verify_catalog(output)
  return result
 
 
