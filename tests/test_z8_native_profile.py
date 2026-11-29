@@ -4,7 +4,6 @@ import copy
 import hashlib
 import json
 import os
-import shutil
 import subprocess
 import sys
 import tempfile
@@ -13,6 +12,7 @@ from unittest import mock
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/'host'))
 import z8_native_profile as profile
+from toolchain import host_compiler
 
 class NativeProfileTests(unittest.TestCase):
     def setUp(self):
@@ -79,11 +79,7 @@ class NativeProfileTests(unittest.TestCase):
             with mock.patch.object(profile,'application_from_bytes',return_value=(self.image,{'input_kind':'application'})),self.assertRaises(ValueError):
                 profile.create(original,ROOT/'dist/not-a-profile-output',self.functions)
     def test_generated_c_arrays_compile_against_the_real_helper(self):
-        cc=shutil.which('clang') or shutil.which('gcc')
-        if not cc:
-            candidate=Path('C:/Program Files/Microsoft Visual Studio/2022/Community/VC/Tools/Llvm/x64/bin/clang.exe')
-            if candidate.is_file():cc=str(candidate)
-        if not cc:raise RuntimeError('Clang or GCC required')
+        cc=host_compiler()
         with tempfile.TemporaryDirectory(prefix='native-profile-c-',dir=ROOT/'build') as name:
             work=Path(name).resolve();self.assertTrue(work.is_relative_to(ROOT/'build'))
             doc=self.build();(work/'profile.h').write_text(profile.render_c(doc,'fixture_profile'))

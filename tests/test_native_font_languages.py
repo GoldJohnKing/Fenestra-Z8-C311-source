@@ -5,12 +5,11 @@ import shutil
 import subprocess
 import tempfile
 import unittest
+from toolchain import host_compiler
 ROOT=Path(__file__).resolve().parents[1]
 class NativeFontLanguageTests(unittest.TestCase):
     def test_dynamic_locale_banks(self):
-        local=Path('C:/Program Files/Microsoft Visual Studio/2022/Community/VC/Tools/Llvm/x64/bin/clang.exe')
-        compiler=str(local) if local.is_file() else shutil.which('clang') or shutil.which('gcc')
-        if not compiler:raise RuntimeError('Clang or GCC required for real shared C text-bank tests')
+        compiler=host_compiler()
         base=ROOT/'build';base.mkdir(exist_ok=True);folder=Path(tempfile.mkdtemp(prefix='font-language-',dir=base))
         self.addCleanup(shutil.rmtree, folder, ignore_errors=True)
         binary=folder/'font-language-test.exe'

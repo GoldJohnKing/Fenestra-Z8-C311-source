@@ -13,7 +13,7 @@ Unit tests cover patch round trips, input identity, truncation, overlapping and 
 
 ## Host compiler requirement
 
-The suite prints `OK` only when a host `clang` is on `PATH`. Twenty-four test modules compile C with `-Werror`, and twenty-three of them prefer clang. The Linux agent test prefers gcc and passes with either compiler. Thirteen of the clang-preferring modules fall back to gcc when clang is missing; the fallback is best-effort. In a shell without clang, eight modules fail. Three of the eight take the gcc fallback and fail under it: gcc 15 rejects the compact single-line C style with `-Werror=misleading-indentation`. The other five have no gcc fallback. Two of them raise a missing-compiler error. The other three try the Windows clang path, which does not exist on Linux. Seven of the eight compile inside their test methods and fail during the test. Only `tests/test_wlm_native.py` fails in class-level setup, before any test method runs.
+The suite prints `OK` only when a host `clang` is on `PATH`. The test modules that compile C fixtures all resolve their compiler through `tests/toolchain.py:host_compiler`: clang first, then a best-effort gcc fallback, and a missing compiler is an error, not a skip. The Linux agent test calls `host_compiler('gcc', 'clang')` to keep its gcc preference. Under the gcc fallback, modules whose fixtures use the compact single-line C style can fail: gcc 15 rejects that style with `-Werror=misleading-indentation`. Only `tests/test_wlm_native.py` fails in class-level setup, before any test method runs; the other failures happen inside their test methods.
 
 Put a host clang on `PATH` and run the suite with no other setup:
 
@@ -24,14 +24,14 @@ PATH=/path/to/llvm/bin:$PATH python -B -m unittest discover -s tests
 The repository's pinned toolchain is LLVM 19.1.5. Download it from the [LLVM 19.1.5 release page](https://github.com/llvm/llvm-project/releases/tag/llvmorg-19.1.5). On the current tree the run ends with:
 
 ```
-Ran 329 tests
+Ran 350 tests
 
 OK (skipped=18)
 ```
 
 No environment variable and no fixture is required for this verdict. The 18 skips are the unset build-fixture gates plus the Windows-only PTP contract tests. Set the variables in Build-fixture gates to run those families.
 
-A run without clang on `PATH` keeps its current behavior. It prints `Ran 321 tests` and `FAILED (failures=4, errors=11, skipped=18)`. The class-level setup error of `tests/test_wlm_native.py` removes its eight methods from the count. That is why the two totals differ by eight. Both counts are snapshots. They change when tests are added or removed.
+A run without clang on `PATH` now follows the shared `host_compiler` policy: every module that compiles a C fixture reports the missing compiler as an error instead of a fallback, and the gcc fallback modules fail under gcc. A current snapshot without clang prints `Ran 342 tests` and `FAILED (failures=12, errors=2, skipped=18)`. The class-level setup error of `tests/test_wlm_native.py` removes its eight methods from the count. That is why the two totals differ by eight. Both counts are snapshots. They change when tests are added or removed.
 
 ## Build-fixture gates
 

@@ -1,14 +1,14 @@
 """Compile actual WLM compound parser, module parser and cold inventory code."""
 import os
 from pathlib import Path
-import shutil
 import subprocess
 import tempfile
 import unittest
+from toolchain import host_compiler
 ROOT=Path(__file__).resolve().parents[1]
 class WlmBundleTests(unittest.TestCase):
     def test_production_bundle_and_frozen_frontend(self):
-        cc=shutil.which('clang') or 'C:/Program Files/Microsoft Visual Studio/2022/Community/VC/Tools/Llvm/x64/bin/clang.exe'
+        cc=host_compiler()
         with tempfile.TemporaryDirectory(prefix='wlm-bundle-',dir=ROOT/'build') as folder:
             exe=Path(folder)/('probe.exe' if os.name=='nt' else 'probe')
             sources=['tests/test_wlm_bundle.c','src/wlm_bundle.c','src/module.c','src/services.c','src/sha256.c','src/memory.c']
@@ -20,7 +20,7 @@ class WlmBundleTests(unittest.TestCase):
             self.assertEqual(ran.returncode,0,ran.stdout+ran.stderr)
             self.assertIn('PASS:',ran.stdout)
     def test_actual_z8_frozen_stage_does_not_reopen_card(self):
-        cc=shutil.which('clang') or 'C:/Program Files/Microsoft Visual Studio/2022/Community/VC/Tools/Llvm/x64/bin/clang.exe'
+        cc=host_compiler()
         with tempfile.TemporaryDirectory(prefix='wlm-stage-',dir=ROOT/'build') as folder:
             folder=Path(folder)
             # Exact stock MAIN identity; no physical IO/address stubs are used as
@@ -37,7 +37,7 @@ class WlmBundleTests(unittest.TestCase):
             self.assertEqual(ran.returncode,0,ran.stdout+ran.stderr)
             self.assertIn('PASS: actual frozen Z8 stage',ran.stdout)
     def test_manager_warm_resume_keeps_frozen_current(self):
-        cc=shutil.which('clang') or 'C:/Program Files/Microsoft Visual Studio/2022/Community/VC/Tools/Llvm/x64/bin/clang.exe'
+        cc=host_compiler()
         with tempfile.TemporaryDirectory(prefix='wlm-manager-',dir=ROOT/'build') as folder:
             exe=Path(folder)/('manager.exe' if os.name=='nt' else 'manager')
             sources=['tests/test_wlm_manager_resume.c','src/module_manager.c','src/wlm_bundle.c','src/module.c','src/services.c','src/sha256.c','src/memory.c']
@@ -49,7 +49,7 @@ class WlmBundleTests(unittest.TestCase):
             self.assertEqual(ran.returncode,0,ran.stdout+ran.stderr)
             self.assertIn('PASS: actual manager warm Resume',ran.stdout)
     def test_exact_production_module_read_full_capacity(self):
-        cc=shutil.which('clang') or 'C:/Program Files/Microsoft Visual Studio/2022/Community/VC/Tools/Llvm/x64/bin/clang.exe'
+        cc=host_compiler()
         production=(ROOT/'src/platform/z8_c311_full/menu.c').read_text()
         end=production.index('} Directory;')+len('} Directory;')
         directory=production[production.rfind('typedef struct {',0,end):end]

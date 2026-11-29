@@ -5,6 +5,7 @@ import shutil
 import subprocess
 import tempfile
 import unittest
+from toolchain import host_compiler
 ROOT=Path(__file__).resolve().parents[1]
 
 
@@ -14,8 +15,7 @@ class PtpTests(unittest.TestCase):
         folder=Path(tempfile.mkdtemp(prefix='ptp-protocol-',dir=base))
         self.addCleanup(shutil.rmtree, folder, ignore_errors=True)
         binary=folder/'ptp-test.exe'
-        compiler=shutil.which('clang') or shutil.which('gcc')
-        if not compiler:raise RuntimeError('Clang or GCC is required for the real protocol fixture')
+        compiler=host_compiler()
         command=[compiler,'-std=c11','-Wall','-Wextra','-Werror','-Wconversion',
                  '-Wshadow','-I','include','src/ptp.c','src/memory.c','tests/test_ptp.c','-o',str(binary)]
         built=subprocess.run(command,cwd=ROOT,capture_output=True,text=True)

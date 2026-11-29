@@ -1,14 +1,11 @@
 """Run the real framing provider and module against an explicit synthetic backend."""
 from pathlib import Path
 import os,shutil,subprocess,tempfile,unittest
+from toolchain import host_compiler
 ROOT=Path(__file__).resolve().parents[1]
 class FramingTests(unittest.TestCase):
     def test_actual_provider_and_async_module(self):
-        cc=shutil.which('clang') or shutil.which('gcc')
-        if not cc:
-            candidate=Path('C:/Program Files/Microsoft Visual Studio/2022/Community/VC/Tools/Llvm/x64/bin/clang.exe')
-            if candidate.is_file():cc=str(candidate)
-        if not cc:raise RuntimeError('Clang or GCC required')
+        cc=host_compiler()
         with tempfile.TemporaryDirectory(prefix='fenestra-framing-',dir=ROOT/'build') as folder:
             exe=Path(folder)/('probe.exe' if os.name=='nt' else 'probe')
             result=subprocess.run([cc,'-std=c11','-O1','-Wall','-Wextra','-Werror','-I'+str(ROOT/'include'),

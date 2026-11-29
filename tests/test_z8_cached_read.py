@@ -1,18 +1,14 @@
 """Compile the actual Z8 read adapter with a noncoherent DMA/cache fixture."""
 from pathlib import Path
 import os
-import shutil
 import subprocess
 import tempfile
 import unittest
+from toolchain import host_compiler
 ROOT=Path(__file__).resolve().parents[1]
 class Z8CachedReadTests(unittest.TestCase):
     def test_noncoherent_dma_and_cleanup(self):
-        cc=shutil.which('clang') or shutil.which('gcc')
-        if not cc:
-            p=Path('C:/Program Files/Microsoft Visual Studio/2022/Community/VC/Tools/Llvm/x64/bin/clang.exe')
-            if p.is_file():cc=str(p)
-        if not cc:raise RuntimeError('Clang or GCC required')
+        cc=host_compiler()
         with tempfile.TemporaryDirectory(prefix='fenestra-z8-read-') as d:
             d=Path(d)
             (d/'z8_full_bindings.h').write_text(

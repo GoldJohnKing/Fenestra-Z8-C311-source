@@ -3,21 +3,15 @@ No firmware files, native toolchain downloads, WSL or physical camera needed.
 """
 import os
 from pathlib import Path
-import shutil
 import subprocess
 import tempfile
 import unittest
+from toolchain import host_compiler
 ROOT = Path(__file__).resolve().parents[1]
 
 class CapsuleTests(unittest.TestCase):
     def compile_and_run(self, name, sources, flags=()):
-        compiler = shutil.which('clang') or shutil.which('cc')
-        if not compiler and os.name == 'nt':
-            fallback = Path('C:/Program Files/Microsoft Visual Studio/2022/Community/VC/Tools/Llvm/x64/bin/clang.exe')
-            if fallback.is_file():
-                compiler = str(fallback)
-        if not compiler:
-            self.skipTest('native C compiler unavailable')
+        compiler = host_compiler('clang', 'cc')
         (ROOT/'build').mkdir(exist_ok=True)
         with tempfile.TemporaryDirectory(prefix='capsule-ci-', dir=ROOT/'build') as folder:
             executable = Path(folder)/(name+'.exe' if os.name == 'nt' else name)

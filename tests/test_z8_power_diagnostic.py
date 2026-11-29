@@ -1,6 +1,7 @@
 """Diagnostic policy/backend tests; synthetic native boundaries, no camera access."""
 from pathlib import Path
 import os,shutil,subprocess,unittest
+from toolchain import host_compiler
 ROOT=Path(__file__).resolve().parents[1]
 class PowerDiagnosticTests(unittest.TestCase):
     def test_actual_c311_backend_and_portable_protocol(self):
@@ -10,11 +11,7 @@ class PowerDiagnosticTests(unittest.TestCase):
         headers = ROOT / build
         if not (headers / 'z8_full_bindings.h').is_file():
             self.skipTest('FX_Z8_BUILD is set to '+build+' but z8_full_bindings.h is missing')
-        compiler=shutil.which('clang') or shutil.which('gcc')
-        if not compiler:
-            candidate=Path('C:/Program Files/Microsoft Visual Studio/2022/Community/VC/Tools/Llvm/x64/bin/clang.exe')
-            if candidate.is_file():compiler=str(candidate)
-        if not compiler:raise RuntimeError('Clang or GCC required')
+        compiler=host_compiler()
         folder=Path(os.environ.get('FX_Z8_DIAGNOSTIC_TEST_OUTPUT', str(ROOT/'build/resume-progress-20261107/unittest')))
         folder.mkdir(parents=True,exist_ok=True)
         output=folder/('diagnostic.exe' if os.name=='nt' else 'diagnostic')

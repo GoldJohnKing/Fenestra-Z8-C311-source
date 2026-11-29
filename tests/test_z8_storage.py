@@ -1,18 +1,14 @@
 """Compile and run the real storage/journal code with explicit filesystem fixtures."""
 from pathlib import Path
 import os
-import shutil
 import subprocess
 import tempfile
 import unittest
+from toolchain import host_compiler
 ROOT=Path(__file__).resolve().parents[1]
 class Z8StorageTests(unittest.TestCase):
     def test_compiled_volume_selection_and_journal_ownership(self):
-        compiler=shutil.which('clang') or shutil.which('gcc')
-        if not compiler:
-            candidate=Path('C:/Program Files/Microsoft Visual Studio/2022/Community/VC/Tools/Llvm/x64/bin/clang.exe')
-            if candidate.is_file():compiler=str(candidate)
-        if not compiler:raise RuntimeError('Clang or GCC required for compiled storage fixture')
+        compiler=host_compiler()
         with tempfile.TemporaryDirectory(prefix='fenestra-z8-storage-') as directory:
             output=Path(directory)/('storage.exe' if os.name=='nt' else 'storage')
             command=[compiler,'-std=c11','-O1','-Wall','-Wextra','-Werror','-I'+str(ROOT/'include'),

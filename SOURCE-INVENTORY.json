@@ -54,7 +54,7 @@
     {
       "path": "Z8-PORT-INVENTORY.json",
       "bytes": 56102,
-      "sha256": "872d1ab684d9151261abc979ec18fb1598a443963ba901c8e14047c418388da6"
+      "sha256": "8bd0272edc9ff76eb67d15087ab5cab86c5df9954f45790ed09902ac4580fed2"
     },
     {
       "path": "docs/api-reference.md",
@@ -153,8 +153,8 @@
     },
     {
       "path": "docs/validation.md",
-      "bytes": 9349,
-      "sha256": "b4490b291b64a381b81afd90e724aee198a2c8417ec4a39df61eb8a3898264b5"
+      "bytes": 9357,
+      "sha256": "1d16022a17b40d45656b94c47d8500fc3c4388cac361fbe510596dd81015785e"
     },
     {
       "path": "docs/wlm-current-build.zh-CN.md",
@@ -2133,8 +2133,8 @@
     },
     {
       "path": "tests/test_capsule.py",
-      "bytes": 2798,
-      "sha256": "ddd6c94f685b1ddef0c6df560fcdd185b905fdfe9777b8634fcf619189c9c844"
+      "bytes": 2481,
+      "sha256": "d27fc1a2e3fcade9725b175b439dccb88bd35968615f5c61cc2bddd85de2efb9"
     },
     {
       "path": "tests/test_capsule_file.c",
@@ -2163,8 +2163,8 @@
     },
     {
       "path": "tests/test_framing.py",
-      "bytes": 1373,
-      "sha256": "0aa5927c037afdadb5f6c16941794e516fa23f2e1241dc52339fb1e68a5eaa00"
+      "bytes": 1128,
+      "sha256": "43e6c76b870c1c49b7b23d49a3157966f575898410aa2cd6c3d9ecc6b816ee72"
     },
     {
       "path": "tests/test_framing_module.c",
@@ -2208,8 +2208,8 @@
     },
     {
       "path": "tests/test_linux_agent_paths.py",
-      "bytes": 4873,
-      "sha256": "b85f62997069aeacf370dabfb827349dedf54b4827fe11b312e5b10a3c2585f6"
+      "bytes": 4785,
+      "sha256": "ae453f49947ff833f0f0fc55c64a288eded53c2ab0f5ec7de8b31b30c6b60d0b"
     },
     {
       "path": "tests/test_native_font_languages.c",
@@ -2218,8 +2218,8 @@
     },
     {
       "path": "tests/test_native_font_languages.py",
-      "bytes": 1654,
-      "sha256": "426c6b062d43db71dd04af47c7055cde7fd5b30c39a0113cb330be17de95ed3f"
+      "bytes": 1414,
+      "sha256": "2c0f4ff82df7043c48f83259662f331f66c7914c88015fbb462a380eff422baf"
     },
     {
       "path": "tests/test_native_module_manager.c",
@@ -2228,13 +2228,13 @@
     },
     {
       "path": "tests/test_native_module_manager.py",
-      "bytes": 1674,
-      "sha256": "7ffb071bd33c7e410d2df79067a02a19fce7171c01a02b9241c4e87397d271c4"
+      "bytes": 1597,
+      "sha256": "65b557b2b2e83f521abe5e14f10086ee8441a712a8b35b966b68e490bc70486e"
     },
     {
       "path": "tests/test_native_probe.py",
-      "bytes": 1467,
-      "sha256": "485305cf0d0478382586cadda023530a50c21dd10bf319083c1372f9dbe3d8c7"
+      "bytes": 1222,
+      "sha256": "251e3358107b04fc4f78de2c9e81eb5e0aa0415c5f5f8c35ff6fe85b396b0ae8"
     },
     {
       "path": "tests/test_native_probe_module.c",
@@ -2253,8 +2253,8 @@
     },
     {
       "path": "tests/test_pack_registry.py",
-      "bytes": 1398,
-      "sha256": "312b0946c9e31fcf39e963a26b74e4ec5add3cb4fa239944f95da5fb917196e3"
+      "bytes": 1310,
+      "sha256": "1471baa19719ad3769a49be9e3bd091be7aededf8e97787d70bc1ca64b634d06"
     },
     {
       "path": "tests/test_pack_registry_many.c",
@@ -2268,8 +2268,8 @@
     },
     {
       "path": "tests/test_photo_tools.py",
-      "bytes": 1453,
-      "sha256": "d4dbd959e3ef98f08059e8113e321b3f37ecf12d986e29edb38f74557fa6ac82"
+      "bytes": 1235,
+      "sha256": "8ed786f3ed89b517d02c0ebb3887d2830256b0fded24e9fee87454355282a325"
     },
     {
       "path": "tests/test_photo_tools_module.c",
@@ -2283,8 +2283,8 @@
     },
     {
       "path": "tests/test_ptp.py",
-      "bytes": 1455,
-      "sha256": "c9de6e61370f3b7c0a5085cd9052370b04548bbd9d5bb12b0f848d12bc3b292a"
+      "bytes": 1331,
+      "sha256": "5d8b9fe0aedb893e416dbcdff8e92a034b7b710aa79fed678c7dc616c8d9100b"
     },
     {
       "path": "tests/test_ptp_client.py",
@@ -2333,8 +2333,8 @@
     },
     {
       "path": "tests/test_suite_video.py",
-      "bytes": 1742,
-      "sha256": "dce3ed3294243c60c6d60a12e666666af10374c0b20155c7edba0a6d44fd46dd"
+      "bytes": 1497,
+      "sha256": "050f58adae5f3a17730daa5303bab26c18abdb853a258997c1a3b019c25ff6bc"
     },
     {
       "path": "tests/test_suite_video_module.c",
@@ -2348,8 +2348,8 @@
     },
     {
       "path": "tests/test_wlm_bundle.py",
-      "bytes": 6264,
-      "sha256": "ff1a66a60cb23ac9b695fda4da90f17b8bbcbef5cfdb33641cf3eb2c77963281"
+      "bytes": 5890,
+      "sha256": "705f703ea20a7602f124c278f72af693eb76a523086277255eb5d2de36334cd1"
     },
     {
       "path": "tests/test_wlm_bundle_host.py",
@@ -2388,8 +2388,8 @@
     },
     {
       "path": "tests/test_z8_cached_read.py",
-      "bytes": 1970,
-      "sha256": "336dab729d8c7699b83f2588b61bee7bae2eb9c92ce3a862fbc596fd24d914d8"
+      "bytes": 1735,
+      "sha256": "c51dcc7ba593c2ddb132294da869e01df5a81accb01246f5e0d16d6bf517d08d"
     },
     {
       "path": "tests/test_z8_card_abi.py",
@@ -2408,8 +2408,8 @@
     },
     {
       "path": "tests/test_z8_cold_bootstrap_review.py",
-      "bytes": 1604,
-      "sha256": "79b0a524c41304aa77dc8ffb62dbc286ebbc1b47524428b0e19e9598f5bb20d2"
+      "bytes": 1371,
+      "sha256": "b6a09ad7b321a20cdb9dce92fd3963966d1f8fd7746b21058e9603b41bf5e549"
     },
     {
       "path": "tests/test_z8_debug_gui.py",
@@ -2458,8 +2458,8 @@
     },
     {
       "path": "tests/test_z8_native_profile.py",
-      "bytes": 8600,
-      "sha256": "4d59bbc08e5c3c85c4826138f54d9d656a0a031dead66a31ba0789b42c267934"
+      "bytes": 8341,
+      "sha256": "f6b7e7c840d361f439e18cdbd646f240e4d1c81668ff51ddf0f8e4523a88c109"
     },
     {
       "path": "tests/test_z8_peer_overlap.py",
@@ -2483,8 +2483,8 @@
     },
     {
       "path": "tests/test_z8_power_diagnostic.py",
-      "bytes": 3031,
-      "sha256": "bf280e06e135e40961b87725354f6c3694061dfb9a1064a8a3ff4167d2fd6b3a"
+      "bytes": 2768,
+      "sha256": "00c4f374d53d63f609a989fecc18d346d6c2aeca852ccb767378064fe887e8bf"
     },
     {
       "path": "tests/test_z8_required_addresses.py",
@@ -2508,8 +2508,8 @@
     },
     {
       "path": "tests/test_z8_storage.py",
-      "bytes": 1564,
-      "sha256": "159011cc5e36865eb63c6a4b5dcef938596fbce5e843c254ced7f2136341f575"
+      "bytes": 1258,
+      "sha256": "8bd9c4ec129b0ee9335e6fdd9590b505bf2befe56b61dc50eca8bd91dc7da3d8"
     },
     {
       "path": "tests/test_z8_wlm_module_read.c",

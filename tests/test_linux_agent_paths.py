@@ -3,7 +3,6 @@ import errno
 import os
 from pathlib import Path
 import select
-import shutil
 import string
 import struct
 import subprocess
@@ -15,14 +14,14 @@ import unittest
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/'host'))
 from linux_debug import LinuxDebug,LinuxError
+from toolchain import host_compiler
 
 
 @unittest.skipUnless(sys.platform.startswith('linux'),'Linux agent uses POSIX syscalls')
 class LinuxAgentPathTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        compiler=shutil.which('gcc') or shutil.which('clang')
-        if not compiler:raise RuntimeError('GCC or Clang required for Linux agent regression')
+        compiler=host_compiler('gcc', 'clang')
         (ROOT/'build').mkdir(exist_ok=True)
         cls.build=tempfile.TemporaryDirectory(prefix='agent-path-tests-',dir=ROOT/'build')
         cls.addClassCleanup(cls.build.cleanup)

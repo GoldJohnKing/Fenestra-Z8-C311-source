@@ -1,14 +1,14 @@
 """Actual native_modules.c IO/manager C tests with explicit synthetic Nikon FS."""
 import os
 from pathlib import Path
-import shutil
 import subprocess
 import tempfile
 import unittest
+from toolchain import host_compiler
 ROOT=Path(__file__).resolve().parents[1]
 class NativeModuleManagerTests(unittest.TestCase):
     def test_actual_manager_reader_and_v4_contract(self):
-        cc=shutil.which('clang') or 'C:/Program Files/Microsoft Visual Studio/2022/Community/VC/Tools/Llvm/x64/bin/clang.exe'
+        cc=host_compiler()
         for native in (False,True):
             with self.subTest(native=native), tempfile.TemporaryDirectory(prefix='native-manager-',dir=ROOT/'build') as folder:
                 exe=Path(folder)/('manager.exe' if os.name=='nt' else 'manager')

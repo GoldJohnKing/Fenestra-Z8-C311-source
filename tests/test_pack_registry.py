@@ -1,14 +1,14 @@
 """Build and run the actual native-pack registry with synthetic providers."""
 import os
 from pathlib import Path
-import shutil
 import subprocess
 import tempfile
 import unittest
+from toolchain import host_compiler
 ROOT=Path(__file__).resolve().parents[1]
 class PackRegistryTests(unittest.TestCase):
     def compile_run(self, source):
-        cc=shutil.which('clang') or str(Path('C:/Program Files/Microsoft Visual Studio/2022/Community/VC/Tools/Llvm/x64/bin/clang.exe'))
+        cc=host_compiler()
         with tempfile.TemporaryDirectory(prefix='pack-registry-',dir=ROOT/'build') as folder:
             exe=Path(folder)/('probe.exe' if os.name=='nt' else 'probe')
             built=subprocess.run([cc,'-std=c11','-O1','-Wall','-Wextra','-Werror','-Wconversion','-Wshadow','-I'+str(ROOT/'include'),
