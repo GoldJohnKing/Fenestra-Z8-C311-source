@@ -122,6 +122,24 @@ class CatalogPackagingChain(unittest.TestCase):
 
     @unittest.skipUnless((ROOT / 'build/registry-final/catalog/catalog.json').exists(),
                          'rebuilt registry catalog required')
+    def test_a_catalog_whose_shared_sites_content_drifts_is_refused(self):
+        # Copy the fixture and mutate one embedded registry value, so the
+        # case pins the content comparison itself, never tree freshness.
+        (ROOT / 'build').mkdir(exist_ok=True)
+        holder = Path(tempfile.mkdtemp(prefix='chain-drift-', dir=ROOT / 'build'))
+        self.addCleanup(lambda: shutil.rmtree(holder, ignore_errors=True))
+        drift = holder / 'drift-catalog'
+        shutil.copytree(ROOT / 'build/registry-final/catalog', drift)
+        doc = json.loads((drift / 'catalog.json').read_text(encoding='utf-8'))
+        doc['shared_sites']['registry']['routes'][0]['providers'] = ['framing']
+        (drift / 'catalog.json').write_text(json.dumps(doc, indent=2) + '\n')
+        out = holder / 'out'
+        with self.assertRaisesRegex(ValueError, r'catalog\.json.*registry.*differs'):
+            package_catalog(drift, out)
+        self.assertFalse(out.exists())
+
+    @unittest.skipUnless((ROOT / 'build/registry-final/catalog/catalog.json').exists(),
+                         'rebuilt registry catalog required')
     def test_the_packaged_manifest_is_directory_independent(self):
         # Two differently named copies of one catalog must package to
         # byte-identical manifest.json files, so the record stays
