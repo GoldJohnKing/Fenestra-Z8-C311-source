@@ -103,10 +103,10 @@ def manifest():
     the stock image instead of resident images, so their component rows
     carry no slot and no controls directory.
 
-    Each routes[].code value is the shared route-trampoline base address
-    (ROUTE_CODE), not that site's own code address: the three trampolines
-    sit at this base and at +0x40 and +0x80 from it, per-site offsets
-    chosen by the recipe composer, not this registry.
+    Each routes[].code_base value is the shared route-trampoline base
+    address (ROUTE_CODE), not that site's own code address: the three
+    trampolines sit at this base and at +0x40 and +0x80 from it, per-site
+    offsets chosen by the recipe composer, not this registry.
     """
     rows = [dict(id=owner, bit=BITS.get(owner, 0),
                  slot=hex(SLOTS[owner]) if owner in SLOTS else None,
@@ -119,7 +119,7 @@ def manifest():
     mov_sites = [dict(address=hex(hook['address']), owner=MOV_OWNER,
                       preimage=hex(hook['preimage']), symbol=hook['symbol'])
                  for hook in MOV_HOOKS]
-    routes = [dict(address=hex(site), providers=sorted(providers), code=hex(ROUTE_CODE))
+    routes = [dict(address=hex(site), providers=sorted(providers), code_base=hex(ROUTE_CODE))
               for site, providers in ROUTE_SITES]
     refinements = dict(anamorphic=[hex(site) for site in ANAMORPHIC_REFINEMENTS],
                        quality_owner_routing={hex(site): owner

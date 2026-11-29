@@ -183,12 +183,12 @@ class Manifest(unittest.TestCase):
             dict(address='0x40ceef10', owner='shared.movie', preimage='0xf81e0ff4',
                  symbol='fx_wlm_video_close_hook')])
         self.assertEqual(manifest['routes'], [
-            dict(address='0x403a036c', providers=['framing', 'photo_tools'], code='0x40980100'),
-            dict(address='0x4032dc64', providers=['photo_tools', 'quality'], code='0x40980100'),
-            dict(address='0x4032dd34', providers=['photo_tools', 'quality'], code='0x40980100')])
+            dict(address='0x403a036c', providers=['framing', 'photo_tools'], code_base='0x40980100'),
+            dict(address='0x4032dc64', providers=['photo_tools', 'quality'], code_base='0x40980100'),
+            dict(address='0x4032dd34', providers=['photo_tools', 'quality'], code_base='0x40980100')])
         self.assertEqual(manifest['routes'][0],
                          {'address': '0x403a036c', 'providers': ['framing', 'photo_tools'],
-                          'code': '0x40980100'})
+                          'code_base': '0x40980100'})
 
     def test_refinements_and_packaging(self):
         manifest = registry.manifest()
