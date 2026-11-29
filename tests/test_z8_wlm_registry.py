@@ -110,6 +110,17 @@ class CrossSourcePins(unittest.TestCase):
         self.assertEqual(registry.LOCALE_EXPORT_NAME, macro)
         self.assertEqual(registry.LOCALE_EXPORT_NAME, arena_profile()['locale_contract']['symbol'])
 
+    def test_ui_profile_image_facts_match_the_arena_constants(self):
+        # z8_ui_profile keeps its own BASE/INIT facts (fail-closed independence);
+        # this pin makes any drift from the arena constants loud.
+        from z8_ui_profile import BASE, INIT_BYTES, INIT_FILE, INIT_RAM
+        from z8_native_arena import (BASE as ARENA_BASE, INIT_FILE_BEGIN, INIT_FILE_END,
+                                     INIT_RAM_BEGIN)
+        self.assertEqual(BASE, ARENA_BASE)
+        self.assertEqual(INIT_RAM, INIT_RAM_BEGIN)
+        self.assertEqual(INIT_FILE, INIT_FILE_BEGIN)
+        self.assertEqual(INIT_BYTES, INIT_FILE_END - INIT_FILE_BEGIN)
+
     def test_wlm_controls_feature_bits_match_the_registry(self):
         header = (ROOT / 'nativepacks/wlm_controls/wlm_controls.h').read_text(encoding='utf-8')
         defines = {}

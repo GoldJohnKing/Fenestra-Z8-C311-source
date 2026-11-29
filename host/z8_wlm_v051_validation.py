@@ -4,7 +4,7 @@ import json
 from bisect import bisect_left
 from pathlib import Path
 
-from z8_native_arena import ARENA_BEGIN, ARENA_END, BASE, COPY_END_NEW, COPY_END_SITE
+from z8_native_arena import ARENA_BEGIN, ARENA_END, BASE, COPY_END_NEW, COPY_END_SITE, image_offsets
 from z8_native_arena import INIT_FILE_BEGIN, INIT_FILE_END, INIT_RAM_BEGIN, arena_profile, verify_arena
 from z8_native_capsule import (DATA, HOOK, IMAGE, INSTRUCTION, NONE, POINTER, STOCK_SHA256, Patch,
                                decode, sha)
@@ -40,11 +40,12 @@ CORE_CELLS = ((COUNT_ADDRESS, 4), (0xA02F2AC40, 8), (0xA02F2AC50, 8), (COPY_END_
 
 def image_bytes(main, address, count):
     """Reverse the checked MAIN to initialized-RAM translation."""
-    if INIT_RAM_BEGIN <= address and address + count <= INIT_RAM_BEGIN + INIT_FILE_END - INIT_FILE_BEGIN:
-        offset = INIT_FILE_BEGIN + address - INIT_RAM_BEGIN
-    elif (BASE <= address and address + count <= BASE + len(main)
+    main_offset, init_offset = image_offsets(address)
+    if init_offset is not None and address + count <= INIT_RAM_BEGIN + INIT_FILE_END - INIT_FILE_BEGIN:
+        offset = init_offset
+    elif (main_offset is not None and address + count <= BASE + len(main)
           and (address + count <= BASE + INIT_FILE_BEGIN or address >= BASE + INIT_FILE_END)):
-        offset = address - BASE
+        offset = main_offset
     else:
         raise ValueError(f'no MAIN preimage at {address:#x}+{count:#x}')
     return main[offset:offset + count]

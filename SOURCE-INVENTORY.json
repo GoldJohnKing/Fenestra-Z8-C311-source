@@ -54,7 +54,7 @@
     {
       "path": "Z8-PORT-INVENTORY.json",
       "bytes": 56295,
-      "sha256": "72bb4da43b858001b0c76f4573ac29b2f98bece6b1717184c56a9ab3eb2705a7"
+      "sha256": "3b662f9eb70ce0fc12cf59cd4d8b5f1d9690c6fc17ac6e4ccda9bee0ec520627"
     },
     {
       "path": "docs/api-reference.md",
@@ -528,8 +528,8 @@
     },
     {
       "path": "host/z8_native_arena.py",
-      "bytes": 3571,
-      "sha256": "1a519cd861de8088011ab2809fbad3038ec26a8b059dc7267dec5732c32e5cb5"
+      "bytes": 4048,
+      "sha256": "ceaa9408aa93c0d8c06c7c37dad19aaf3b8c2087b8e32743764c044db11b9c5b"
     },
     {
       "path": "host/z8_native_capsule.py",
@@ -593,8 +593,8 @@
     },
     {
       "path": "host/z8_wlm_v051_validation.py",
-      "bytes": 12263,
-      "sha256": "5adde60dc02a703d72cfe3f08e9ed82253830353665040687ea47c54f0224d09"
+      "bytes": 12304,
+      "sha256": "ff2a99f78b33bbe7dad822ca65eea94fac0044ea06cee7980f6e7b91739d75fc"
     },
     {
       "path": "include/fenestra.h",
@@ -2533,8 +2533,8 @@
     },
     {
       "path": "tests/test_z8_wlm_registry.py",
-      "bytes": 14555,
-      "sha256": "23e0db7450d76edd98ca8e7eac4645bd62c9c9e59d821a0b60a03109a670c90c"
+      "bytes": 15204,
+      "sha256": "71837a22caa60aa8f16903df40afd00d7cfc8df4f7661dde0beff64b6018c443"
     },
     {
       "path": "tests/toolchain.py",

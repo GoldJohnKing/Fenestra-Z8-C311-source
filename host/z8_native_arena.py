@@ -19,6 +19,18 @@ RESOURCE_ROOTS=({'name':'camera.locale.icon-root','address':'0xa02f2ab80','bytes
                  'record_kind':'pointer','cold_start_only':True},)
 
 
+def image_offsets(address):
+    """File offset candidates for one runtime address in the stock MAIN image.
+
+    Returns (main_offset, init_offset); each is None when the address does not
+    start inside that mapping.  End bounds, size limits and the MAIN init-file
+    hole stay with the caller.
+    """
+    main = address - BASE if BASE <= address else None
+    init = INIT_FILE_BEGIN + address - INIT_RAM_BEGIN if INIT_RAM_BEGIN <= address else None
+    return main, init
+
+
 def sha(data):
     return hashlib.sha256(data).hexdigest()
 
