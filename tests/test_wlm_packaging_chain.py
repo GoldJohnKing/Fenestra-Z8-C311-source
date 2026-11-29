@@ -22,8 +22,7 @@ sys.dont_write_bytecode = True
 
 from package_wlm_native_components import package_catalog
 from package_z8_wlm_plugins import build
-from wlm_native import compose_components, encode_component
-from z8_native_capsule import Patch, IMAGE, EXEC, encode
+from wlm_native import compose_components
 from z8_native_profile import STOCK_SHA256
 
 TARGET = bytes.fromhex(STOCK_SHA256)
@@ -40,36 +39,16 @@ def sha(data):
     return hashlib.sha256(data).hexdigest()
 
 
-def frontend():
-    data = bytearray(156)
-    data[:8] = b'FENESTRA'
-    struct.pack_into('<4I', data, 8, 3, 128, 1, 1)
-    data[24:56] = TARGET
-    struct.pack_into('<5IQ', data, 88, len(data), 4096, 0, 1, 0, 0)
-    struct.pack_into('<I', data, 116, 1)
-    struct.pack_into('<2I', data, 120, 32768, 4096)
-    struct.pack_into('<6I', data, 128, 0, 152, 4, 4096, 5, 4096)
-    data[152:156] = bytes.fromhex('c0035fd6')
-    data[56:88] = hashlib.sha256(data[128:]).digest()
-    return bytes(data)
-
-
-def capsule(address):
-    return encode([Patch(IMAGE, EXEC, address, bytes(4), bytes.fromhex('c0035fd6'))],
-                  1, REQUIRED, address)
+from wlm_fixtures import component, frontend
 
 
 def feature_blobs():
-    return {name: encode_component(name, 1, 1 << index, index + 10,
-                                   [dict(mask=0, value=0, capsule=capsule(FEATURE_SLOTS[name]))],
-                                   target=TARGET, requires_id=REQUIRED)
+    return {name: component(name, 1 << index, address=FEATURE_SLOTS[name], rank=index + 10)
             for index, name in enumerate(NAMES)}
 
 
 def shared_blob():
-    return encode_component('shared.movie', 1, 0, 100,
-                            [dict(mask=0, value=0, capsule=capsule(SHARED_SLOT))],
-                            target=TARGET, requires_id=REQUIRED)
+    return component('shared.movie', 0, address=SHARED_SLOT, rank=100)
 
 
 def write_components_manifest(directory, blobs, include_sites=True):

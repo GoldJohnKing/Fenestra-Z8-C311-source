@@ -6,21 +6,10 @@ import sys
 import unittest
 ROOT=Path(__file__).resolve().parents[1];sys.path.insert(0,str(ROOT/'host'))
 from wlm_bundle import encode_bundle,decode_bundle,summary,HEADER,COMPONENT,LIMIT,MAX_COMPONENTS
-from wlm_native import encode_component
-from z8_native_capsule import encode,Patch,IMAGE,EXEC
-from z8_native_profile import STOCK_SHA256
-TARGET=bytes.fromhex(STOCK_SHA256)
-
-def frontend(version=3,extra=0):
- data=bytearray(156+extra);data[:8]=b'FENESTRA';struct.pack_into('<4I',data,8,version,128,1,1);data[24:56]=TARGET
- struct.pack_into('<5IQ',data,88,len(data),4096,0,1,0,0);struct.pack_into('<I',data,116,1)
- if version==3:struct.pack_into('<2I',data,120,32768,4096)
- struct.pack_into('<6I',data,128,0,152,4,4096,5,4096);data[152:156]=bytes.fromhex('c0035fd6');data[56:88]=hashlib.sha256(data[128:]).digest()
- return bytes(data)
+from wlm_fixtures import TARGET, component as build_component, frontend
 
 def component(name='prores',bit=2,version=1):
- capsule=encode([Patch(IMAGE,EXEC,0x408e0000,bytes(4),bytes.fromhex('c0035fd6'))],1,7,0x408e0000)
- return encode_component(name,version,bit,11,[dict(mask=0,value=0,capsule=capsule)],target=TARGET,requires_id=7)
+ return build_component(name,bit,version=version,address=0x408e0000,rank=11)
 
 def body_hash(data):
  data[56:88]=hashlib.sha256(data[HEADER:]).digest();return bytes(data)

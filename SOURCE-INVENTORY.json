@@ -54,7 +54,7 @@
     {
       "path": "Z8-PORT-INVENTORY.json",
       "bytes": 56102,
-      "sha256": "40c8b5940b7bc9c628691b17e4ca67239977e4df175e356f75a5a199b1b643f5"
+      "sha256": "9cbf389fa437a28729639a21f693875fc428d80fa203963febc4fffd5d89fa30"
     },
     {
       "path": "docs/api-reference.md",
@@ -2353,8 +2353,8 @@
     },
     {
       "path": "tests/test_wlm_bundle_host.py",
-      "bytes": 9013,
-      "sha256": "9fa6cd76d60f527966c3461eb86fd06f4c27b552746d0c4679e468c1e1d8ce48"
+      "bytes": 8319,
+      "sha256": "c1236c5e235fe769256d5f092c96151e48d6fb2f9b665341b479cfe5d50c7891"
     },
     {
       "path": "tests/test_wlm_manager_resume.c",
@@ -2373,8 +2373,8 @@
     },
     {
       "path": "tests/test_wlm_packaging_chain.py",
-      "bytes": 10110,
-      "sha256": "372d9f50317a55f202bb387c70ab35e69ecaa52b09f9190f34e4940a06f7fd43"
+      "bytes": 9158,
+      "sha256": "a81c876dff76072b0488fbf3743c5e1fd5c335b611fd4372a705de4a204d988c"
     },
     {
       "path": "tests/test_workbench_bridge.py",
