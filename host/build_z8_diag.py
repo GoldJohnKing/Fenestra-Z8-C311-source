@@ -286,9 +286,9 @@ def build(bindings, output, firmware=None, validation=None, llvm_bin=None):
             raise ValueError('linked displaced window differs: '+name)
         # LDR x16, literal; BR x16; aligned continuation address. The original
         # function-entry ABI and x16 liveness remain the independent report's job.
-        load, branch_word = struct.unpack_from('<II', code, start+16)
+        load, branch_instruction = struct.unpack_from('<II', code, start+16)
         literal = start+16+(((load >> 5) & 0x7ffff) << 2)
-        if load & 0xff00001f != 0x58000010 or branch_word != 0xd61f0200 or struct.unpack_from('<Q', code, literal)[0] != h['continuation']:
+        if load & 0xff00001f != 0x58000010 or branch_instruction != 0xd61f0200 or struct.unpack_from('<Q', code, literal)[0] != h['continuation']:
             raise ValueError('linked trampoline continuation differs: '+name)
         after = branch_word(h['address'], symbols[symbol])
         changes.append({'hook': name, 'address': hex(h['address']), 'symbol': symbol,

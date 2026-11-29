@@ -24,14 +24,14 @@ PATH=/path/to/llvm/bin:$PATH python -B -m unittest discover -s tests
 The repository's pinned toolchain is LLVM 19.1.5. Download it from the [LLVM 19.1.5 release page](https://github.com/llvm/llvm-project/releases/tag/llvmorg-19.1.5). On the current tree the run ends with:
 
 ```
-Ran 350 tests
+Ran 355 tests
 
 OK (skipped=18)
 ```
 
 No environment variable and no fixture is required for this verdict. The 18 skips are the unset build-fixture gates plus the Windows-only PTP contract tests. Set the variables in Build-fixture gates to run those families.
 
-A run without clang on `PATH` now follows the shared `host_compiler` policy: every module that compiles a C fixture reports the missing compiler as an error instead of a fallback, and the gcc fallback modules fail under gcc. A current snapshot without clang prints `Ran 342 tests` and `FAILED (failures=12, errors=2, skipped=18)`. The class-level setup error of `tests/test_wlm_native.py` removes its eight methods from the count. That is why the two totals differ by eight. Both counts are snapshots. They change when tests are added or removed.
+A run without clang on `PATH` now follows the shared `host_compiler` policy: every module that compiles a C fixture reports the missing compiler as an error instead of a fallback, and the gcc fallback modules fail under gcc. A current snapshot without clang prints `Ran 347 tests` and `FAILED (failures=12, errors=2, skipped=18)`. The class-level setup error of `tests/test_wlm_native.py` removes its eight methods from the count. That is why the two totals differ by eight. Both counts are snapshots. They change when tests are added or removed.
 
 ## Build-fixture gates
 

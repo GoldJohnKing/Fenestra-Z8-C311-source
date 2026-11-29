@@ -11,10 +11,14 @@ DEFAULT_LLVM = Path('C:/Program Files/Microsoft Visual Studio/2022/Community/VC/
 
 
 def tool(llvm, name):
-    """Resolve a tool path under an LLVM bin directory, probing the Windows .exe suffix."""
+    """Resolve a tool path under an LLVM bin directory, probing the Windows .exe suffix.
+
+    The suffix is appended to the whole tool name ('ld.lld' probes 'ld.lld.exe',
+    the real Windows LLVM file name), never spliced into it.
+    """
     path = Path(llvm) / name
-    if path.with_suffix('.exe').is_file():
-        return path.with_suffix('.exe')
+    if (Path(llvm) / (name + '.exe')).is_file():
+        return Path(llvm) / (name + '.exe')
     return path
 
 

@@ -22,8 +22,9 @@ TEXT_ACCEPTED = (3136, 8192)
 # cold-retry3 fx_z8_capsule_locale_stage: unsigned range check on d.text_count.
 TEXT_RANGE_SITE = 0x401E77AC
 TEXT_RANGE_CODE = bytes.fromhex('0a00841229010a0b0a7882123f010a6b83fcff54')
-# Pinned destinations of the published standalone peers, SHA-verified in the
-# committed manifest. The whole WLM set updates together with this manifest.
+# Pinned record coverage of the published standalone peers. The release
+# catalog build verifies the committed manifest against the peer WLMs it is
+# given, so the whole set updates together with this manifest.
 PEER_MANIFEST = ROOT / 'host/data/peer-destinations-v051.json'
 # Treat whole peer slots as occupied even if a particular variant uses less.
 # z8.photo.menu and shared.fxlog are embedded components of cube_lut.wlm and
@@ -72,9 +73,9 @@ def foundation_gate(stock, path=FOUNDATION):
 def read_peers(target=None):
     """Return the committed destination spans of the published peer set.
 
-    The manifest is the SHA-verified default corpus for the pinned stock
-    MAIN; an explicit target must match that MAIN. Live WLM decoding stays
-    available through peer_destinations with decoded bundles.
+    The manifest is the coverage-verified default corpus for the pinned
+    stock MAIN; an explicit target must match that MAIN. Live WLM decoding
+    stays available through peer_destinations with decoded bundles.
     """
     if target is not None and target != bytes.fromhex(STOCK_SHA256):
         raise ValueError('pinned peer manifest targets the published stock MAIN')

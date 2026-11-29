@@ -12,6 +12,7 @@ from wlm_bundle import decode_bundle
 from wlm_native import decode_component
 from z8_feature_suite_v051 import VENDOR, checked_upstream, compiled_metadata
 from z8_native_arena import ARENA_BEGIN, ARENA_END, BASE, COPY_END_SITE
+from z8_toolchain import DEFAULT_LLVM, tool
 from z8_native_arena import INIT_FILE_BEGIN, INIT_FILE_END, INIT_RAM_BEGIN
 from z8_native_capsule import decode
 

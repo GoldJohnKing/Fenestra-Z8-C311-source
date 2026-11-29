@@ -54,7 +54,7 @@
     {
       "path": "Z8-PORT-INVENTORY.json",
       "bytes": 56295,
-      "sha256": "3b662f9eb70ce0fc12cf59cd4d8b5f1d9690c6fc17ac6e4ccda9bee0ec520627"
+      "sha256": "baa486de0dd2d44ff785ce8a72736ae20634dae4afea464be255d267c6cef540"
     },
     {
       "path": "docs/api-reference.md",
@@ -153,8 +153,8 @@
     },
     {
       "path": "docs/validation.md",
-      "bytes": 9357,
-      "sha256": "1d16022a17b40d45656b94c47d8500fc3c4388cac361fbe510596dd81015785e"
+      "bytes": 9245,
+      "sha256": "6244abcd06ee5b11c0b997271d2b6c8196483e2d63b0c457be3a00bcb91d1877"
     },
     {
       "path": "docs/wlm-current-build.zh-CN.md",
@@ -273,8 +273,8 @@
     },
     {
       "path": "host/build_z8_diag.py",
-      "bytes": 20034,
-      "sha256": "0252424dab31ed3ef60810a650bfa3d0bc0fe936ce94e238d867ac42ffd1b7b8"
+      "bytes": 20048,
+      "sha256": "a569f3fcddfab0f8542e4608735b171bdf03721a1ed4c62245c4826615a7ea6e"
     },
     {
       "path": "host/build_z8_photo_menu.py",
@@ -563,8 +563,8 @@
     },
     {
       "path": "host/z8_toolchain.py",
-      "bytes": 965,
-      "sha256": "4b151b1c5611db777092b5d5c4081935378231762ea98b4929ddbcc65e452071"
+      "bytes": 1123,
+      "sha256": "f37bf41061f7fc5e6f56fe1acdf17e13fcb8949811bf16d1b42266f451c13b47"
     },
     {
       "path": "host/z8_ui_profile.py",
@@ -578,8 +578,8 @@
     },
     {
       "path": "host/z8_wlm_photo_v051.py",
-      "bytes": 15351,
-      "sha256": "c925ea88095f80ec55b815fd1c13b5ff6df4b970c79a75b503f9c05838009130"
+      "bytes": 15395,
+      "sha256": "ef9f127282c77554983f3b16a0a0c9ea90244c8b17edb96799297af8ef326a57"
     },
     {
       "path": "host/z8_wlm_registry.py",
@@ -593,8 +593,8 @@
     },
     {
       "path": "host/z8_wlm_v051_validation.py",
-      "bytes": 12304,
-      "sha256": "ff2a99f78b33bbe7dad822ca65eea94fac0044ea06cee7980f6e7b91739d75fc"
+      "bytes": 12366,
+      "sha256": "eecfe357dc167e8070a18e96db7f406f2e3884425f69242a1a3cde24d0fefebb"
     },
     {
       "path": "include/fenestra.h",
