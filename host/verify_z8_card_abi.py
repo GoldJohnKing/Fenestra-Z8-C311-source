@@ -52,22 +52,10 @@ class CardLab(OriginalLab):
     guard/backend boundaries is an error, not a fixture.
     """
 
-    def __init__(self, application):
-        self.application = application
-        self.u = Uc(UC_ARCH_ARM64, UC_MODE_ARM)
-        self.pages = set()
-        self.boundaries = {}
-        self.boundary_calls = []
-        self.instructions = 0
-        self.executed = set()
-        for address, length in ((STACK, 0x10000), (SCRATCH, 0x20000), (CONTEXT, 0x1000), (STOP, 0x1000)):
-            self.u.mem_map(address, length)
-            self.pages.update(range(address, address + length, 4096))
-        self.u.reg_write(UC_ARM64_REG_TPIDR_EL1, CONTEXT)
-        self.u.reg_write(UC_ARM64_REG_CPACR_EL1, 3 << 20)
-        self.u.reg_write(UC_ARM64_REG_PSTATE, 5)  # EL1h, DAIF clear; synthetic context.
-        self.u.hook_add(UC_HOOK_MEM_UNMAPPED, self._unmapped)
-        self.u.hook_add(UC_HOOK_CODE, self._instruction)
+    def _verify_application(self, application):
+        # The card lab keeps the raw application bytes: it executes stock
+        # card wrappers, whose identity is pinned separately.
+        return application
 
     def _page(self, address):
         page = address & ~4095

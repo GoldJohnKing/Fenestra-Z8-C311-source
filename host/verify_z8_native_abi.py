@@ -28,7 +28,7 @@ def require(value, message):
 
 class OriginalLab:
     def __init__(self, application):
-        self.application = z8_container.verify_application(application)
+        self.application = self._verify_application(application)
         self.u = Uc(UC_ARCH_ARM64, UC_MODE_ARM)
         self.pages = set()
         self.boundaries = {}
@@ -43,6 +43,9 @@ class OriginalLab:
         self.u.reg_write(UC_ARM64_REG_PSTATE, 5)  # EL1h, DAIF clear; synthetic context.
         self.u.hook_add(UC_HOOK_MEM_UNMAPPED, self._unmapped)
         self.u.hook_add(UC_HOOK_CODE, self._instruction)
+
+    def _verify_application(self, application):
+        return z8_container.verify_application(application)
 
     def _page(self, address):
         page = address & ~4095
