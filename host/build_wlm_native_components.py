@@ -23,7 +23,7 @@ from z8_native_arena import arena_profile,verify_arena,ARENA_BEGIN,ARENA_END
 from z8_native_profile import check_main
 from z8_wlm_v051_validation import (
  CORE_CELLS, CORE_ID, FOUNDATION, FOUNDATION_SHA, PEER_ARENA, TEXT_COUNT, coalesce, foundation_gate,
- peer_destinations, read_peers, validate_record)
+ peer_destinations, read_peers, validate_record, verify_peer_manifest, write_peer_manifest)
 from z8_wlm_v051_locale import LocaleAudit, reachable_ids, resolve_texts, text_digest
 
 COMPONENT_VERSION=2
@@ -253,12 +253,20 @@ def verify_collection(stock,recipe,components,peer_spans=()):
 
 
 def _create_catalog(firmware,controls_root,output,*,foundation_path=FOUNDATION,photo=None,
-                    coalesce_records=True, peer_wlms=None):
+                    coalesce_records=True, peer_wlms=None, update_peer_manifest=False):
  stock=Path(firmware).read_bytes();check_main(stock);verify_arena(stock)
  foundation=foundation_gate(stock,foundation_path)
  target=bytes.fromhex(sha(stock))
- peers=peer_destinations(read_peers(target) if peer_wlms is None else
-                        {path:decode_bundle(path.read_bytes(),target=target) for path in peer_wlms})
+ bundles=(read_peers(target) if peer_wlms is None else
+          {path:decode_bundle(path.read_bytes(),target=target) for path in peer_wlms})
+ # The release build enforces the committed peer manifest: plugin set, whole-file
+ # SHA-256 and record spans of every explicitly given peer WLM must match it, so
+ # the manifest and the peer set cannot drift apart across a release.
+ if peer_wlms is None:
+  if update_peer_manifest:raise ValueError('--update-peer-manifest requires --peer-wlms')
+ elif update_peer_manifest:write_peer_manifest(bundles)
+ else:verify_peer_manifest(bundles)
+ peers=peer_destinations(bundles)
  selectors=SELECTORS
  _spans_disjoint(V051_ARENA_PERMISSIONS,'v0.5.1 IMAGE page permissions')
  controls_root=Path(controls_root).resolve();output=Path(output).resolve()
@@ -349,11 +357,12 @@ def _create_catalog(firmware,controls_root,output,*,foundation_path=FOUNDATION,p
 
 
 def create_catalog(firmware,controls_root,output,*,foundation=FOUNDATION,photo=None,
-                   coalesce_records=True, peer_wlms=None):
+                   coalesce_records=True, peer_wlms=None, update_peer_manifest=False):
  from z8_feature_suite_v051 import run_isolated
  return run_isolated('build_wlm_native_components:_create_catalog',firmware,controls_root,
                      output,foundation_path=foundation,photo=photo,
-                     coalesce_records=coalesce_records,peer_wlms=peer_wlms)
+                     coalesce_records=coalesce_records,peer_wlms=peer_wlms,
+                     update_peer_manifest=update_peer_manifest)
 
 
 def main():
@@ -365,9 +374,12 @@ def main():
                      help='join adjacent capsule records with identical kind, flags and admission policy')
  parser.add_argument('--peer-wlms', type=Path, nargs='*',
                      help='explicit companion WLMs for overlap checks, before the pinned manifest default')
+ parser.add_argument('--update-peer-manifest',action='store_true',
+                     help='rewrite host/data/peer-destinations-v051.json from the given --peer-wlms instead of verifying it')
  args=parser.parse_args();result=create_catalog(args.stock,args.controls,args.out,
                                                foundation=args.foundation,photo=args.photo,
-                                               coalesce_records=args.coalesce_records,peer_wlms=args.peer_wlms)
+                                               coalesce_records=args.coalesce_records,peer_wlms=args.peer_wlms,
+                                               update_peer_manifest=args.update_peer_manifest)
  print(json.dumps(dict(passed=True,components=len(result['components']),selections=len(result['selection_verification']),catalog=str(args.out/'catalog.json'))))
 
 if __name__=='__main__':main()

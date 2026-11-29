@@ -2,10 +2,15 @@
 
 Also pin the peer-corpus loaders themselves: the committed manifest's
 flattening order, its target guard, the reserved arena slots and the
-deduplicating bundle-decoding path of peer_destinations.
+deduplicating bundle-decoding path of peer_destinations.  The manifest
+enforcement cases pin the release-build check that keeps the committed
+manifest in lockstep with the peer WLMs it pins.
 """
+import hashlib
 import json
+import shutil
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -18,7 +23,9 @@ from wlm_native import encode_component, decode_component
 from z8_native_arena import ARENA_END
 from z8_native_capsule import EXEC, IMAGE, Patch, encode, STOCK_SHA256
 from z8_wlm_native_recipes import NativeRecipe
-from z8_wlm_v051_validation import PEER_ARENA, REVOKED, peer_destinations, read_peers
+from z8_wlm_v051_validation import (PEER_ARENA, PEER_MANIFEST, REVOKED, peer_destinations,
+                                    peer_manifest_rows, read_peers, verify_peer_manifest,
+                                    write_peer_manifest)
 
 TARGET = bytes.fromhex(STOCK_SHA256)
 REQUIRED = 7
@@ -77,14 +84,13 @@ class PinnedManifest(unittest.TestCase):
                     for begin, end in manifest[plugin]['spans']]
         self.assertEqual(read_peers(), expected)
 
-    def test_manifest_spans_keep_duplicates(self):
+    def test_manifest_spans_are_merged_intervals(self):
         manifest = json.loads(MANIFEST.read_text())
-        cube = [tuple(span) for span in manifest['cube_lut']['spans']]
-        counts = {span: cube.count(span) for span in set(cube)}
-        self.assertTrue(any(count > 1 for count in counts.values()))
-        flat = read_peers()
-        for (begin, end), count in counts.items():
-            self.assertEqual(flat.count((int(begin, 16), int(end, 16))), count)
+        for row in manifest.values():
+            spans = [(int(begin, 16), int(end, 16)) for begin, end in row['spans']]
+            self.assertEqual(spans, sorted(spans))
+            for previous, current in zip(spans, spans[1:]):
+                self.assertLess(previous[1], current[0])
 
     def test_read_peers_accepts_the_stock_target(self):
         self.assertEqual(read_peers(bytes.fromhex(STOCK_SHA256)), read_peers())
@@ -97,7 +103,7 @@ class PinnedManifest(unittest.TestCase):
         manifest = json.loads(MANIFEST.read_text())
         self.assertEqual(set(manifest), {'card_wav', 'cube_lut', 'portrait_video'})
         for row in manifest.values():
-            self.assertRegex(row['sha256'], r'^[0-9a-f]{64}$')
+            self.assertEqual(set(row), {'spans'})
             self.assertTrue(row['spans'])
             for begin, end in row['spans']:
                 self.assertLess(int(begin, 16), int(end, 16))
@@ -150,6 +156,114 @@ class PinnedManifest(unittest.TestCase):
         self.assertIn((0x40940000, 0x40950000), corpus)
         first = manifest['card_wav']['spans'][0]
         self.assertIn((int(first[0], 16), int(first[1], 16)), corpus)
+
+
+def synthetic_peer_bundles(directory, names_and_selections):
+    """Write tiny peer WLM blobs and return the decoded {path: bundle} mapping.
+
+    Each entry is (name, selections) with selections as (mask, value, address)
+    tuples; every selection contributes one 4-byte record span.
+    """
+    bundles = {}
+    for name, selections in names_and_selections:
+        variants = [dict(mask=mask, value=value,
+                         capsule=encode([Patch(IMAGE, EXEC, address, bytes(4), b'\xa5\xa5\xa5\xa5')],
+                                        1, REQUIRED, 0))
+                    for mask, value, address in selections]
+        blob = encode_component(name, 1, 0, 10, variants, target=TARGET, requires_id=REQUIRED)
+        data = decode_component(blob, target=TARGET)
+        path = Path(tempfile.mkdtemp(dir=directory)) / (name + '.wlm')
+        path.write_bytes(blob)
+        bundles[path] = {'components': [dict(data, data=blob,
+                                             sha256=hashlib.sha256(blob).hexdigest(),
+                                             variants=variants)]}
+    return bundles
+
+
+class PeerManifestEnforcement(unittest.TestCase):
+    maxDiff = None
+
+    def setUp(self):
+        self.holder = Path(tempfile.mkdtemp(prefix='peer-manifest-', dir=ROOT / 'build'))
+        self.addCleanup(lambda: shutil.rmtree(self.holder, ignore_errors=True))
+        self.manifest = self.holder / 'peer-destinations.json'
+        # Two plugins, deliberately unsorted addresses so sorting is observable.
+        self.bundles = synthetic_peer_bundles(
+            self.holder,
+            [('alpha', ((3, 1, 0x40956000), (3, 2, 0x40955000))),
+             ('beta', ((3, 1, 0x40957000),))])
+
+    def test_rows_derive_merged_coverage_intervals(self):
+        rows = peer_manifest_rows(self.bundles)
+        self.assertEqual(set(rows), {'alpha', 'beta'})
+        self.assertEqual(rows['alpha']['spans'], [(0x40955000, 0x40955004), (0x40956000, 0x40956004)])
+        self.assertEqual(rows['beta']['spans'], [(0x40957000, 0x40957004)])
+
+    def test_write_then_verify_round_trip(self):
+        write_peer_manifest(self.bundles, self.manifest)
+        document = json.loads(self.manifest.read_text())
+        self.assertEqual(list(document), ['alpha', 'beta'])
+        self.assertEqual(document['alpha']['spans'],
+                         [['0x40955000', '0x40955004'], ['0x40956000', '0x40956004']])
+        self.assertNotIn('sha256', document['alpha'])
+        verify_peer_manifest(self.bundles, self.manifest)
+
+    def test_verify_rejects_a_span_drift(self):
+        write_peer_manifest(self.bundles, self.manifest)
+        document = json.loads(self.manifest.read_text())
+        document['alpha']['spans'][0][1] = '0x40955008'
+        self.manifest.write_text(json.dumps(document, indent=2) + '\n')
+        with self.assertRaisesRegex(ValueError, 'peer manifest differs for alpha'):
+            verify_peer_manifest(self.bundles, self.manifest)
+
+    def test_record_partitioning_does_not_matter_only_coverage(self):
+        # One 8-byte record and two adjacent 4-byte records cover the same
+        # bytes; a manifest written from either verifies against both.  This
+        # is what keeps the manifest stable across the release repacking.
+        def component_with(patches):
+            capsule = encode(patches, 1, REQUIRED, 0)
+            blob = encode_component('gamma', 1, 0, 10, [dict(mask=3, value=1, capsule=capsule)],
+                                    target=TARGET, requires_id=REQUIRED)
+            return dict(decode_component(blob, target=TARGET), data=blob)
+
+        path = self.holder / 'gamma.wlm'
+        merged = {path: {'components': [component_with(
+            [Patch(IMAGE, EXEC, 0x40958000, bytes(8), b'\xa5' * 8)])]}}
+        split = {path: {'components': [component_with(
+            [Patch(IMAGE, EXEC, 0x40958000, bytes(4), b'\xa5' * 4),
+             Patch(IMAGE, EXEC, 0x40958004, bytes(4), b'\xa5' * 4)])]}}
+        write_peer_manifest(merged, self.manifest)
+        verify_peer_manifest(merged, self.manifest)
+        verify_peer_manifest(split, self.manifest)
+
+    def test_verify_rejects_a_plugin_set_drift(self):
+        write_peer_manifest(self.bundles, self.manifest)
+        document = json.loads(self.manifest.read_text())
+        document['gamma'] = document['beta']
+        self.manifest.write_text(json.dumps(document, indent=2) + '\n')
+        with self.assertRaisesRegex(ValueError, 'peer manifest plugins differ'):
+            verify_peer_manifest(self.bundles, self.manifest)
+
+    def test_verify_rejects_duplicate_peer_names(self):
+        source = next(path for path in self.bundles if path.stem == 'alpha')
+        bundle = self.bundles[source]
+        first = Path(tempfile.mkdtemp(dir=self.holder)) / 'alpha.wlm'
+        second = Path(tempfile.mkdtemp(dir=self.holder)) / 'alpha.wlm'
+        first.write_bytes(source.read_bytes())
+        second.write_bytes(source.read_bytes())
+        with self.assertRaisesRegex(ValueError, 'duplicate peer names'):
+            peer_manifest_rows({first: bundle, second: bundle})
+
+    @unittest.skipUnless(all((ROOT / f'build/release-check/FENESTRA/{name}.wlm').exists()
+                             for name in ('card_wav', 'cube_lut', 'portrait_video')),
+                         'published release WLMs required')
+    def test_the_committed_manifest_pins_the_published_release(self):
+        from wlm_bundle import decode_bundle
+        bundles = {ROOT / f'build/release-check/FENESTRA/{name}.wlm':
+                   decode_bundle((ROOT / f'build/release-check/FENESTRA/{name}.wlm').read_bytes(),
+                                 module_id=name, target=TARGET)
+                   for name in ('card_wav', 'cube_lut', 'portrait_video')}
+        verify_peer_manifest(bundles, PEER_MANIFEST)
 
 
 if __name__ == '__main__':

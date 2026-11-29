@@ -54,7 +54,7 @@
     {
       "path": "Z8-PORT-INVENTORY.json",
       "bytes": 56102,
-      "sha256": "dc7660632f98a18620a684a1582e67b8eb12fdbd4a74a86f6c09069544277386"
+      "sha256": "00bc2bc1d177a4a8e02907476f7b4fed9cf5e2aee4985af519647555a9e4ad9e"
     },
     {
       "path": "docs/api-reference.md",
@@ -158,8 +158,8 @@
     },
     {
       "path": "docs/wlm-current-build.zh-CN.md",
-      "bytes": 5135,
-      "sha256": "0eae1c5c86c91d20478321c09168ee5b5e93bd0d9f78642dcc354d4a92042c87"
+      "bytes": 5757,
+      "sha256": "5b6fd257a57327af7c0e309d9f624fef748ee14c3a5c43110428c07c9b8b3705"
     },
     {
       "path": "docs/z8-build.zh-CN.md",
@@ -253,8 +253,8 @@
     },
     {
       "path": "host/build_wlm_native_components.py",
-      "bytes": 23335,
-      "sha256": "54e0004693255292d0f4af86e1e3e4a2d71c52cdc86b31799d175892772590bb"
+      "bytes": 24229,
+      "sha256": "4feffd2bed7c88fc4bda3f05002d222012ec9747fd5ded53e537d77ed837d35e"
     },
     {
       "path": "host/build_z8_card_wav.py",
@@ -308,8 +308,8 @@
     },
     {
       "path": "host/data/peer-destinations-v051.json",
-      "bytes": 5502,
-      "sha256": "5c955f6260382b0133b68e5a03bd5b9126ef6e69e6786c50a4a87194adfc7b12"
+      "bytes": 3984,
+      "sha256": "c49baad4470a46deb22b7b68adb8d08d4d791b58d69eef7e58d809e63aef82b6"
     },
     {
       "path": "host/data/z8-stock-simplified-chinese.json",
@@ -588,8 +588,8 @@
     },
     {
       "path": "host/z8_wlm_v051_validation.py",
-      "bytes": 9464,
-      "sha256": "e10e1bf984702ae306dfffe50ecc761c5163bf6909e7e1fac8488c8a0317eeaa"
+      "bytes": 12286,
+      "sha256": "58a0e05ed988583975ff78c620c66bf64e3c5a85001ac973eecff173ff51c227"
     },
     {
       "path": "include/fenestra.h",
@@ -2463,8 +2463,8 @@
     },
     {
       "path": "tests/test_z8_peer_overlap.py",
-      "bytes": 7960,
-      "sha256": "c90dd2654602053a22cde08082aaa7ea605fbe71cc8b9417f75364ecae7040c5"
+      "bytes": 14007,
+      "sha256": "8c7ef55614fd6f1b1a83930cfc7bf0d767a247d874d89fbb5f8926a2137e167c"
     },
     {
       "path": "tests/test_z8_photo_journal.py",

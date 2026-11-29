@@ -102,10 +102,72 @@ def peer_destinations(peers):
             if component['sha256'] in seen:
                 continue
             seen.add(component['sha256'])
-            for variant in component['variants']:
-                raw = decode_component(component['data'], selection=variant['value'])['capsule']
-                destinations.extend((p.address, p.address + len(p.new)) for p in decode(raw)['patches'])
+            destinations.extend(_variant_spans([component]))
     return destinations
+
+
+def _variant_spans(components):
+    """Every patch span of every variant of each given component."""
+    spans = []
+    for component in components:
+        for variant in component['variants']:
+            raw = decode_component(component['data'], selection=variant['value'])['capsule']
+            spans.extend((p.address, p.address + len(p.new)) for p in decode(raw)['patches'])
+    return spans
+
+
+def peer_manifest_rows(bundles):
+    """Derive each peer's record coverage from decoded bundles.
+
+    One row per WLM path, keyed by the file stem.  Adjacent and overlapping
+    spans merge into maximal intervals, so a row pins the exact covered
+    bytes.  Coverage is stable across build hosts (frontend bytes differ)
+    and across the release record repacking (it joins adjacent records
+    without extending coverage), so the manifest verifies from any stage.
+    """
+    rows = {}
+    for path, bundle in bundles.items():
+        coverage = []
+        for begin, end in sorted(_variant_spans(bundle['components'])):
+            if coverage and begin <= coverage[-1][1]:
+                coverage[-1][1] = max(coverage[-1][1], end)
+            else:
+                coverage.append([begin, end])
+        rows[Path(path).stem] = dict(spans=[(begin, end) for begin, end in coverage])
+    if len(rows) != len(bundles):
+        raise ValueError('duplicate peer names in the given WLM paths')
+    return rows
+
+
+def verify_peer_manifest(bundles, manifest_path=PEER_MANIFEST):
+    """Fail closed unless the committed manifest pins exactly these peers.
+
+    The plugin set and each plugin's record coverage must match.  Whole-file
+    and component digests are deliberately not compared: they change with
+    the build host and with the release record repacking, while the coverage
+    the overlap checks consume does not.
+    """
+    rows = peer_manifest_rows(bundles)
+    manifest = json.loads(manifest_path.read_text())
+    if set(rows) != set(manifest):
+        raise ValueError('peer manifest plugins differ: committed '
+                         + ', '.join(sorted(manifest)) + ' versus peers ' + ', '.join(sorted(rows)))
+    for name, row in rows.items():
+        coverage = [(int(begin, 16), int(end, 16)) for begin, end in manifest[name]['spans']]
+        if row['spans'] != coverage:
+            raise ValueError(f'peer manifest differs for {name}: the committed record coverage '
+                             'does not match the given WLM; re-run with --update-peer-manifest '
+                             'and commit the manifest together with the peer change')
+    return rows
+
+
+def write_peer_manifest(bundles, manifest_path=PEER_MANIFEST):
+    """Rewrite the committed manifest from the given peer bundles."""
+    rows = peer_manifest_rows(bundles)
+    document = {name: dict(spans=[[hex(begin), hex(end)] for begin, end in row['spans']])
+                for name, row in sorted(rows.items())}
+    manifest_path.write_text(json.dumps(document, indent=2) + '\n', encoding='utf-8')
+    return document
 
 
 def validate_record(patch, stock, foundation, *, candidate):

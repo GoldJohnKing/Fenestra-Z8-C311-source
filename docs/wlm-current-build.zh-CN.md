@@ -65,4 +65,6 @@ cp "$work/cube/cube_lut.wlm" "$work/portrait/portrait_video.wlm" "$work/final/FE
 
 构建出的 `catalog/catalog.json` 顶层带 `shared_sites` 段，记录共享点位登记与审计结果，可用 `host/verify_shared_sites.py` 独立复验。
 
+`build_wlm_native_components.py` 还会强制核对 peer 清单：`--peer-wlms` 传入的每个 WLM 的插件名集合和记录覆盖区间，必须与 `host/data/peer-destinations-v051.json` 完全一致，否则构建失败。更新独立插件后，对同一命令加 `--update-peer-manifest` 重跑一次，构建器会用传入的 peer 重写该清单；把重写后的清单与插件改动放进同一提交。清单比较的是覆盖区间（相邻与重叠记录合并后的字节范围），它对编译宿主和发布前的记录重打包都稳定；发布件的整文件身份仍以 `SHA256SUMS.txt` 为准。
+
 对照发布 ZIP 内的 `SHA256SUMS.txt` 校验 8 个输出：全部原生组件与发布逐字节一致；每个 WLM 的 frontend 内嵌 ELF 头的 `e_shoff`（节头表起点）字段随编译宿主平台而不同（Linux 19.1.5 为 `0x1d60`，发布工件为 `0x1ca8`），机器码逐字节一致，装载器不校验该字段。逐字节复现发布工件需 Windows x64 LLVM 19.1.5。整组发布使用上述打包后的记录合并步骤。查看[功能和安装说明](releases/wlm-current-20261126.md)。
