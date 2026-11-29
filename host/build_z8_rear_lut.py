@@ -9,12 +9,12 @@ plugin this stage descends from.
 import json
 from pathlib import Path
 import struct
-import subprocess
 
 from build_sdk_module import main as build_frontend
 from build_z8_cube_jpeg import FOUNDATION, LLVM, audit_simd, compile_audited_unit, write_foundation_bindings
 from wlm_bundle import decode_bundle, encode_bundle
 from wlm_native import compose_components, encode_component
+from z8_toolchain import run as toolchain_run
 from z8_native_arena import BASE, STOCK_SHA256, arena_profile, verify_arena
 from z8_native_capsule import EXEC, HOOK, IMAGE, INSTRUCTION, WRITE, Patch, branch_word, decode, encode, sha
 
@@ -78,10 +78,7 @@ def build(stock_path, foundation_path, output, llvm):
     write_rear_bindings(stock, foundation, output)
 
     def run(tool, *args):
-        path = llvm / tool
-        if path.with_suffix('.exe').is_file():
-            path = path.with_suffix('.exe')
-        return subprocess.check_output([str(path), *map(str, args)], text=True, timeout=60)
+        return toolchain_run(llvm, tool, *args)
 
     flags = ('--target=aarch64-none-elf', '-std=c11', '-Wall', '-Wextra', '-Werror',
              '-ffreestanding', '-fno-builtin', '-fno-pic', '-fno-stack-protector', '-fno-unwind-tables',

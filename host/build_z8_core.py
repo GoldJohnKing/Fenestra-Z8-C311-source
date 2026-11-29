@@ -23,7 +23,7 @@ MAIN_SHA256 = '2b43a31c9de838f84b12416de4348a7004e65be07f853ec56ec2b10f3a8e3853'
 CODE = 0x401a0000
 LIMIT = 0x40200000
 RAM_BEGIN, RAM_END = 0xa00000000, 0xa40000000
-LLVM_DEFAULT = Path('C:/Program Files/Microsoft Visual Studio/2022/Community/VC/Tools/Llvm/x64/bin')
+from z8_toolchain import DEFAULT_LLVM as LLVM_DEFAULT
 PLATFORM = 'src/platform/z8_c311_full/'
 # Hook dictionaries use direct Z8 native address keys.
 ENTRY_HOOKS = {

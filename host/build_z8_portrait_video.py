@@ -3,17 +3,17 @@ import argparse
 import json
 from pathlib import Path
 import struct
-import subprocess
 
 from build_sdk_module import main as build_frontend
 from wlm_bundle import decode_bundle, encode_bundle
 from wlm_native import compose_components, decode_component, encode_component
+from z8_toolchain import run as toolchain_run
 from z8_native_arena import BASE, STOCK_SHA256, arena_profile, verify_arena
 from z8_native_capsule import EXEC, HOOK, IMAGE, INSTRUCTION, WRITE, Patch, branch_word, decode, encode, sha
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / 'modules/portrait_video'
-LLVM = Path('C:/Program Files/Microsoft Visual Studio/2022/Community/VC/Tools/Llvm/x64/bin')
+from z8_toolchain import DEFAULT_LLVM as LLVM
 FOUNDATION = '0e0114267ef82caf78b7795a470192b434528ec0f4a8a6b031d1a003c4c63dfd'
 MODULE = 'portrait_video'
 SELECTOR = 1 << 6
@@ -40,10 +40,7 @@ def build(stock_path, foundation_path, output, llvm):
     output.mkdir(parents=True)
 
     def run(name, *args):
-        path = llvm / name
-        if path.with_suffix('.exe').is_file():
-            path = path.with_suffix('.exe')
-        return subprocess.check_output([str(path), *map(str, args)], text=True, timeout=60)
+        return toolchain_run(llvm, name, *args)
 
     arch = '--target=aarch64-none-elf'
     from fxlog import FXLOG_DIR, directory_page, shared_component

@@ -10,11 +10,11 @@ import json
 from pathlib import Path
 import re
 import struct
-import subprocess
 
 from build_sdk_module import main as build_frontend
 from wlm_bundle import decode_bundle, encode_bundle
 from wlm_native import compose_components, decode_component, encode_component
+from z8_toolchain import run as toolchain_run
 from z8_native_arena import BASE, STOCK_SHA256, arena_profile, verify_arena
 from z8_native_capsule import EXEC, HOOK, IMAGE, INSTRUCTION, WRITE, Patch, branch_word, decode, encode, sha
 
@@ -22,7 +22,7 @@ from z8_native_capsule import EXEC, HOOK, IMAGE, INSTRUCTION, WRITE, Patch, bran
 ROOT = Path(__file__).resolve().parents[1]
 MODULE = 'jpeg_lut'
 SOURCE = ROOT / 'modules' / MODULE
-LLVM = Path('C:/Program Files/Microsoft Visual Studio/2022/Community/VC/Tools/Llvm/x64/bin')
+from z8_toolchain import DEFAULT_LLVM as LLVM
 FOUNDATION = '0e0114267ef82caf78b7795a470192b434528ec0f4a8a6b031d1a003c4c63dfd'
 BUILD_ID = 'f06231d84970cda74ff6afcdb2aad7d03f6fe0bc4a3ec76c15a9cfd40654579a'
 SELECTOR = 1 << 8
@@ -160,10 +160,7 @@ def build(stock_path, foundation_path, output, llvm, shared_output=False, *, pee
     write_foundation_bindings(foundation, output, shared_output)
 
     def run(name, *args):
-        path = llvm / name
-        if path.with_suffix('.exe').is_file():
-            path = path.with_suffix('.exe')
-        return subprocess.check_output([str(path), *map(str, args)], text=True, timeout=60)
+        return toolchain_run(llvm, name, *args)
 
     flags = ('--target=aarch64-none-elf', '-std=c11', '-Wall', '-Wextra', '-Werror', '-Wconversion',
              '-Wshadow', '-ffreestanding', '-fno-builtin', '-fno-stack-protector', '-fno-unwind-tables',

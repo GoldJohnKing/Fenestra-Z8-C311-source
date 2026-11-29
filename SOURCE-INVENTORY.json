@@ -53,8 +53,8 @@
     },
     {
       "path": "Z8-PORT-INVENTORY.json",
-      "bytes": 56102,
-      "sha256": "9cbf389fa437a28729639a21f693875fc428d80fa203963febc4fffd5d89fa30"
+      "bytes": 56199,
+      "sha256": "45266d894fd289a27ec88e81ca1f49ebf7f2cb9715fe06571c72e08f8d017fe9"
     },
     {
       "path": "docs/api-reference.md",
@@ -248,8 +248,8 @@
     },
     {
       "path": "host/build_sdk_module.py",
-      "bytes": 7751,
-      "sha256": "fc549cc9d6131080c813931df29130eea654c2d0f4070fb1ed56bd500f0f0db0"
+      "bytes": 7717,
+      "sha256": "8518c08f55be0f4a4229946107fce90e2eac5bbe48e1fac983b937f9517ed9a6"
     },
     {
       "path": "host/build_wlm_native_components.py",
@@ -258,38 +258,38 @@
     },
     {
       "path": "host/build_z8_card_wav.py",
-      "bytes": 10420,
-      "sha256": "c584de0cf26c36999b0d439989f3fd683dc47b76be5027e2a82931be51f4f70a"
+      "bytes": 10160,
+      "sha256": "a54e2c3ef33fd8e4ca1e0bb516a159cec44d4f238cd609484bc8e54bc4829a9c"
     },
     {
       "path": "host/build_z8_core.py",
-      "bytes": 22582,
-      "sha256": "c49d32d9e91a588989d1bab581f700c3cd2a0feb2dd676818dc87102ea5e9dde"
+      "bytes": 22535,
+      "sha256": "a4b1d756b309897cef89660119a0ed549b66644a25b78d8c16a4240ddbc1e3f6"
     },
     {
       "path": "host/build_z8_cube_jpeg.py",
-      "bytes": 15953,
-      "sha256": "60c5523bc3561e0d810a3fca0d1c3845fb5cc86ffe364593f4df4031bc294ec2"
+      "bytes": 15772,
+      "sha256": "f8415811d349c3a495f59b0f4470957cdb87a2832bdcbe86a983b1d9350e6a9d"
     },
     {
       "path": "host/build_z8_diag.py",
-      "bytes": 20152,
-      "sha256": "c7a6b96e88361e4905b4d61da4cdc6adb05f2ace4ff6d2d79a9f4882f15efd4d"
+      "bytes": 20105,
+      "sha256": "84b7c6b70712fb4e416f57a5fa18ff6b334bdf457ad4b94facd1be982eade37b"
     },
     {
       "path": "host/build_z8_photo_menu.py",
-      "bytes": 37443,
-      "sha256": "74a1794d94505d4677da6da597cde6adbb6c7aa62fd355adc0217b3975e020d3"
+      "bytes": 37366,
+      "sha256": "f7f6a061028b371742e04d7d64dce9ee28391e7341e402d2db711aef30c5297f"
     },
     {
       "path": "host/build_z8_portrait_video.py",
-      "bytes": 8018,
-      "sha256": "17472f46694be270ed06f7b145645fbe782c1aa62c05a48f1b1aff62cb8a4a38"
+      "bytes": 7837,
+      "sha256": "58e042cf3bf6e728313cd887b1de8bdf84ce4c12077b8502cb7df0792118d2c4"
     },
     {
       "path": "host/build_z8_rear_lut.py",
-      "bytes": 10828,
-      "sha256": "0e9031789f6daace7349e58037519a0e88b48fbf758da6b1bbd7b71540acbafb"
+      "bytes": 10694,
+      "sha256": "10bf7d29e5c46a1f9223dc325c2388d3eab05cb0b9f46b40f1b7ef2f839b51f1"
     },
     {
       "path": "host/card_upload.py",
@@ -468,8 +468,8 @@
     },
     {
       "path": "host/verify_z8_core.py",
-      "bytes": 9341,
-      "sha256": "f4ef9043b536f8afafefdc44c7d6abd0f15b1a66db7378ca89cbfdc521de5fbb"
+      "bytes": 9315,
+      "sha256": "b99d3bcd2a8ac769a5bbe6427d6d1d17b083bffaf1de3c321abb56917533ce7d"
     },
     {
       "path": "host/verify_z8_native_abi.py",
@@ -573,8 +573,8 @@
     },
     {
       "path": "host/z8_wlm_photo_v051.py",
-      "bytes": 15400,
-      "sha256": "1b7284411399bafe8ceb873688f741e31842622436255eb4f0346783c3c627c5"
+      "bytes": 15351,
+      "sha256": "c925ea88095f80ec55b815fd1c13b5ff6df4b970c79a75b503f9c05838009130"
     },
     {
       "path": "host/z8_wlm_registry.py",
@@ -1338,8 +1338,8 @@
     },
     {
       "path": "nativepacks/wlm_controls/build.py",
-      "bytes": 13019,
-      "sha256": "b144037094dd84d17f0cb3c49f240c291d73db610b3cda152490bbd201bfea5b"
+      "bytes": 12972,
+      "sha256": "d0b46e33bc36d7b467db3f6dcd0815578f9588715e91b827d58862be96e684d4"
     },
     {
       "path": "nativepacks/wlm_controls/controls.ld",
@@ -2535,6 +2535,11 @@
       "path": "tests/toolchain.py",
       "bytes": 1386,
       "sha256": "d2f314d160e0ec8d1ccb2bfa719823a4758b6b4225b5693f1677e83c21a7fe21"
+    },
+    {
+      "path": "tests/wlm_fixtures.py",
+      "bytes": 1411,
+      "sha256": "61930275590d38f97cb9f768b4ca1d8dc8dd11597a10781a6a53e6168bb002ef"
     },
     {
       "path": "vendor/NikonFirmwarePatch-container/LICENSE",

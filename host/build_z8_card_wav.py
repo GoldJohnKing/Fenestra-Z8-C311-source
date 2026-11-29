@@ -3,12 +3,12 @@ import argparse
 import json
 from pathlib import Path
 import struct
-import subprocess
 import sys
 
 from build_sdk_module import main as build_frontend
 from wlm_bundle import decode_bundle, encode_bundle
 from wlm_native import compose_components, encode_component
+from z8_toolchain import run as toolchain_run
 from z8_native_arena import BASE, INIT_FILE_BEGIN, INIT_FILE_END, INIT_RAM_BEGIN, arena_profile, verify_arena
 from z8_native_capsule import DATA, EXEC, HOOK, IMAGE, INSTRUCTION, POINTER, WRITE, Patch, branch_target, branch_word, decode, encode, sha
 from z8_native_profile import STOCK_SHA256
@@ -19,7 +19,7 @@ sys.path.insert(0, str(VENDOR))
 from z8cardwav.wlm_hooks import CLASSIFIER_HOOKS, ENTRY_HOOKS, generate
 
 NATIVE = VENDOR / 'z8cardwav/firmware'
-LLVM = Path('C:/Program Files/Microsoft Visual Studio/2022/Community/VC/Tools/Llvm/x64/bin')
+from z8_toolchain import DEFAULT_LLVM as LLVM
 FOUNDATION_SHA = '0e0114267ef82caf78b7795a470192b434528ec0f4a8a6b031d1a003c4c63dfd'
 MODULE = 'card_wav'
 SELECTOR = 1 << 5
@@ -58,10 +58,7 @@ def foundation_text_target(site, code):
 
 def build_native(stock, foundation, output, llvm):
     def run(name, *args):
-        path = llvm / name
-        tool = path.with_suffix('.exe') if path.with_suffix('.exe').is_file() else path
-        return subprocess.run([str(tool), *map(str, args)], check=True, stdout=subprocess.PIPE,
-                              text=True, encoding='utf-8', timeout=60).stdout
+        return toolchain_run(llvm, name, *args)
 
     source = output / 'hooks.S'
     source.write_text(generate(lambda address, size: read_at(stock, address, size)), encoding='ascii')

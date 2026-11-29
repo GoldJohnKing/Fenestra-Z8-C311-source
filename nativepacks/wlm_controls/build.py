@@ -12,7 +12,7 @@ from compiler_dependencies import dependencies
 from z8_wlm_registry import (BRIDGE_EXPORT_NAMES, BRIDGE_ORDER, BRIDGE_UPSTREAM_INDEX, BITS, COMPONENTS,
                              CONTROLS_DIRS, DEPENDENCIES, LOCALE_EXPORT_NAME, MOVIE_CLOSE_PREFIX, MOVIE_OPEN_PREFIX,
                              MOV_HOOKS, PROVIDER_NAMES, RANKS, SLOTS)
-LLVM = Path('C:/Program Files/Microsoft Visual Studio/2022/Community/VC/Tools/Llvm/x64/bin')
+from z8_toolchain import DEFAULT_LLVM as LLVM
 PACK = 'nativepacks/wlm_controls/'
 FEATURES = {name: BITS[name] for name in COMPONENTS}
 BASES = {CONTROLS_DIRS.get(name, name): base for name, base in SLOTS.items()}

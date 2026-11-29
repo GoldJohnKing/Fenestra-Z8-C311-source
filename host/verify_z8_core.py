@@ -7,6 +7,7 @@ input identities are separately checked. No camera is accessed.
 import argparse,hashlib,json,shutil,struct,subprocess
 from pathlib import Path
 from platform_profiles import ROOT,BASE,load
+from z8_toolchain import DEFAULT_LLVM,tool
 from z8_ui_profile import get_profile,verify_ui_fields
 
 def require(ok,message):
@@ -41,7 +42,7 @@ def verify(firmware,build,nm=None):
  require(sha(candidate)==report.get('candidate_sha256'),'candidate identity differs')
  if not nm:nm=shutil.which('llvm-nm')
  if not nm:
-  local=Path('C:/Program Files/Microsoft Visual Studio/2022/Community/VC/Tools/Llvm/x64/bin/llvm-nm.exe')
+  local=tool(DEFAULT_LLVM,'llvm-nm')
   if local.is_file():nm=str(local)
  require(nm,'LLVM symbol reader required')
  symbols={r[2]:int(r[0],16)for line in subprocess.check_output([str(nm),'--defined-only',str(build/'core.elf')],text=True).splitlines()if len(r:=line.split())==3}

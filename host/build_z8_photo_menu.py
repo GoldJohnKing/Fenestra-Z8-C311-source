@@ -17,6 +17,7 @@ from build_z8_rear_lut import build as build_rear
 from wlm_bundle import decode_bundle, encode_bundle, summary
 from wlm_native import compose_components, decode_component, encode_component
 from z8_native_arena import BASE, STOCK_SHA256, arena_profile, verify_arena
+from z8_toolchain import tool
 from z8_native_capsule import DATA, EXEC, HOOK, IMAGE, INSTRUCTION, POINTER, WRITE, Patch, branch_word, decode, encode, sha
 from z8_ui_profile import get_profile, read_original
 
@@ -436,9 +437,6 @@ def hooks_for(stock, selection):
         yield Patch(HOOK, DATA, LUT_STATE, bytes(96), child_state(stock, LUT_PAGE, LUT_VECTOR, LUT_DESC), 1)
 
 
-def tool(llvm, name):
-    path = llvm / (name + ".exe")
-    return path if path.is_file() else llvm / name
 
 
 def execute(command, timeout=90):

@@ -6,6 +6,8 @@ import json
 import re
 from pathlib import Path
 import shutil
+
+from z8_toolchain import DEFAULT_LLVM
 import subprocess
 from pack_module import pack
 from platform_profiles import PROFILES
@@ -75,7 +77,7 @@ def main(argv=None):
         any(c not in 'abcdefghijklmnopqrstuvwxyz0123456789_-' for c in args.id) or
         not 0<=args.required<=0x7f0000 or args.required&~0x7f0000 or args.optional):
         raise ValueError('invalid module identity/capabilities')
-    default_llvm=Path('C:/Program Files/Microsoft Visual Studio/2022/Community/VC/Tools/Llvm/x64/bin')
+    default_llvm=DEFAULT_LLVM
     llvm_bin=args.llvm_bin
     if llvm_bin is None and not shutil.which('clang') and default_llvm.is_dir():llvm_bin=default_llvm
     def llvm_tool(name):

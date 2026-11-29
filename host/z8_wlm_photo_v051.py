@@ -272,8 +272,8 @@ def emit_photo(stock_eg, strings, unit, reference_path=R10_RELEASE):
     from z8pixelshift.patcher import build_main as build_pixelshift
     from z8_photo_tools_profile import validate_metadata
 
-    default = "C:/Program Files/Microsoft Visual Studio/2022/Community/VC/Tools/Llvm/x64/bin/clang.exe"
-    compiler = os.environ.get("FENESTRA_V051_CLANG", default if os.name == "nt" else "clang")
+    compiler = os.environ.get("FENESTRA_V051_CLANG",
+                              str(tool(DEFAULT_LLVM, 'clang')) if os.name == "nt" else "clang")
     evidence = {}
 
     def build_unit(name):
