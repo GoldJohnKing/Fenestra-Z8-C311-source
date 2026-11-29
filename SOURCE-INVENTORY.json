@@ -54,7 +54,7 @@
     {
       "path": "Z8-PORT-INVENTORY.json",
       "bytes": 56295,
-      "sha256": "639e64bdb94666395c0ea5d9fbe3d56e7431d2b18322fb186600b58e03074e3c"
+      "sha256": "b160a5fb415854deed885286acc6d96416b339764b00496479ea68d133f39f36"
     },
     {
       "path": "docs/api-reference.md",
@@ -263,8 +263,8 @@
     },
     {
       "path": "host/build_z8_core.py",
-      "bytes": 22535,
-      "sha256": "a4b1d756b309897cef89660119a0ed549b66644a25b78d8c16a4240ddbc1e3f6"
+      "bytes": 22464,
+      "sha256": "d08d6dedda91b20ebf2ed12c14bd4d137a0e9ca0bc67e53569fa42fba3a1bd1f"
     },
     {
       "path": "host/build_z8_cube_jpeg.py",
@@ -273,8 +273,8 @@
     },
     {
       "path": "host/build_z8_diag.py",
-      "bytes": 20105,
-      "sha256": "84b7c6b70712fb4e416f57a5fa18ff6b334bdf457ad4b94facd1be982eade37b"
+      "bytes": 20034,
+      "sha256": "0252424dab31ed3ef60810a650bfa3d0bc0fe936ce94e238d867ac42ffd1b7b8"
     },
     {
       "path": "host/build_z8_photo_menu.py",
@@ -298,8 +298,8 @@
     },
     {
       "path": "host/cipher_patch.py",
-      "bytes": 7440,
-      "sha256": "adbe86d3d6ac6b7f454deb891777ebcc3ce0f6499b00807b37b75fc6d9ad5950"
+      "bytes": 7396,
+      "sha256": "57d4474b70554f4931b508cd7a3c6d8a00565be8cddb0b4955cd9171a4368694"
     },
     {
       "path": "host/compiler_dependencies.py",
@@ -353,13 +353,13 @@
     },
     {
       "path": "host/package_wlm_native_components.py",
-      "bytes": 11304,
-      "sha256": "0fd242c0927c14edd9a385282ee2b42491a9bc13ad07b202d6b0d32053d09828"
+      "bytes": 11239,
+      "sha256": "9c6311e3eeef76a0215c436c2061d0971f6e652793ea2ac6c63cb28d886ba80b"
     },
     {
       "path": "host/package_z8_wlm_plugins.py",
-      "bytes": 4030,
-      "sha256": "52913169536c2cd88b7a21770a1b15618e95e1e101dc92e4f921af4d4aec8c3f"
+      "bytes": 4002,
+      "sha256": "10061a23b485e989de07e8918855a2adcf3a43dd915a96c2dc32b25665f4afa1"
     },
     {
       "path": "host/platform_profiles.py",
@@ -433,8 +433,8 @@
     },
     {
       "path": "host/validate_z8_diag.py",
-      "bytes": 9029,
-      "sha256": "c0426d70f324224afa509facdcfa9542be72376e98fbe6e93b7cb3390e5cefde"
+      "bytes": 8998,
+      "sha256": "cd07bd251a083dc338ab5fe28d7cbb9636bd8b4062c184431beb10d851586f4a"
     },
     {
       "path": "host/verify_build_identity.py",
@@ -468,8 +468,8 @@
     },
     {
       "path": "host/verify_z8_core.py",
-      "bytes": 9315,
-      "sha256": "b99d3bcd2a8ac769a5bbe6427d6d1d17b083bffaf1de3c321abb56917533ce7d"
+      "bytes": 9286,
+      "sha256": "ac03551061235d036b84fe280f85e1d769c83f7d51f1721d2c1d1372788ca125"
     },
     {
       "path": "host/verify_z8_native_abi.py",
@@ -508,8 +508,8 @@
     },
     {
       "path": "host/z8_container.py",
-      "bytes": 7702,
-      "sha256": "a8b3cf794224b64098c78cffff4280c3ad3643f52029bbe9d93c9e9449be3249"
+      "bytes": 7660,
+      "sha256": "6c1e1201fe241fdaf2a438507c8c10dbf8d79c5f99c2a28566e84bb54e21440b"
     },
     {
       "path": "host/z8_debug_gui.py",
@@ -523,8 +523,8 @@
     },
     {
       "path": "host/z8_feature_suite_v051.py",
-      "bytes": 4770,
-      "sha256": "8d1671768e55791424b75389a6599b0408cc3aef72da99ba15d2c729236ec832"
+      "bytes": 4918,
+      "sha256": "b4a1bb95bd714cba099e9d7e484d9c69e03907dfcff5f0f9c10fee9b0b57703e"
     },
     {
       "path": "host/z8_native_arena.py",
@@ -533,8 +533,8 @@
     },
     {
       "path": "host/z8_native_capsule.py",
-      "bytes": 16304,
-      "sha256": "efd36f03d129fbf0ca6e660ebbc5311ef11afbd5963112792736b7fab86b8b29"
+      "bytes": 16248,
+      "sha256": "0f68fabdc2f60f0d9a25acb63671b81c551709669b8ab14075e809bf67b973f1"
     },
     {
       "path": "host/z8_native_profile.py",
@@ -553,8 +553,8 @@
     },
     {
       "path": "host/z8_repack.py",
-      "bytes": 5776,
-      "sha256": "055dc0426e9a366495bb6c99042f12a0b104cb97ca829c05069b1d46bfa0b0df"
+      "bytes": 5746,
+      "sha256": "961fbafa987eb202287430d11a2fc2b31351508367136f121e38d3b84fdb1598"
     },
     {
       "path": "host/z8_status.py",
@@ -573,8 +573,8 @@
     },
     {
       "path": "host/z8_wlm_native_recipes.py",
-      "bytes": 23296,
-      "sha256": "8b4cdb03028d9ec73e724b25a2424077b1961072db78b829bc22b5623b981c58"
+      "bytes": 23232,
+      "sha256": "5b9d7963ae1e8e07d420cbdbd193a816b7c65ccf959e62386cc1fc6b9873f540"
     },
     {
       "path": "host/z8_wlm_photo_v051.py",

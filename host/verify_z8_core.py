@@ -4,15 +4,16 @@ This verifier does not import the builder or accept its hook inventory as the
 expected inventory. Original UI prerequisites, all native slots and compiler
 input identities are separately checked. No camera is accessed.
 """
-import argparse,hashlib,json,shutil,struct,subprocess
+import argparse,json,shutil,struct,subprocess
 from pathlib import Path
 from platform_profiles import ROOT,BASE,load
 from z8_toolchain import DEFAULT_LLVM,tool
 from z8_ui_profile import get_profile,verify_ui_fields
 
+from z8_native_arena import sha
+
 def require(ok,message):
  if not ok:raise ValueError(message)
-def sha(data):return hashlib.sha256(data).hexdigest()
 def expected_hooks():
  fixed={0x403db694:'fx_z8_menu_page',0x4032e130:'fx_z8_menu_text',
         0x40d60ec8:'fx_z8_system_dispatch',0x403af53c:'fx_z8_menu_navigate',

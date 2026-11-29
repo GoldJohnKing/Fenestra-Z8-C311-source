@@ -5,7 +5,6 @@ Unknown mappings are rejected. This builder neither executes a camera nor makes
 physical-hardware qualification claims. The diagnostic prototype stays separate.
 """
 import argparse
-import hashlib
 import json
 from pathlib import Path
 import shutil
@@ -14,7 +13,7 @@ import subprocess
 
 from platform_profiles import ROOT, BASE, load, generate, native_optimization
 from compiler_dependencies import dependencies, identity_configuration, finalize_identity
-from z8_native_capsule import branch_word
+from z8_native_capsule import branch_word, sha
 from z8_ui_profile import get_profile, verify_ui_fields, header as ui_header
 
 TARGET = 'z8-c311'
@@ -131,10 +130,6 @@ KEEP = ['fx_z8_menu_metadata', 'fx_z8_panic_metadata', 'fx_z8_startup_metadata',
     'fx_native_load_buffer_metadata', 'fx_native_load_owner_metadata', 'fx_worker_wait_metadata',
     'fx_native_font_index_metadata', 'fx_native_ui_dispatch_metadata', 'fx_native_ui_topology_metadata',
     'fx_native_ui_editor_metadata', 'fx_native_ui_reader_metadata', 'fx_ui_controls_metadata', 'fx_native_ui_pager_metadata']
-
-
-def sha(data):
-    return hashlib.sha256(data).hexdigest()
 
 
 def number(value):

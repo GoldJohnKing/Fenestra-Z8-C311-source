@@ -1,8 +1,8 @@
 """Pinned v0.5.1 feature inputs and isolated access to upstream Python modules."""
 
 import binascii
-from functools import cache
 import hashlib
+from functools import cache
 import importlib
 import json
 import pickle
@@ -22,6 +22,8 @@ _WORKER_ACTIVE = False
 
 
 def _sha(data):
+    # Local definition on purpose: this module runs as the `python3 -I`
+    # isolated worker, whose sys.path has no host directory at import time.
     return hashlib.sha256(data).hexdigest()
 
 

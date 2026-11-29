@@ -3,13 +3,12 @@
 A passing report admits an application-image build for further testing. It does
 not qualify USB hardware, physical shutdown, warm restart or a camera update.
 """
-import argparse,hashlib,json,struct
+import argparse,json,struct
 from pathlib import Path
 from capstone import Cs,CS_ARCH_ARM64,CS_MODE_LITTLE_ENDIAN
 from build_z8_diag import load_bindings,copyable,MAIN_SHA256,MAIN_BYTES
 from cipher_patch import atomic_new
-
-def sha(data):return hashlib.sha256(data).hexdigest()
+from z8_native_arena import sha
 def demand(value,message):
     if not value:raise ValueError(message)
 def read_json(path):return json.loads(Path(path).read_text(encoding='utf-8'))

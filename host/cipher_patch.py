@@ -1,5 +1,4 @@
 """Fenestra ciphertext range patches. Standard library only; no device access."""
-import hashlib
 import json
 import os
 from pathlib import Path
@@ -12,8 +11,7 @@ MAX_FIRMWARE = 256 * 1024 * 1024
 MAX_MANIFEST = 2 * 1024 * 1024
 MAX_RANGES = 8192
 
-def sha(data):
-    return hashlib.sha256(data).hexdigest()
+from z8_native_arena import sha
 
 def read_bounded(path, limit=MAX_FIRMWARE):
     with Path(path).open('rb') as stream:

@@ -3,10 +3,9 @@
 Native components are embedded resources, never card-level BOOT files.
 """
 import argparse
-import hashlib
 import json
 from pathlib import Path
-from z8_native_capsule import decode,encode,Patch,IMAGE,WRITE,NONE
+from z8_native_capsule import decode,encode,Patch,IMAGE,WRITE,NONE,sha
 from z8_native_arena import arena_profile
 from z8_wlm_native_recipes import BITS,COMPONENTS
 from build_wlm_native_components import COMPONENT_VERSION
@@ -15,7 +14,6 @@ from z8_wlm_v051_validation import budget
 from z8_wlm_v051_locale import EXPECTED_DEPENDENCIES, LANGUAGES, PRORES_SELECTION, TEXT_COUNT, reachable_ids
 from wlm_native import encode_component,decode_component,compose_components
 
-def sha(data):return hashlib.sha256(data).hexdigest()
 def signature(p):return p.kind,p.flags,p.address,p.old,p.new
 
 def locale_block_cuts(variants):

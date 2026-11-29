@@ -7,7 +7,6 @@ No camera, firmware entry, USB device or updater is executed by this builder.
 Upstream Fenestra LICENSE and EXCEPTIONS apply to this project-owned adaptation.
 """
 import argparse
-import hashlib
 import json
 from pathlib import Path
 import shutil
@@ -15,7 +14,7 @@ import struct
 import subprocess
 
 from compiler_dependencies import dependencies, identity_configuration, finalize_identity
-from z8_native_capsule import branch_word
+from z8_native_capsule import branch_word, sha
 
 ROOT = Path(__file__).resolve().parents[1]
 MAIN_BYTES = 81807709
@@ -34,10 +33,6 @@ VALIDATION_CHECKS = ('task_abi', 'ptp_abi', 'events', 'anchor', 'native_bindings
 SOURCES = ('src/platform/z8_c311/diag.c', 'src/platform/z8_c311/ptp.c',
            'src/platform/z8_c311/trampolines.S', 'src/ptp.c', 'src/native_ptp.c',
            'src/ptp_device_info.c', 'src/memory.c')
-
-
-def sha(data):
-    return hashlib.sha256(data).hexdigest()
 
 
 def integer(value, name, low=0, high=(1 << 64)-1):

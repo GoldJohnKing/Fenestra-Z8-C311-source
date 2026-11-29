@@ -6,7 +6,6 @@ checked before loading it, its source digest is pinned, and its returned MAIN
 is checked again independently. Standalone MAIN inputs need only stdlib.
 """
 import binascii
-import hashlib
 import types
 import json
 from pathlib import Path
@@ -19,8 +18,7 @@ TARGET = json.loads(TARGET_PATH.read_text(encoding='utf-8'))
 IDENTITIES = TARGET['identities']
 
 
-def sha(data):
-    return hashlib.sha256(data).hexdigest()
+from z8_native_arena import sha
 
 
 def verify_identity(data, identity, label):

@@ -1,13 +1,13 @@
 """Build five independent v4 WLMs; each contains its own native implementation.
 Shared components are bundled dependencies; copying any nonempty subset suffices.
 """
-import argparse,hashlib,json,sys
+import argparse,json,sys
 from pathlib import Path
 from wlm_bundle import encode_bundle,decode_bundle
 from wlm_native import compose_components
 from z8_wlm_registry import COMPONENTS
+from z8_native_capsule import sha
 ROOT=Path(__file__).resolve().parents[1]
-def sha(data):return hashlib.sha256(data).hexdigest()
 def build(components,frontends,output):
  c=Path(components).resolve(strict=True);f=Path(frontends).resolve(strict=True);out=Path(output).resolve()
  if out.exists()or not out.is_relative_to(ROOT/'build'):raise ValueError('new owned build directory required')

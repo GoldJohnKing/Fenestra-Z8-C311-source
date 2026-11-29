@@ -17,7 +17,7 @@ POINTER=8
 DATA=16
 NONE=0xffffffff
 from z8_native_arena import (ARENA_BEGIN, ARENA_END, COPY_END_SITE, COPY_END_OLD, COPY_END_NEW,
-    INIT_FILE_BEGIN, INIT_FILE_END, INIT_RAM_BEGIN, ALIAS_DELTA, arena_profile, verify_arena)
+    INIT_FILE_BEGIN, INIT_FILE_END, INIT_RAM_BEGIN, ALIAS_DELTA, arena_profile, sha, verify_arena)
 # v0.5.1 recipe IMAGE pages, independent of the fixed-slot ELF segments.
 # Literal pools embedded in prebuilt native routines stay with those routines.
 V051_CODE_AREAS = (
@@ -53,10 +53,6 @@ V051_ARENA_PERMISSIONS = {
     **{span: 0 for span in V051_READONLY_AREAS},
     **{span: WRITE for span in V051_WRITABLE_AREAS},
 }
-
-
-def sha(data):
-    return hashlib.sha256(data).hexdigest()
 
 
 

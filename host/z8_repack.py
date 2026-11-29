@@ -4,14 +4,14 @@ The explicitly selected external NikonFirmwarePatch reader/writer remains a
 separate, source-hash-pinned local dependency. Its algorithms are not copied.
 This tool never accesses USB, storage cards or a camera.
 """
-import argparse,hashlib,json,tempfile
+import argparse,json,tempfile
 from pathlib import Path
 import binascii
 from cipher_patch import atomic_new,make_patch
 import z8_container
 ROOT=Path(__file__).resolve().parents[1]
+from z8_native_arena import sha
 
-def sha(data):return hashlib.sha256(data).hexdigest()
 def require(ok,message):
  if not ok:raise ValueError(message)
 
