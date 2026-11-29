@@ -54,7 +54,7 @@
     {
       "path": "Z8-PORT-INVENTORY.json",
       "bytes": 56102,
-      "sha256": "00bc2bc1d177a4a8e02907476f7b4fed9cf5e2aee4985af519647555a9e4ad9e"
+      "sha256": "872d1ab684d9151261abc979ec18fb1598a443963ba901c8e14047c418388da6"
     },
     {
       "path": "docs/api-reference.md",
@@ -153,8 +153,8 @@
     },
     {
       "path": "docs/validation.md",
-      "bytes": 7945,
-      "sha256": "be0f44ccb4aacd3f785ed8e15308b318c625efd5d6714df2d75e90b5d35a6014"
+      "bytes": 9349,
+      "sha256": "b4490b291b64a381b81afd90e724aee198a2c8417ec4a39df61eb8a3898264b5"
     },
     {
       "path": "docs/wlm-current-build.zh-CN.md",

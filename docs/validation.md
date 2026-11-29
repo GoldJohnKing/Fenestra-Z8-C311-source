@@ -82,6 +82,20 @@ The builder checks input identity, binding windows, branch targets, linked-regio
 
 For `make-patch`, the original update package must match its fixed digest exactly, and the core is built from the current source. Modified source produces a different result; test the affected startup paths, interfaces, modules, and resource lifetimes. The expected update-package identity is documented in [Repacker](repacker.md).
 
+## Foundation equivalence across refactors
+
+A rebuilt `z8-core.main` is not byte-comparable with a core built from an older source state. The debug build identity hashes the build configuration and the host input list. Retiring a core mode or a host tool changes the identity, and the binary changes with it. This is the expected result of a retirement. It is not a regression.
+
+Do not verify a refactored core by comparing SHA-256 values with an older core. Use this evidence chain instead:
+
+1. The goldens in `tests/data/golden-z8-native/` pin the profile, the bindings, the card capacity and the core roots.
+2. `host/verify_z8_core.py` checks the rebuilt core's hooks, trampolines and arena against the stock MAIN.
+3. The WLM chain in `docs/wlm-current-build.zh-CN.md` reproduces the published WLM set from the pinned foundation file `inputs/cold-retry3-main.bin`. A refactor does not change that file.
+
+The published WLM set pins the exact cold-retry3 foundation SHA and core build identity. See [Repacker](repacker.md). A new foundation release therefore requires a new full WLM set. The foundation and its WLM set ship as one atomic release.
+
+To compare two cores from different source states, rebuild each from its git tag with the pinned LLVM 19.1.5 toolchain. Compare the generated bindings, the hook inventory and the `verify_z8_core.py` result. Do not compare the binary bytes.
+
 ## Platform tests
 
 Test native initialization, the inactive state, manual activation, module loading, fault recovery, and normal shutdown separately. Compare original and candidate firmware using the same device model, inputs, and configuration. Observe task creation, callback order, control registers, and menu responses. Check flash operations independently. See the [porting guide](porting.md) for the full platform workflow.
