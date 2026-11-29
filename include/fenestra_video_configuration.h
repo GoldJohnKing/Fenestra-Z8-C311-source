@@ -36,5 +36,4 @@ static inline uint32_t fx_video_configuration_bytes(uint32_t count) {
     return count && count<=FX_VIDEO_MAX_MODES?
         (uint32_t)sizeof(FxVideoConfigurationData)+count*(uint32_t)sizeof(FxVideoConfigurationMode):0u;
 }
-FxResult fx_video_configuration_check(const void *,uint32_t bytes);
 #endif

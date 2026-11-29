@@ -9,11 +9,11 @@ import hashlib
 import struct
 from z8_native_profile import BASE, check_main
 from z8_native_capsule import _runtime_address, COPY_END_SITE
-from z8_wlm_registry import (ANAMORPHIC_REFINEMENTS,BITS,COMPONENTS,MOV_CLOSE,ROUTE_CODE,ROUTE_SITES,
- SHARED_LOCALE,SHARED_QUALITY,SHARED_VIDEO,quality_owner,route_providers_allowed,route_sites_for)
+from z8_wlm_registry import (ANAMORPHIC_REFINEMENTS,BITS,COMPONENTS,DEPENDENCIES,MOV_CLOSE,QUALITY_OWNER_ROUTING,
+ ROUTE_CODE,ROUTE_SITES,SHARED_LOCALE,SHARED_QUALITY,SHARED_VIDEO,quality_owner,route_providers_allowed,route_sites_for)
 
 QUALITY_CODE=0x40a41000
-QUALITY_REPUBLISH=0x40a41250
+QUALITY_REPUBLISH=DEPENDENCIES['prores']['address']  # prores and h265 share the tier republish site.
 VIDEO_CODE=0x40980000
 VIDEO_CONFIG=0x40980f00
 VIDEO_ROWS=0x40a30000
@@ -94,9 +94,8 @@ def quality_part(eg,prores,h265,prores_ok,h265_ok):
     kept=[]
     for e in part.edits:
         address=BASE+e['offset']
-        if address==0x40a20000 and not h265:continue
-        if address in (0x440c7b58,0x440c7b60)and not h265:continue
-        if address==0x440c7b68 and not prores:continue
+        if QUALITY_OWNER_ROUTING.get(address)=='h265' and not h265:continue
+        if QUALITY_OWNER_ROUTING.get(address)=='prores' and not prores:continue
         e=dict(e)
         if address==QUALITY_CODE:e['new']=bytes(raw)
         kept.append(e)

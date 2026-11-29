@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
-#ifndef FX_FEATURE_CONTROLS_INTERNAL_H
-#define FX_FEATURE_CONTROLS_INTERNAL_H
+#ifndef FX_WLM_CONTROLS_INTERNAL_H
+#define FX_WLM_CONTROLS_INTERNAL_H
 #include "fenestra_native_pack.h"
 #include "fenestra_suite_video.h"
 #include "fenestra_framing.h"

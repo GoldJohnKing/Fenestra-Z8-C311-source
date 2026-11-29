@@ -1,13 +1,8 @@
 """Pinned ABI facts for the reviewed upstream Photo Tools backends."""
 import struct
 
-UPSTREAM_COMMIT = "a21fc8c04b6dd863439c4192d387b755633287f6"
-V051_UPSTREAM_COMMIT = "25fefa1e17f321ee285bea77b3c54427f9912e4b"
 RUNTIME_ADDRESS = 0xA0FFED000
-RUNTIME_RESERVED = 12288
 RUNTIME_BYTES = 10496
-RUNTIME_MAGIC = 0x42534D50
-TASK_REGISTRY = 0xA03203E08
 RUNTIME_OFFSETS = {
     "magic":0,"state":4,"cancel":8,"status":12,"serial":16,"claimed":20,"modal":24,
     "worker":48,"worker_id":56,"workers":60,"spawned":64,"context.rows":396,

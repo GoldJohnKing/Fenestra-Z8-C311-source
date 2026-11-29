@@ -3,8 +3,7 @@
 import hashlib
 import struct
 
-from z8_native_arena import BASE, INIT_FILE_BEGIN, INIT_RAM_BEGIN, RESOURCE_ROOTS
-from z8_native_capsule import IMAGE, POINTER, WRITE
+from z8_native_arena import BASE
 
 
 LANGUAGES = 36
@@ -12,7 +11,6 @@ FIRST_EXTENDED = 3137
 TEXT_COUNT = 3251
 OFFSET_DIRECTORY = 0x4327C5A0
 POOL_DIRECTORY = 0x439DAF58
-STOCK_READONLY_BEGIN = 0x41600000
 PRORES_SELECTION = 0x02
 FILE_TYPE_HELP = 0xA17
 OPEN_GATE_FILE_TYPE_HELP = 3233
@@ -57,30 +55,6 @@ def resolve_texts(image, *, text_count=TEXT_COUNT):
                 raise ValueError(f'invalid locale span for language {language}, ID {ident}')
         result.append(tuple(strings))
     return tuple(result)
-
-
-def capsule_locale_texts(stock, patches):
-    """Project a plan to MAIN and resolve the text payload exactly as the getter does."""
-    image = bytearray(stock)
-    icon_root = RESOURCE_ROOTS[0]
-    readonly = [(STOCK_READONLY_BEGIN, BASE + len(stock))]
-    for patch in patches:
-        if (patch.address, len(patch.new), patch.flags) == (int(icon_root['address'], 0), icon_root['bytes'], POINTER):
-            continue  # BSS resource root for the icon directory, outside file-backed locale text.
-        offset = (INIT_FILE_BEGIN + patch.address - INIT_RAM_BEGIN
-                  if patch.address >= INIT_RAM_BEGIN else patch.address - BASE)
-        if offset < 0 or offset + len(patch.new) > len(image) or stock[offset:offset + len(patch.old)] != patch.old:
-            raise ValueError(f'bad locale-verification preimage at {patch.address:#x}')
-        image[offset:offset + len(patch.new)] = patch.new
-        if patch.kind == IMAGE and not patch.flags & WRITE:
-            readonly.append((patch.address, patch.address + len(patch.new)))
-    for language in range(LANGUAGES):
-        table = struct.unpack_from('<Q', image, OFFSET_DIRECTORY - BASE + 8 * language)[0]
-        pool = struct.unpack_from('<Q', image, POOL_DIRECTORY - BASE + 8 * language)[0]
-        for address, size, alignment in ((table, 4 * (TEXT_COUNT + 1), 4), (pool, 2, 2)):
-            if address % alignment or not any(start <= address < address + size <= end for start, end in readonly):
-                raise ValueError(f'language {language} locale span escapes the stock or sealed read-only image')
-    return resolve_texts(image)
 
 
 def reachable_ids(selection):

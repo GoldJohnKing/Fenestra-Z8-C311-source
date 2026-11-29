@@ -28,7 +28,6 @@ def _unsigned(expression: str) -> int:
     return int(literal[1] or literal[2], 0)
 
 
-PAGE_SIZE = _unsigned(_constant(_NATIVE_C, 'PAGE'))
 ARENA_BEGIN = _unsigned(_constant(_NATIVE_C, 'ARENA_BEGIN'))
 ARENA_END = _unsigned(_constant(_NATIVE_C, 'ARENA_END'))
 CODE_BEGIN = _unsigned(_constant(_NATIVE_C, 'CODE_BEGIN'))
@@ -113,10 +112,6 @@ def survives(patch: Patch) -> bool:
     return patch.kind == HOOK and _survives(patch.address, len(patch.new))
 
 
-def is_resource_root(patch: Patch) -> bool:
-    return patch.kind == HOOK and (patch.flags, patch.address, len(patch.new)) in _RESOURCE_ROOTS
-
-
 def _region(kind: int, flags: int, address: int, size: int) -> str | None:
     if kind == IMAGE:
         return 'arena' if _within(address, size, ARENA_BEGIN, ARENA_END) else None
@@ -127,11 +122,6 @@ def _region(kind: int, flags: int, address: int, size: int) -> str | None:
             if _within(address, size, begin, end):
                 return name
     return None
-
-
-def record_region(patch: Patch) -> str | None:
-    """Return the single policy interval containing the entire record, if any."""
-    return _region(patch.kind, patch.flags, patch.address, len(patch.new))
 
 
 def _merge_policy(kind: int, flags: int, address: int, size: int) -> tuple[str, bool] | None:

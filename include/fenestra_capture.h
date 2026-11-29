@@ -25,6 +25,4 @@ enum {
     FX_CAPTURE_STOP=512u, FX_CAPTURE_FRAME_METADATA=1024u,
     FX_CAPTURE_REQUIRED=2047u
 };
-/* Arithmetic and coherence only. Never a substitute for native qualification. */
-FxResult fx_capture_profile_check(const FxCaptureProfile *);
 #endif

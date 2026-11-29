@@ -10,8 +10,8 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / 'host'))
 from compiler_dependencies import dependencies
 from z8_wlm_registry import (BRIDGE_EXPORT_NAMES, BRIDGE_ORDER, BRIDGE_UPSTREAM_INDEX, BITS, COMPONENTS,
-                             CONTROLS_DIRS, DEPENDENCIES, MOVIE_CLOSE_PREFIX, MOVIE_OPEN_PREFIX,
-                             PROVIDER_NAMES, RANKS, SLOTS)
+                             CONTROLS_DIRS, DEPENDENCIES, LOCALE_EXPORT_NAME, MOVIE_CLOSE_PREFIX, MOVIE_OPEN_PREFIX,
+                             MOV_HOOKS, PROVIDER_NAMES, RANKS, SLOTS)
 LLVM = Path('C:/Program Files/Microsoft Visual Studio/2022/Community/VC/Tools/Llvm/x64/bin')
 PACK = 'nativepacks/wlm_controls/'
 FEATURES = {name: BITS[name] for name in COMPONENTS}
@@ -67,6 +67,10 @@ def build(component, out, llvm, locale=None):
                 '#define FX_WLM_DEPENDENCY_COUNT '+str(int(dep is not None))+'u',
                 '#define FX_WLM_TIER_REPUBLISH UINT64_C('+hex(dep['address'] if component in ('prores','h265') else 0)+')',
                 '#define FX_WLM_PSM_WORKER UINT64_C('+hex(dep['address'] if component=='photo_tools' else 0)+')',
+                '#define FX_WLM_FEATURE_NAME "'+component+'"',
+                '#define FX_WLM_SERVICE_NAME "'+PROVIDER_NAMES[component]+'"',
+                '#define FX_WLM_MOVIE_OPEN_EXPORT "'+MOVIE_OPEN_PREFIX+component+'"',
+                '#define FX_WLM_MOVIE_CLOSE_EXPORT "'+MOVIE_CLOSE_PREFIX+component+'"',
                 'const uint8_t fx_wlm_dependency_digest[32]={'+','.join(hex(v) for v in hashlib.sha256(metadata_raw).digest())+'};',
                 'const uint32_t fx_wlm_dependency_count='+str(int(dep is not None))+'u;',
                 'const FxNativePackSymbol fx_wlm_dependency='+
@@ -85,7 +89,9 @@ def build(component, out, llvm, locale=None):
                 '#define FX_WLM_BRIDGE_UPSTREAM_INDEX '+str(BRIDGE_UPSTREAM_INDEX)+'u',
                 '#define FX_WLM_BRIDGE_UPSTREAM_NAME "'+DEPENDENCIES[BRIDGE_ORDER[BRIDGE_UPSTREAM_INDEX]]['symbol']+'"',
                 '#define FX_WLM_BRIDGE_OPENS {'+','.join('"'+MOVIE_OPEN_PREFIX+name+'"' for name in BRIDGE_ORDER)+'}',
-                '#define FX_WLM_BRIDGE_CLOSES {'+','.join('"'+MOVIE_CLOSE_PREFIX+name+'"' for name in BRIDGE_ORDER)+'}']
+                '#define FX_WLM_BRIDGE_CLOSES {'+','.join('"'+MOVIE_CLOSE_PREFIX+name+'"' for name in BRIDGE_ORDER)+'}',
+                '#define FX_WLM_BRIDGE_OPEN_EXPORT "'+BRIDGE_EXPORT_NAMES[0]+'"',
+                '#define FX_WLM_BRIDGE_CLOSE_EXPORT "'+BRIDGE_EXPORT_NAMES[1]+'"']
         path=out/'movie_bridge_providers.h';path.write_text('\n'.join(header)+'\n',encoding='utf-8');generated.append(path)
         sources=[PACK+'movie_bridge.c',PACK+'hooks.S','src/memory.c'];entry_name='fx_wlm_movie_bridge_entry'
     elif component=='locale':
@@ -123,9 +129,9 @@ def build(component, out, llvm, locale=None):
         exports=[dict(name=MOVIE_OPEN_PREFIX+component,version=1,flags=1,address=symbols['fx_wlm_movie_open']),dict(name=MOVIE_CLOSE_PREFIX+component,version=1,flags=1,address=symbols['fx_wlm_movie_close'])]
         if dep: exports.append(dict(name=dep['symbol'],version=1,flags=1,address=dep['address']))
     elif component=='bridge':
-        open_name,close_name=BRIDGE_EXPORT_NAMES
-        exports=[dict(name=open_name,version=1,flags=1,address=symbols['fx_wlm_video_open_hook']),dict(name=close_name,version=1,flags=1,address=symbols['fx_wlm_video_close_hook'])]
-    else: exports=[dict(name='camera.locale.text',version=1,flags=2,address=symbols['fx_wlm_locale'])]
+        exports=[dict(name=name,version=1,flags=1,address=symbols[hook['symbol']])
+                 for name,hook in zip(BRIDGE_EXPORT_NAMES,MOV_HOOKS)]
+    else: exports=[dict(name=LOCALE_EXPORT_NAME,version=1,flags=2,address=symbols['fx_wlm_locale'])]
     providers=[] if not bit else [dict(name=PROVIDER_NAMES[component],version=1)]
     result=dict(schema=1,abi=1,suite='v051',component=component,component_id=OWNERS.get(component,component),
                 exports=exports,providers=providers,kind='control' if bit else 'shared',features=bit,features5=bit,feature_bits=FEATURES,

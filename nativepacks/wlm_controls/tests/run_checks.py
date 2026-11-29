@@ -45,7 +45,8 @@ class Harness:
   bitmap=bytearray(0xf80)
   for ident in (0x601,0x2000688,0x6000689,0x200172a,0x2000600):bitmap[((ident>>8)&255)*32+((ident>>3)&31)]|=1<<(ident&7)
   self.u.mem_write(self.slot+0x1c,bytes(bitmap))
-  for a in (STOP,ALLOC,RELEASE,LOOKUP,0x410d5ec8,0x403ec398,0x403ec39c,0x40a41250,0x40960870):self.u.mem_write(a,RET)
+  REPUBLICH=registry.DEPENDENCIES['prores']['address'];UPSTREAM_CLOSE=registry.DEPENDENCIES['framing']['address']
+  for a in (STOP,ALLOC,RELEASE,LOOKUP,0x410d5ec8,0x403ec398,0x403ec39c,REPUBLICH,UPSTREAM_CLOSE):self.u.mem_write(a,RET)
   self.u.hook_add(UC_HOOK_CODE,self.hook)
   self.u.mem_write(API,struct.pack('<IIQQQQ',1,40,0,ALLOC,RELEASE,LOOKUP))
  def read(self,a,n):return bytes(self.u.mem_read(a,n))
@@ -66,8 +67,8 @@ class Harness:
    self.stats['sets']+=1
    if u.reg_read(UC_ARM64_REG_X0)==0x05001261:u.mem_write(0xa03d5c290,struct.pack('<I',u.reg_read(UC_ARM64_REG_X1)))
    u.reg_write(UC_ARM64_REG_X0,1)
-  elif address==0x40a41250:self.stats['republishes']+=1
-  elif address==0x40960870:self.stats['upstream_closes']+=1;u.reg_write(UC_ARM64_REG_X0,self.close_result)
+  elif address==registry.DEPENDENCIES['prores']['address']:self.stats['republishes']+=1
+  elif address==registry.DEPENDENCIES['framing']['address']:self.stats['upstream_closes']+=1;u.reg_write(UC_ARM64_REG_X0,self.close_result)
   elif address==0x40ceef14:
    # Synthetic remainder of the original MOV close after its displaced STR.
    # Only models stack restoration and result; original function is not tested.

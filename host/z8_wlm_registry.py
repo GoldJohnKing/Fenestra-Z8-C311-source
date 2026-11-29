@@ -49,7 +49,6 @@ PACKAGING = {
     'h265': ['shared.locale', 'shared.menu', 'shared.quality', 'shared.movie']}
 MOVIE_OPEN_PREFIX = 'controls.movie_open.'
 MOVIE_CLOSE_PREFIX = 'controls.movie_close.'
-MOV_OPEN = 0x40cebe3c
 MOV_CLOSE = 0x40ceef10
 MOV_OWNER = 'shared.movie'
 MOV_HOOKS = (
@@ -58,6 +57,11 @@ MOV_HOOKS = (
 # The movie bridge exports exactly this name pair (movie_bridge.c); the
 # audit compares catalog controls metadata against it.
 BRIDGE_EXPORT_NAMES = ('controls.video_open_hook', 'controls.video_close_hook')
+# The resident locale pack exports exactly this DATA symbol name (locale.c
+# uses the FX_NATIVE_LOCALE_SYMBOL macro with the same value).  The arena
+# locale contract in z8_native_arena.py keeps its own literal on purpose:
+# it is a generic prerequisite, independent of the WLM feature producers.
+LOCALE_EXPORT_NAME = 'camera.locale.text'
 # Declaration order is a byte-level fact: it reproduces the insertion order
 # of the routes dict in _compose_recipe_v051, which fixes detail.routes key
 # order in catalog/all-owners-recipe.json.

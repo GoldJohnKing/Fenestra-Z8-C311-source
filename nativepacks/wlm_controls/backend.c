@@ -5,24 +5,15 @@
  */
 #include "wlm_controls.h"
 #include "fx_wlm_dependencies.h"
+/* FX_WLM_FEATURE_NAME, FX_WLM_SERVICE_NAME and the movie open/close export
+ * names come from the generated fx_wlm_dependencies.h, sourced from the WLM
+ * registry.  Only the suite-video channel selection stays per-feature here. */
 #if FX_WLM_FEATURE == FX_WLM_PRORES
-#define FEATURE_NAME "prores"
-#define SERVICE_NAME "camera.video.prores"
 #define VIDEO_CHANNEL FX_SUITE_PRORES
 #elif FX_WLM_FEATURE == FX_WLM_H265
-#define FEATURE_NAME "h265"
-#define SERVICE_NAME "camera.video.h265"
 #define VIDEO_CHANNEL FX_SUITE_H265
 #elif FX_WLM_FEATURE == FX_WLM_LOG_COLOUR
-#define FEATURE_NAME "log_colour"
-#define SERVICE_NAME "camera.video.log_colour"
 #define VIDEO_CHANNEL FX_SUITE_LOG_COLOUR
-#elif FX_WLM_FEATURE == FX_WLM_FRAMING
-#define FEATURE_NAME "framing"
-#define SERVICE_NAME "camera.video.framing"
-#else
-#define FEATURE_NAME "photo_tools"
-#define SERVICE_NAME "camera.photo.tools"
 #endif
 
 typedef struct {
@@ -227,11 +218,11 @@ FxResult fx_wlm_pack_entry(const FxNativePackHost *host,FxNativePackExports *out
     fx_framing_init(&s->framing,s,framing_read,framing_write);
 #endif
     fx_suite_video_init(&s->video,p.prores,p.h265,p.log);
-    text(s->provider.name,SERVICE_NAME,sizeof(s->provider.name));s->provider.version=1u;s->provider.kind=FX_NATIVE_PACK_DEVICE;
+    text(s->provider.name,FX_WLM_SERVICE_NAME,sizeof(s->provider.name));s->provider.version=1u;s->provider.kind=FX_NATIVE_PACK_DEVICE;
     s->provider.call_abi=FX_NATIVE_PACK_CALL_DEVICE;s->provider.capabilities=FX_SDK_NATIVE;
     s->provider.call_context=FX_NATIVE_PACK_ORIGINAL_UI;s->provider.resource=resource;s->provider.context=s;
-    text(s->symbols[0].name,"controls.movie_open." FEATURE_NAME,FX_NATIVE_PACK_NAME);
-    text(s->symbols[1].name,"controls.movie_close." FEATURE_NAME,FX_NATIVE_PACK_NAME);
+    text(s->symbols[0].name,FX_WLM_MOVIE_OPEN_EXPORT,FX_NATIVE_PACK_NAME);
+    text(s->symbols[1].name,FX_WLM_MOVIE_CLOSE_EXPORT,FX_NATIVE_PACK_NAME);
     s->symbols[0].version=s->symbols[1].version=1u;
     s->symbols[0].flags=s->symbols[1].flags=FX_NATIVE_PACK_SYMBOL_FUNCTION;
     s->symbols[0].address=(uintptr_t)fx_wlm_movie_open;s->symbols[1].address=(uintptr_t)fx_wlm_movie_close;

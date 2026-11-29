@@ -14,7 +14,7 @@ from wlm_bundle import decode_bundle
 from wlm_record_coalesce import coalesce_patches
 from z8_wlm_native_recipes import (BITS,COMPONENTS,compose_recipe_v051,component_windows,sha,BASE,
  apply_v051_locale,compact_v051_locales)
-from z8_wlm_registry import BRIDGE_EXPORT_NAMES,CONTROLS_DIRS,DEPENDENCIES,MOV_CLOSE,MOV_HOOKS,MOVIE_CLOSE_PREFIX,MOVIE_OPEN_PREFIX,RANKS,SELECTORS,SLOTS,manifest
+from z8_wlm_registry import BRIDGE_EXPORT_NAMES,CONTROLS_DIRS,DEPENDENCIES,LOCALE_EXPORT_NAME,MOV_CLOSE,MOV_HOOKS,MOVIE_CLOSE_PREFIX,MOVIE_OPEN_PREFIX,MOV_OWNER,RANKS,SELECTORS,SHARED_LOCALE,SHARED_QUALITY,SHARED_VIDEO,SLOTS,manifest
 from verify_shared_sites import verify_catalog
 from z8_native_capsule import (Patch,encode,decode,IMAGE,HOOK,EXEC,WRITE,INSTRUCTION,POINTER,DATA,NONE,
  V051_ARENA_PERMISSIONS,_spans_disjoint,_elf_symbol_bytes,_word_branch,
@@ -58,10 +58,10 @@ def verify_elf_metadata(result,m):
    d=expected_deps[0];raw=d['name'].encode().ljust(64,b'\0')+struct.pack('<IIQ',1,1,d['address'])
    if dep_raw!=raw:raise ValueError('component embedded dependency differs')
   elif any(dep_raw):raise ValueError('disabled dependency is nonzero')
- elif component=='shared.movie':
-  open_name,close_name=BRIDGE_EXPORT_NAMES
-  expected=[dict(name=open_name,version=1,flags=1,address=result['symbols']['fx_wlm_video_open_hook']),dict(name=close_name,version=1,flags=1,address=result['symbols']['fx_wlm_video_close_hook'])]
- else:expected=[dict(name='camera.locale.text',version=1,flags=2,address=result['symbols']['fx_wlm_locale'])]
+ elif component==MOV_OWNER:
+  expected=[dict(name=name,version=1,flags=1,address=result['symbols'][hook['symbol']])
+            for name,hook in zip(BRIDGE_EXPORT_NAMES,MOV_HOOKS)]
+ else:expected=[dict(name=LOCALE_EXPORT_NAME,version=1,flags=2,address=result['symbols']['fx_wlm_locale'])]
  if m.get('exports')!=expected:raise ValueError('component exact export metadata differs')
  result['exports']=expected
 
@@ -174,7 +174,7 @@ def text_layout(stock,recipe):
 
 def component_capsule(stock,recipe,owner,controls=None,*,foundation,peer_spans=(),
                       coalesce_records=True, peer_wlms=None):
- windows=component_windows(recipe,owner) if owner!='shared.movie' else ()
+ windows=component_windows(recipe,owner) if owner!=MOV_OWNER else ()
  patches=[window_patch(w) for w in windows]
  patches=[part for patch in patches for part in _split_branch_ingress(patch)]
  if owner=='log_colour':
@@ -188,12 +188,12 @@ def component_capsule(stock,recipe,owner,controls=None,*,foundation,peer_spans=(
    if len(old)!=n or any(old):raise ValueError('independent ELF segment is not original blank arena')
    flags=EXEC if segment['flags']&1 else WRITE if segment['flags']&2 else 0
    patches.append(Patch(IMAGE,flags,segment['va'],old,segment['data']))
-  if owner=='shared.locale':
+  if owner==SHARED_LOCALE:
    expected=text_layout(stock,recipe);raw=struct.pack('<4I2Q',1,32,expected['languages'],expected['text_count'],expected['offsets_directory'],expected['pools_directory'])
    if _elf_symbol_bytes(controls,'fx_wlm_locale',32)!=raw:raise ValueError('locale descriptor differs from actual recipe tables')
    va=controls['symbols']['fx_wlm_locale']
    if not any(not s['flags']&2 and s['va']<=va and va+32<=s['va']+s['memory_bytes']for s in controls['segments']):raise ValueError('locale descriptor is not sealed read-only')
-  if owner=='shared.movie':
+  if owner==MOV_OWNER:
    for hook in MOV_HOOKS:
     site=hook['address']
     old=stock[site-BASE:site-BASE+4]
@@ -282,7 +282,7 @@ def _create_catalog(firmware,controls_root,output,*,foundation_path=FOUNDATION,p
   recipe=references.pop(mask,None) or compose_recipe_v051(stock,mask,photo)
   reference=resolve_texts(recipe.image)
   audit.observe(mask,reference)
-  selector=mask&selectors['shared.locale']
+  selector=mask&selectors[SHARED_LOCALE]
   recipe=apply_v051_locale(recipe,locales[selector])
   actual=resolve_texts(recipe.image)
   ids=reachable_ids(mask)
@@ -295,8 +295,8 @@ def _create_catalog(firmware,controls_root,output,*,foundation_path=FOUNDATION,p
   layout=text_layout(stock,recipe);layouts[mask]=layout
   if layout['text_count']!=TEXT_COUNT:
    raise ValueError(f'v0.5.1 locale mask {mask:#x} has {layout["text_count"]} entries')
-  selected_owners=[name for name in COMPONENTS if mask&BITS[name]]+['shared.locale','shared.movie']
-  selected_owners.extend(name for name in ('shared.menu','shared.quality') if mask&selectors[name])
+  selected_owners=[name for name in COMPONENTS if mask&BITS[name]]+[SHARED_LOCALE,MOV_OWNER]
+  selected_owners.extend(name for name in (SHARED_VIDEO,SHARED_QUALITY) if mask&selectors[name])
   collection={}
   for owner in selected_owners:
    selector_mask=selectors.get(owner,0)
@@ -312,7 +312,7 @@ def _create_catalog(firmware,controls_root,output,*,foundation_path=FOUNDATION,p
  if len({canonical(v)for v in layouts.values()})!=1:raise ValueError('locale descriptor unexpectedly needs conditional entry ELF')
  output.mkdir(parents=True)
  component_rows=[]
- for owner in (*COMPONENTS,'shared.locale','shared.menu','shared.quality','shared.movie'):
+ for owner in (*COMPONENTS,SHARED_LOCALE,SHARED_VIDEO,SHARED_QUALITY,MOV_OWNER):
   directory=output/owner;directory.mkdir();rows=[]
   for (name,value),variant in sorted(variants.items()):
    if name!=owner:continue

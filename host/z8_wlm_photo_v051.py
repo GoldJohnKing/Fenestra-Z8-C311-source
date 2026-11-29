@@ -13,7 +13,7 @@ from wlm_native import decode_component
 from z8_feature_suite_v051 import VENDOR, checked_upstream, compiled_metadata
 from z8_native_arena import ARENA_BEGIN, ARENA_END, BASE, COPY_END_SITE
 from z8_native_arena import INIT_FILE_BEGIN, INIT_FILE_END, INIT_RAM_BEGIN
-from z8_native_capsule import EXEC, IMAGE, decode
+from z8_native_capsule import decode
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -261,51 +261,6 @@ def _preserved_records(reference_path):
     if not skipped <= {p.address for p in reference}:
         raise ValueError("Stable R10-C1 record ownership differs")
     return [record for record in reference if record.address not in skipped]
-
-
-def _patch_window(ordered, address, size, kind, flags, name):
-    end = address + size
-    old, new = bytearray(), bytearray()
-    for record in ordered:
-        first = max(address, record.address)
-        last = min(end, record.address + len(record.new))
-        if first >= last:
-            continue
-        if first != address + len(new) or (record.kind, record.flags) != (kind, flags):
-            raise ValueError(f"{name} permissions or coverage differ at {first:#x}")
-        begin, limit = first - record.address, last - record.address
-        old.extend(record.old[begin:limit])
-        new.extend(record.new[begin:limit])
-    if len(new) != size:
-        raise ValueError(f"{name} coverage differs at {address:#x}")
-    return bytes(old), bytes(new)
-
-
-def verify_packaged_photo(path, reference_path=R10_RELEASE):
-    """Verify the released capture bytes and new Pixel Shift ABI in a WLM."""
-    from z8_photo_tools_profile import validate_metadata
-
-    blob = Path(path).read_bytes()
-    component, records = _private_records(blob)
-    ordered = sorted(records, key=lambda p: p.address)
-    reference = _preserved_records(reference_path)
-    for stock in reference:
-        old, new = _patch_window(ordered, stock.address, len(stock.new), stock.kind, stock.flags,
-                                 "R10-C1 capture")
-        if (old, new) != (stock.old, stock.new):
-            raise ValueError(f"R10-C1 capture bytes differ at {stock.address:#x}")
-
-    metadata = compiled_metadata()
-    reviewed = metadata["units"]["pixelshift"]
-    _, psm = _patch_window(ordered, 0x40990000, reviewed["bytes"], IMAGE, EXEC, "Pixel Shift")
-    if sha256(psm).hexdigest() != reviewed["sha256"]:
-        raise ValueError("Candidate Pixel Shift image differs from v0.5.1")
-    return dict(bundle_sha256=sha256(blob).hexdigest(), component_sha256=component["sha256"],
-                component_version=component["version"], records=len(records),
-                preserved_r10_c1_records=len(reference), r10_c1_sha256=R10_SHA256,
-                capture_sha256=R10_CAPTURE_SHA256,
-                pixelshift=dict(bytes=len(psm), sha256=reviewed["sha256"],
-                                **validate_metadata(metadata, code=psm)))
 
 
 def emit_photo(stock_eg, strings, unit, reference_path=R10_RELEASE):

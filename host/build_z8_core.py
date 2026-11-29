@@ -57,8 +57,6 @@ SOURCES = [
     "src/platform.c",
     "src/binding_store.c",
     "src/records.c",
-    "src/video_configuration.c",
-    "src/capture_profile.c",
     "src/native_call.c",
     "src/native_call_a64.S",
     "src/platform_native.c",
@@ -171,11 +169,10 @@ def read_required_addresses():
             raise ValueError('required Z8 address lacks correspondence evidence: '+key)
         old = number(key)
         addresses[old] = old
-    # The emitted binding set must cover every declared key and every entry-hook site.
-    emitted = set(addresses) | set(ENTRY_HOOKS)
-    missing = sorted((set(addresses) | set(ENTRY_HOOKS)) - emitted)
-    if missing:
-        raise ValueError('unresolved complete Z8 native bindings: '+', '.join(hex(x) for x in missing))
+    # Declared keys and the 8 entry-hook sites are emitted unconditionally by
+    # emit_bindings(); nothing can fail to resolve here.  The real manifest
+    # consistency check (declared keys == source FX_Z8_ADDR_ macros) lives in
+    # tests/test_z8_required_addresses.py.
     return addresses
 
 

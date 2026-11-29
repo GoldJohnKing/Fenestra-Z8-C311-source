@@ -62,8 +62,8 @@ FxResult fx_wlm_movie_bridge_entry(const FxNativePackHost *host,FxNativePackExpo
     FxWlmMovieBridge *s=host->allocate(host->context,sizeof(*s),16u);if(!s)return FX_BUDGET;
     if((uintptr_t)s&15u){host->release(host->context,s);return FX_INTEGRITY;}
     memset(s,0,sizeof(*s));s->host=*host;memcpy(s->open,open,sizeof(open));memcpy(s->close,close,sizeof(close));
-    s->symbols[0]=(FxNativePackSymbol){.name="controls.video_open_hook",.version=1u,.flags=FX_NATIVE_PACK_SYMBOL_FUNCTION,.address=(uintptr_t)fx_wlm_video_open_hook};
-    s->symbols[1]=(FxNativePackSymbol){.name="controls.video_close_hook",.version=1u,.flags=FX_NATIVE_PACK_SYMBOL_FUNCTION,.address=(uintptr_t)fx_wlm_video_close_hook};
+    s->symbols[0]=(FxNativePackSymbol){.name=FX_WLM_BRIDGE_OPEN_EXPORT,.version=1u,.flags=FX_NATIVE_PACK_SYMBOL_FUNCTION,.address=(uintptr_t)fx_wlm_video_open_hook};
+    s->symbols[1]=(FxNativePackSymbol){.name=FX_WLM_BRIDGE_CLOSE_EXPORT,.version=1u,.flags=FX_NATIVE_PACK_SYMBOL_FUNCTION,.address=(uintptr_t)fx_wlm_video_close_hook};
     fx_wlm_upstream_close=upstream;atomic_store_explicit(&current,(uintptr_t)s,memory_order_release);
     *out=(FxNativePackExports){.abi=FX_NATIVE_PACK_ABI,.bytes=sizeof(*out),.symbol_count=2u,.symbols=s->symbols,.context=s,.event=event,.pending=pending};return FX_OK;
 }

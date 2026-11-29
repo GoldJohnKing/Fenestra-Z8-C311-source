@@ -10,7 +10,7 @@ from z8_native_capsule import decode,encode,Patch,IMAGE,WRITE,NONE
 from z8_native_arena import arena_profile
 from z8_wlm_native_recipes import BITS,COMPONENTS
 from build_wlm_native_components import COMPONENT_VERSION
-from z8_wlm_registry import PACKAGING,RANKS,SELECTORS
+from z8_wlm_registry import MOV_OWNER,PACKAGING,RANKS,SELECTORS,SHARED_LOCALE,SHARED_QUALITY,SHARED_VIDEO
 from z8_wlm_v051_validation import budget
 from z8_wlm_v051_locale import EXPECTED_DEPENDENCIES, LANGUAGES, PRORES_SELECTION, TEXT_COUNT, reachable_ids
 from wlm_native import encode_component,decode_component,compose_components
@@ -54,7 +54,7 @@ def load_catalog(directory):
   name=c['id']
   if name in result:raise ValueError('duplicate component catalog id')
   result[name]=(c,variants)
- if set(result)!=set(COMPONENTS)|{'shared.locale','shared.menu','shared.quality','shared.movie'}:raise ValueError('exact nine components required')
+ if set(result)!=set(COMPONENTS)|{SHARED_LOCALE,SHARED_VIDEO,SHARED_QUALITY,MOV_OWNER}:raise ValueError('exact nine components required')
  return m,result,target,required
 
 
@@ -86,7 +86,7 @@ def package_catalog(catalog,output):
  blobs={}
  dependencies=PACKAGING
  for name,(info,variants)in source.items():
-  cuts=locale_block_cuts(variants) if name=='shared.locale' else ()
+  cuts=locale_block_cuts(variants) if name==SHARED_LOCALE else ()
   blobs[name]=encode_component(name,info['version'],info['selector_bit'],info['rank'],variants,
                                target=target,requires_id=required,cut_points=cuts)
  rows=[]
@@ -133,12 +133,12 @@ def package_catalog(catalog,output):
  composed,update_report=compose_components(selected_inputs(changed,31,dependencies=dependencies),target=target,requires_id=required)
  if sha(updated)==original_hashes['prores']or any(sha(changed[n])!=original_hashes[n]for n in blobs if n!='prores'):raise ValueError('update touched unrelated component')
  if not any(signature(p)==signature(fixture)for p in decode(composed)['patches']):raise ValueError('independent update was lost')
- shared=source['shared.movie'];different=encode_component('shared.movie',shared[0]['version']+1,0,shared[0]['rank'],shared[1],target=target,requires_id=required)
+ shared=source[MOV_OWNER];different=encode_component(MOV_OWNER,shared[0]['version']+1,0,shared[0]['rank'],shared[1],target=target,requires_id=required)
  conflict_rejected=False
  try:compose_components([*selected_inputs(blobs,31,dependencies=dependencies),different],target=target,requires_id=required)
  except ValueError:conflict_rejected=True
  if not conflict_rejected:raise ValueError('conflicting shared version accepted')
- same_version=bytearray(blobs['shared.movie']);same_version[40]^=1
+ same_version=bytearray(blobs[MOV_OWNER]);same_version[40]^=1
  # rank is header metadata: same id/version but a distinct complete SHA. The
  # decoder accepts its valid structure; the dedup layer must still reject it.
  same_version_rejected=False

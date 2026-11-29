@@ -90,6 +90,37 @@ class Topology(unittest.TestCase):
         self.assertEqual(offenders, [])
 
 
+class CrossSourcePins(unittest.TestCase):
+    """Pin registry values against their other maintained sources.
+
+    These copies are deliberately kept as literals in their own layers (the
+    pinned upstream ABI facts file, the generic arena contract, the C-side
+    ABI header); each test makes any silent drift between the layers loud.
+    """
+
+    def test_photo_tools_psm_worker_matches_the_registry_dependency(self):
+        from z8_photo_tools_profile import V051_SYMBOLS
+        self.assertEqual(V051_SYMBOLS['psm_worker'], registry.DEPENDENCIES['photo_tools']['address'])
+
+    def test_locale_export_name_matches_the_arena_contract_and_the_c_macro(self):
+        from z8_native_arena import arena_profile
+        header = (ROOT / 'include/fenestra_native_locale.h').read_text(encoding='utf-8')
+        macro = next(line.split('"')[1] for line in header.splitlines()
+                     if line.startswith('#define FX_NATIVE_LOCALE_SYMBOL'))
+        self.assertEqual(registry.LOCALE_EXPORT_NAME, macro)
+        self.assertEqual(registry.LOCALE_EXPORT_NAME, arena_profile()['locale_contract']['symbol'])
+
+    def test_wlm_controls_feature_bits_match_the_registry(self):
+        header = (ROOT / 'nativepacks/wlm_controls/wlm_controls.h').read_text(encoding='utf-8')
+        defines = {}
+        for line in header.splitlines():
+            parts = line.split()
+            if len(parts) == 3 and parts[0] == '#define' and parts[1].startswith('FX_WLM_'):
+                defines[parts[1]] = int(parts[2].rstrip('u'), 0)
+        for component in registry.COMPONENTS:
+            self.assertEqual(defines['FX_WLM_' + component.upper()], registry.BITS[component])
+
+
 class SharedSites(unittest.TestCase):
     def test_audit_constants(self):
         self.assertEqual(registry.ROUTE_PURPOSE_PREFIX, 'shared native route')
@@ -97,7 +128,6 @@ class SharedSites(unittest.TestCase):
                          ('controls.video_open_hook', 'controls.video_close_hook'))
 
     def test_mov_sites(self):
-        self.assertEqual(registry.MOV_OPEN, 0x40cebe3c)
         self.assertEqual(registry.MOV_CLOSE, 0x40ceef10)
         self.assertEqual(registry.MOV_OWNER, 'shared.movie')
         self.assertEqual(registry.MOV_HOOKS, (

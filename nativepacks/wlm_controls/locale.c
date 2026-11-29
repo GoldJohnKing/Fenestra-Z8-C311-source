@@ -6,7 +6,7 @@
 #include "fx_wlm_locale.h"
 const FxNativeLocale fx_wlm_locale={.abi=1u,.bytes=sizeof(FxNativeLocale),.languages=FX_WLM_LANGUAGES,.text_count=FX_WLM_TEXT_COUNT,
     .offsets_directory=FX_WLM_OFFSETS_DIRECTORY,.pools_directory=FX_WLM_POOLS_DIRECTORY};
-static const FxNativePackSymbol symbol={.name="camera.locale.text",.version=1u,.flags=FX_NATIVE_PACK_SYMBOL_DATA,.address=(uintptr_t)&fx_wlm_locale};
+static const FxNativePackSymbol symbol={.name=FX_NATIVE_LOCALE_SYMBOL,.version=1u,.flags=FX_NATIVE_PACK_SYMBOL_DATA,.address=(uintptr_t)&fx_wlm_locale};
 static uint32_t context;
 static FxResult event(void *c,uint32_t op){(void)c;return op>=FX_NATIVE_PACK_GUI_POLL&&op<=FX_NATIVE_PACK_PUBLISH?FX_OK:FX_ARGUMENT;}
 static uint32_t pending(void *c){(void)c;return 0u;}
