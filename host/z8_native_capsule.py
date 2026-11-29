@@ -141,10 +141,19 @@ def decode(blob):
 
 
 
-def _word_branch(site,target):
-    delta=target-site
+def branch_word(source,target,*,linked=False):
+    """Encode an AArch64 B (or BL with linked=True) immediate from source to target."""
+    delta=target-source
     if delta%4 or not -(1<<27)<=delta<1<<27:raise ValueError('native branch is out of range')
-    return struct.pack('<I',0x14000000|((delta//4)&0x3ffffff))
+    return struct.pack('<I',(0x94000000 if linked else 0x14000000)|((delta//4)&0x3ffffff))
+
+
+def branch_target(source,word):
+    """Return the target of a B/BL immediate word at source, or None if it is not one."""
+    if word&0x7c000000!=0x14000000:return None
+    immediate=word&0x3ffffff
+    if immediate&0x2000000:immediate-=0x4000000
+    return source+immediate*4
 
 
 
@@ -247,8 +256,8 @@ def native_resource_supplements(stock,upstream,rows,mask):
     site=0x403ee56c;setter=0x4032dc34
     before=stock[site-BASE:site-BASE+20];after=upstream[site-BASE:site-BASE+20]
     original=_mov64_sequence(before[:16],0);replacement=_mov64_sequence(after[:16],0)
-    word=struct.unpack_from('<I',before,16)[0];imm=word&0x3ffffff
-    target=site+16+((imm if imm<0x2000000 else imm-0x4000000)*4)
+    word=struct.unpack_from('<I',before,16)[0]
+    target=branch_target(site+16,word)
     if word>>26!=0x25 or target!=setter or after[8:]!=before[8:]:
         raise ValueError('native icon-root initializer call differs')
     body=stock[setter-BASE:setter-BASE+24]

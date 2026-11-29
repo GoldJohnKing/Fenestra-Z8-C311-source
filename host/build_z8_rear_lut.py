@@ -16,7 +16,7 @@ from build_z8_cube_jpeg import FOUNDATION, LLVM, audit_simd, compile_audited_uni
 from wlm_bundle import decode_bundle, encode_bundle
 from wlm_native import compose_components, encode_component
 from z8_native_arena import BASE, STOCK_SHA256, arena_profile, verify_arena
-from z8_native_capsule import EXEC, HOOK, IMAGE, INSTRUCTION, WRITE, Patch, _word_branch, decode, encode, sha
+from z8_native_capsule import EXEC, HOOK, IMAGE, INSTRUCTION, WRITE, Patch, branch_word, decode, encode, sha
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -42,7 +42,7 @@ DIAGNOSTICS = ('photo_rear_set_display_mode', 'photo_rear_set_copy_mode', 'photo
 
 
 def branch_link(site, target):
-    return (int.from_bytes(_word_branch(site, target), 'little') | 0x80000000).to_bytes(4, 'little')
+    return branch_word(site, target, linked=True)
 
 
 # Generate the runtime checks from the two hash-pinned, user-supplied MAIN images.

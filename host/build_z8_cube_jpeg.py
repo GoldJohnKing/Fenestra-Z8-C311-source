@@ -16,7 +16,7 @@ from build_sdk_module import main as build_frontend
 from wlm_bundle import decode_bundle, encode_bundle
 from wlm_native import compose_components, decode_component, encode_component
 from z8_native_arena import BASE, STOCK_SHA256, arena_profile, verify_arena
-from z8_native_capsule import EXEC, HOOK, IMAGE, INSTRUCTION, WRITE, Patch, _word_branch, decode, encode, sha
+from z8_native_capsule import EXEC, HOOK, IMAGE, INSTRUCTION, WRITE, Patch, branch_word, decode, encode, sha
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -227,12 +227,11 @@ def build(stock_path, foundation_path, output, llvm, shared_output=False, *, pee
     hook_rows = []
     for site, name in HOOKS:
         call_offset = site - BASE
-        original, = struct.unpack('<I', _word_branch(site, JPEG_ENCODER))
+        original, = struct.unpack('<I', branch_word(site, JPEG_ENCODER, linked=True))
         old = struct.pack('<I', original | 0x80000000)
         if stock[call_offset:call_offset + 4] != old or foundation[call_offset:call_offset + 4] != old:
             raise ValueError(f'{name} call preimage differs')
-        instruction, = struct.unpack('<I', _word_branch(site, symbols[name]))
-        replacement = struct.pack('<I', instruction | 0x80000000)
+        replacement = branch_word(site, symbols[name], linked=True)
         patches.append(Patch(HOOK, INSTRUCTION, site, old, replacement, 0))
         hook_rows.append(dict(address=site, before=old.hex(), after=replacement.hex()))
 

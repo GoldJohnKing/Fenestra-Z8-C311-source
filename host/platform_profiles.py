@@ -9,6 +9,8 @@ import json
 import struct
 from pathlib import Path
 
+from z8_native_capsule import branch_target
+
 ROOT=Path(__file__).resolve().parents[1]
 BASE=0x40160000
 def native_optimization(source):
@@ -112,9 +114,7 @@ def verify_card_capacity(target,data):
     else:raise ValueError('unverified native card capacity profile')
     for address,destination in chain:
         word=struct.unpack_from('<I',data,address-BASE)[0]
-        displacement=word&0x03ffffff
-        if displacement&(1<<25):displacement-=1<<26
-        if word>>26!=0x25 or address+4*displacement!=destination:
+        if word>>26!=0x25 or branch_target(address,word)!=destination:
             raise ValueError('original file allocation chain differs')
     # CMP X21,#30 / B.LO loop; MOV W21,#0x901 / MOVK W21,#0x8000,LSL#16.
     if struct.unpack_from('<II',data,loop-BASE)!=(0xf1007abf,0x54ffff43):raise ValueError('original FCB limit differs')

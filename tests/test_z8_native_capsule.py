@@ -17,6 +17,35 @@ def repaired(blob):
     return bytes(blob)
 
 
+class BranchImmediateTests(unittest.TestCase):
+    def test_branch_word_round_trips_through_branch_target(self):
+        for source, delta in ((0x40cebe3c, 0x1234), (0x40cebe3c, -0x2000),
+                              (0x40160000, (1 << 27) - 4), (0x40160000, -(1 << 27))):
+            target = source + delta
+            word = struct.unpack('<I', c.branch_word(source, target))[0]
+            self.assertEqual(c.branch_target(source, word), target)
+            linked = struct.unpack('<I', c.branch_word(source, target, linked=True))[0]
+            self.assertEqual(linked & 0x80000000, 0x80000000)
+            self.assertEqual(c.branch_target(source, linked), target)
+
+    def test_branch_word_rejects_misaligned_and_out_of_range_targets(self):
+        with self.assertRaises(ValueError):
+            c.branch_word(0x40cebe3c, 0x40cebe3d)
+        with self.assertRaises(ValueError):
+            c.branch_word(0x40cebe3c, 0x40cebe3c + (1 << 27) + 4)
+        with self.assertRaises(ValueError):
+            c.branch_word(0x40cebe3c, 0x40cebe3c - (1 << 27) - 4)
+
+    def test_branch_target_ignores_non_branch_words(self):
+        for word in (0xd503201f, 0xf9400268, 0x52800000, 0x14000000 | (1 << 25)):
+            # The last entry is a B with the opcode bits of CBZ; craft clearly foreign opcodes.
+            self.assertIsNone(c.branch_target(0x40cebe3c, word & ~0xfc000000 | 0x34000000))
+        self.assertIsNone(c.branch_target(0x40cebe3c, 0x3f000000))
+
+    def test_branch_word_matches_the_legacy_encoder(self):
+        self.assertEqual(c.branch_word(0x40ceef10, 0x40960870), struct.pack('<I', 0x14000000 | (((0x40960870 - 0x40ceef10) // 4) & 0x3ffffff)))
+
+
 class CapsuleWireTests(unittest.TestCase):
     def sample(self):
         return c.encode([c.Patch(c.IMAGE,c.EXEC,0x408d0000,bytes(4),bytes.fromhex('c0035fd6')),

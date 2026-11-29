@@ -14,6 +14,7 @@ import subprocess
 
 from platform_profiles import ROOT, BASE, load, generate, native_optimization
 from compiler_dependencies import dependencies, identity_configuration, finalize_identity
+from z8_native_capsule import branch_word
 from z8_ui_profile import get_profile, verify_ui_fields, header as ui_header
 
 TARGET = 'z8-c311'
@@ -140,13 +141,6 @@ def number(value):
     if isinstance(value, bool) or not isinstance(value, (str, int)):
         raise ValueError('missing or invalid native address')
     return int(value, 0) if isinstance(value, str) else value
-
-
-def branch(address, target, call=False):
-    delta = target-address
-    if delta % 4 or not -(1 << 27) <= delta < (1 << 27):
-        raise ValueError('A64 direct branch/call out of range')
-    return struct.pack('<I', (0x94000000 if call else 0x14000000) | ((delta//4) & 0x3ffffff))
 
 
 def reject_relative(window):
@@ -331,14 +325,14 @@ def build(firmware, output, *, ui_profile=None, llvm_bin=None, native_capsules=F
         start = symbols[label]-CODE
         if code[start:start+16] != record['window']:
             raise ValueError('linked original trampoline preimage differs')
-        load_word, branch_word = struct.unpack_from('<II', code, start+16)
+        load_word, branch_instruction = struct.unpack_from('<II', code, start+16)
         literal = start+16+(((load_word >> 5) & 0x7ffff) << 2)
-        if load_word & 0xff00001f != 0x58000010 or branch_word != 0xd61f0200 or struct.unpack_from('<Q', code, literal)[0] != record['continuation']:
+        if load_word & 0xff00001f != 0x58000010 or branch_instruction != 0xd61f0200 or struct.unpack_from('<Q', code, literal)[0] != record['continuation']:
             raise ValueError('linked original trampoline continuation differs')
     candidate = bytearray(original); candidate[CODE-BASE:CODE-BASE+len(code)] = code
     changes = []
     for address, hook in hooks.items():
-        before = original[address-BASE:address-BASE+4]; after = branch(address, symbols[hook['symbol']], hook['call'])
+        before = original[address-BASE:address-BASE+4]; after = branch_word(address, symbols[hook['symbol']], linked=hook['call'])
         candidate[address-BASE:address-BASE+4] = after
         changes.append({'address': hex(address), 'symbol': hook['symbol'], 'before': before.hex(), 'after': after.hex(),
                         'kind': hook['kind'], 'branch': 'bl' if hook['call'] else 'b', 'preimage_sha256': sha(before)})

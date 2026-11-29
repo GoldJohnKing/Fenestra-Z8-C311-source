@@ -9,7 +9,7 @@ from build_sdk_module import main as build_frontend
 from wlm_bundle import decode_bundle, encode_bundle
 from wlm_native import compose_components, decode_component, encode_component
 from z8_native_arena import BASE, STOCK_SHA256, arena_profile, verify_arena
-from z8_native_capsule import EXEC, HOOK, IMAGE, INSTRUCTION, WRITE, Patch, _word_branch, decode, encode, sha
+from z8_native_capsule import EXEC, HOOK, IMAGE, INSTRUCTION, WRITE, Patch, branch_word, decode, encode, sha
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / 'modules/portrait_video'
@@ -103,9 +103,7 @@ def build(stock_path, foundation_path, output, llvm):
         target = symbols[name]
         if not SLOT <= target < SLOT + len(patches[0].new):
             raise ValueError(f'hook target outside code: {name}')
-        new = _word_branch(address, target)
-        if link:
-            new = struct.pack('<I', struct.unpack('<I', new)[0] | 0x80000000)
+        new = branch_word(address, target, linked=link)
         patches.append(Patch(HOOK, INSTRUCTION, address, old, new))
 
     required = arena_profile()['requires_id']

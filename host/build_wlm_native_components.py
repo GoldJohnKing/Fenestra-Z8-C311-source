@@ -17,7 +17,7 @@ from z8_wlm_native_recipes import (BITS,COMPONENTS,compose_recipe_v051,component
 from z8_wlm_registry import BRIDGE_EXPORT_NAMES,CONTROLS_DIRS,DEPENDENCIES,LOCALE_EXPORT_NAME,MOV_CLOSE,MOV_HOOKS,MOVIE_CLOSE_PREFIX,MOVIE_OPEN_PREFIX,MOV_OWNER,RANKS,SELECTORS,SHARED_LOCALE,SHARED_QUALITY,SHARED_VIDEO,SLOTS,manifest
 from verify_shared_sites import verify_catalog
 from z8_native_capsule import (Patch,encode,decode,IMAGE,HOOK,EXEC,WRITE,INSTRUCTION,POINTER,DATA,NONE,
- V051_ARENA_PERMISSIONS,_spans_disjoint,_elf_symbol_bytes,_word_branch,
+ V051_ARENA_PERMISSIONS,_spans_disjoint,_elf_symbol_bytes,branch_word,branch_target,
  derive_native_text,native_resource_supplements)
 from z8_native_arena import arena_profile,verify_arena,ARENA_BEGIN,ARENA_END
 from z8_native_profile import check_main
@@ -153,10 +153,8 @@ def _split_branch_ingress(patch):
  result=[];start=0
  for at in range(0,len(patch.new),4):
   word=struct.unpack_from('<I',patch.new,at)[0]
-  if word&0x7c000000!=0x14000000:continue
-  immediate=word&0x3ffffff
-  target=patch.address+at+(immediate if immediate<0x2000000 else immediate-0x4000000)*4
-  if not ARENA_BEGIN<=target<ARENA_END:continue
+  target=branch_target(patch.address+at,word)
+  if target is None or not ARENA_BEGIN<=target<ARENA_END:continue
   if start<at:
    result.append(Patch(HOOK,INSTRUCTION,patch.address+start,patch.old[start:at],patch.new[start:at]))
   result.append(Patch(HOOK,INSTRUCTION,patch.address+at,patch.old[at:at+4],patch.new[at:at+4]))
@@ -198,7 +196,7 @@ def component_capsule(stock,recipe,owner,controls=None,*,foundation,peer_spans=(
     site=hook['address']
     old=stock[site-BASE:site-BASE+4]
     if old!=struct.pack('<I',hook['preimage']):raise ValueError('MOV stock instruction preimage differs')
-    patches.append(Patch(HOOK,INSTRUCTION,site,old,_word_branch(site,controls['symbols'][hook['symbol']])))
+    patches.append(Patch(HOOK,INSTRUCTION,site,old,branch_word(site,controls['symbols'][hook['symbol']])))
  if foundation is None:raise ValueError('v0.5.1 components require the exact cold-retry3 preimage')
  blocked=[*peer_spans,*((a,a+n) for a,n in CORE_CELLS),
           *((w.address,w.address+len(w.new)) for w in recipe.windows if w.owner!=owner)]

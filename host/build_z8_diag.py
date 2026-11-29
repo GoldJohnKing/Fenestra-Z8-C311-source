@@ -15,6 +15,7 @@ import struct
 import subprocess
 
 from compiler_dependencies import dependencies, identity_configuration, finalize_identity
+from z8_native_capsule import branch_word
 
 ROOT = Path(__file__).resolve().parents[1]
 MAIN_BYTES = 81807709
@@ -294,10 +295,7 @@ def build(bindings, output, firmware=None, validation=None, llvm_bin=None):
         literal = start+16+(((load >> 5) & 0x7ffff) << 2)
         if load & 0xff00001f != 0x58000010 or branch_word != 0xd61f0200 or struct.unpack_from('<Q', code, literal)[0] != h['continuation']:
             raise ValueError('linked trampoline continuation differs: '+name)
-        delta = symbols[symbol]-h['address']
-        if delta % 4 or not -(1 << 27) <= delta < (1 << 27):
-            raise ValueError('hook branch outside AArch64 direct range')
-        after = struct.pack('<I', 0x14000000 | ((delta//4) & 0x3ffffff))
+        after = branch_word(h['address'], symbols[symbol])
         changes.append({'hook': name, 'address': hex(h['address']), 'symbol': symbol,
                         'before': h['original'][:8], 'after': after.hex(),
                         'window_sha256': sha(bytes.fromhex(h['original']))})

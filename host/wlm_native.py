@@ -5,7 +5,7 @@ sizes, hashes, targets and selectors are checked again by the cold C loader.
 from dataclasses import dataclass
 import hashlib
 import struct
-from z8_native_capsule import decode as decode_capsule,encode as encode_capsule,Patch,IMAGE,HOOK,EXEC,INSTRUCTION,POINTER,NONE
+from z8_native_capsule import decode as decode_capsule,encode as encode_capsule,Patch,branch_target,IMAGE,HOOK,EXEC,INSTRUCTION,POINTER,NONE
 HEADER=160;VARIANT=64;BLOCK=16;LIMIT=16*1024*1024
 MAGIC=b'WLMNAT1\0';MAX_VARIANTS=64;MAX_BLOCKS=32768
 
@@ -184,9 +184,7 @@ def compose_components(components,*,target,requires_id):
  for i,p in enumerate(patches):
   address=None
   if p.kind==HOOK and p.flags==INSTRUCTION and len(p.new)==4:
-   word=int.from_bytes(p.new,'little')
-   if word&0x7c000000==0x14000000:
-    imm=word&0x3ffffff;address=p.address+((imm if imm<0x2000000 else imm-0x4000000)*4)
+   address=branch_target(p.address,int.from_bytes(p.new,'little'))
   elif p.kind==HOOK and p.flags==POINTER and len(p.new)==8:address=int.from_bytes(p.new,'little')
   if address is not None:
    for j,q in enumerate(patches[:i]):

@@ -9,6 +9,7 @@ import hashlib
 import json
 import struct
 from pathlib import Path
+from z8_native_capsule import branch_word
 
 BASE = 0x40160000
 SHA256 = '2b43a31c9de838f84b12416de4348a7004e65be07f853ec56ec2b10f3a8e3853'
@@ -78,12 +79,6 @@ def read_original(data,address,size):
     return chunk
 
 
-def _call(address,target,link=True):
-    delta=target-address
-    if delta%4 or not -(1<<27)<=delta<(1<<27):raise ValueError('native branch out of range')
-    return struct.pack('<I',(0x94000000 if link else 0x14000000)|((delta//4)&0x3ffffff))
-
-
 def verify_ui_fields(data):
     if hashlib.sha256(data).hexdigest()!=SHA256:raise ValueError('wrong original Z8 UI identity')
     checks=[]
@@ -151,18 +146,18 @@ def verify_ui_fields(data):
     for record in HOOK_RECORDS:
         preimage=raw(record['address'],4)
         need(preimage.hex()==record['original'] and hashlib.sha256(preimage).hexdigest()==record['preimage_sha256'],'Z8 UI hook preimage differs')
-        need(preimage==_call(record['address'],record['native_target']),'Z8 UI hook destination differs')
+        need(preimage==branch_word(record['address'],record['native_target'],linked=True),'Z8 UI hook destination differs')
     f=FONT_HOOKS
     for a in f['enter']:
-        need(raw(a,4)==_call(a,f['lock']) and raw(a+28,4)==_call(a+28,f['unlock']),'Z8 paired font mutex calls differ')
+        need(raw(a,4)==branch_word(a,f['lock'],linked=True) and raw(a+28,4)==branch_word(a+28,f['unlock'],linked=True),'Z8 paired font mutex calls differ')
         need(raw(a+4,4)==bytes.fromhex('e0031f32') and raw(a+20,4)==bytes.fromhex('e0031f32'),'Z8 font completion bit differs')
-    need(raw(f['line_probe'],4)==_call(f['line_probe'],f['measure']) and raw(f['line_probe']-16,4)==_call(f['line_probe']-16,f['set_layout']),'Z8 font line probe differs')
+    need(raw(f['line_probe'],4)==branch_word(f['line_probe'],f['measure'],linked=True) and raw(f['line_probe']-16,4)==branch_word(f['line_probe']-16,f['set_layout'],linked=True),'Z8 font line probe differs')
     font=p['font'];need(hashlib.sha256(raw(font['resource'],font['bytes'])).hexdigest()==font['sha256'],'Z8 embedded font resource differs')
     checks.append(dict(name='font.paired.requests',requests=9,font_bytes=font['bytes'],line_probe=hex(f['line_probe'])))
     u=UI_DISPATCH_HOOKS
     for wait,poll in u['loops']:
-        need(raw(wait,4)==_call(wait,u['wait']) and raw(poll,4)==_call(poll,u['poll']),'Z8 UI main-loop calls differ')
-        need(raw(wait-8,4)==_call(wait-8,u['event_group']) and raw(wait+16,4)==_call(wait+16,u['event_wait']),'Z8 UI event wait chain differs')
+        need(raw(wait,4)==branch_word(wait,u['wait'],linked=True) and raw(poll,4)==branch_word(poll,u['poll'],linked=True),'Z8 UI main-loop calls differ')
+        need(raw(wait-8,4)==branch_word(wait-8,u['event_group'],linked=True) and raw(wait+16,4)==branch_word(wait+16,u['event_wait'],linked=True),'Z8 UI event wait chain differs')
         need(raw(wait+4,4)==bytes.fromhex('e203002a'),'Z8 UI timeout argument differs')
         start=u['argument_setups'].get(poll,poll-4)
         need(u32(start)&0xffc003ff==0x910003e0,'Z8 UI flags pointer differs')
@@ -171,8 +166,8 @@ def verify_ui_fields(data):
             need(word&0xffc003ff in (0x390003ff,0x790003ff,0xf90003ff) or word&0xffc07fff==0xa9007fff,'Z8 original UI flags pointer clobbered')
     need(hashlib.sha256(raw(u['current_task'],8)).hexdigest()=='42810809c1288bee7e5f0b8743a134e2486a4b93ea7041006c6c220d13d02298','Z8 current-task TPIDR ABI differs')
     wake=u['wake_reference'];setter=u['event_set']
-    need(raw(wake,12)==_call(wake,u['event_group'])+bytes.fromhex('e1030b32')+_call(wake+8,setter),'Z8 UI wake producer differs')
-    need(hashlib.sha256(raw(setter,8)).hexdigest()=='22755fbc7b9ff15cbf25d362629d4fac4657bb7440248e22574b914627c4506d' and raw(setter+8,4)==_call(setter+8,u['event_set_native'],False) and u32(setter+12)==0xd65f03c0,'Z8 UI event setter ABI differs')
+    need(raw(wake,12)==branch_word(wake,u['event_group'],linked=True)+bytes.fromhex('e1030b32')+branch_word(wake+8,setter,linked=True),'Z8 UI wake producer differs')
+    need(hashlib.sha256(raw(setter,8)).hexdigest()=='22755fbc7b9ff15cbf25d362629d4fac4657bb7440248e22574b914627c4506d' and raw(setter+8,4)==branch_word(setter+8,u['event_set_native'],linked=False) and u32(setter+12)==0xd65f03c0,'Z8 UI event setter ABI differs')
     checks.append(dict(name='ui.main.loops',loops=5,replaced_calls=10,wake_mask=u['wake_mask'],nested_timers_replaced=False))
     return dict(schema='fenestra.z8-ui-original-checks/v1',target='z8-c311',application_sha256=SHA256,
         checks=checks,runtime_ready=False,limitations=['Static original metadata and caller ABI prerequisites only.',

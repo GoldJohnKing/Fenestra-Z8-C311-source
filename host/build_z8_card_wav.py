@@ -10,7 +10,7 @@ from build_sdk_module import main as build_frontend
 from wlm_bundle import decode_bundle, encode_bundle
 from wlm_native import compose_components, encode_component
 from z8_native_arena import BASE, INIT_FILE_BEGIN, INIT_FILE_END, INIT_RAM_BEGIN, arena_profile, verify_arena
-from z8_native_capsule import DATA, EXEC, HOOK, IMAGE, INSTRUCTION, POINTER, WRITE, Patch, _word_branch, decode, encode, sha
+from z8_native_capsule import DATA, EXEC, HOOK, IMAGE, INSTRUCTION, POINTER, WRITE, Patch, branch_target, branch_word, decode, encode, sha
 from z8_native_profile import STOCK_SHA256
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -48,12 +48,12 @@ def read_at(image, address, size):
     return image[offset:offset + size]
 
 
-def branch_target(site, code):
+def foundation_text_target(site, code):
     word, = struct.unpack('<I', code)
-    if word >> 26 != 0b000101:
+    target = branch_target(site, word)
+    if target is None or word >> 26 != 0b000101:
         raise ValueError('expected existing foundation text branch')
-    offset = (word & 0x3ffffff) - ((word >> 25 & 1) << 26)
-    return site + offset * 4
+    return target
 
 
 def build_native(stock, foundation, output, llvm):
@@ -65,7 +65,7 @@ def build_native(stock, foundation, output, llvm):
 
     source = output / 'hooks.S'
     source.write_text(generate(lambda address, size: read_at(stock, address, size)), encoding='ascii')
-    text_target = branch_target(TEXT_HOOK, read_at(foundation, TEXT_HOOK, 4))
+    text_target = foundation_text_target(TEXT_HOOK, read_at(foundation, TEXT_HOOK, 4))
     objects = []
     for path in [*sorted(NATIVE.glob('*.c')), source]:
         obj = output / (path.stem + '.o')
@@ -133,14 +133,13 @@ def native_plan(stock, foundation, elf, symbols):
     add(IMAGE, 0, EVENTS, events + 21 * events[:8])
 
     for index, pc in enumerate(CLASSIFIER_HOOKS):
-        add(HOOK, INSTRUCTION, pc, _word_branch(pc, symbols[f'hook_class_{index}']))
+        add(HOOK, INSTRUCTION, pc, branch_word(pc, symbols[f'hook_class_{index}']))
 
     for name, pc in ENTRY_HOOKS.items():
-        add(HOOK, INSTRUCTION, pc, _word_branch(pc, symbols['hook_' + name]))
-    add(HOOK, INSTRUCTION, TEXT_HOOK, _word_branch(TEXT_HOOK, symbols['mark2_discovery_label']))
+        add(HOOK, INSTRUCTION, pc, branch_word(pc, symbols['hook_' + name]))
+    add(HOOK, INSTRUCTION, TEXT_HOOK, branch_word(TEXT_HOOK, symbols['mark2_discovery_label']))
     pc = 0x405a5618
-    word, = struct.unpack('<I', _word_branch(pc, symbols['mark2_outer_type_text']))
-    add(HOOK, INSTRUCTION, pc, struct.pack('<I', word | 0x80000000))
+    add(HOOK, INSTRUCTION, pc, branch_word(pc, symbols['mark2_outer_type_text'], linked=True))
     for address, target in ((HOLDER + 0x10, ROWS), (HOLDER + 0x18, EVENTS),
                             (0xa028ed100, symbols['mark2_sound_refresh']),
                             *((a, symbols['mark2_discovery_submit']) for a in (0x43d9ee68, 0x43d9ee88, 0x43d9ef28))):

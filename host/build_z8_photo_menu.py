@@ -17,7 +17,7 @@ from build_z8_rear_lut import build as build_rear
 from wlm_bundle import decode_bundle, encode_bundle, summary
 from wlm_native import compose_components, decode_component, encode_component
 from z8_native_arena import BASE, STOCK_SHA256, arena_profile, verify_arena
-from z8_native_capsule import DATA, EXEC, HOOK, IMAGE, INSTRUCTION, POINTER, WRITE, Patch, decode, encode, sha
+from z8_native_capsule import DATA, EXEC, HOOK, IMAGE, INSTRUCTION, POINTER, WRITE, Patch, branch_word, decode, encode, sha
 from z8_ui_profile import get_profile, read_original
 
 
@@ -429,10 +429,7 @@ def hooks_for(stock, selection):
         yield Patch(HOOK, DATA, BURST_STATE, bytes(96), child_state(stock, BURST_PAGE, BURST_VECTOR, BURST_DESC), 1)
     if selection == BURST:
         for site, target in BURST_POWER_HOOKS:
-            displacement = target - site
-            require(displacement % 4 == 0 and -(1 << 27) <= displacement < (1 << 27), 'burst power branch out of range')
-            branch = struct.pack('<I', 0x14000000 | ((displacement // 4) & 0x3FFFFFF))
-            yield Patch(HOOK, INSTRUCTION, site, BURST_POWER_LOAD, branch, 0)
+            yield Patch(HOOK, INSTRUCTION, site, BURST_POWER_LOAD, branch_word(site, target), 0)
     site, old, new = OPEN_HOOK
     yield Patch(HOOK, INSTRUCTION, site, bytes.fromhex(old), bytes.fromhex(new), 0)
     if selection & LUT:

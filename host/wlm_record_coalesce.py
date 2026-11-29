@@ -6,7 +6,7 @@ from pathlib import Path
 import re
 
 from z8_native_arena import RESOURCE_ROOTS
-from z8_native_capsule import HOOK, IMAGE, INSTRUCTION, NONE, POINTER, Patch
+from z8_native_capsule import HOOK, IMAGE, INSTRUCTION, NONE, POINTER, Patch, branch_target
 
 
 _ROOT = Path(__file__).resolve().parents[1]
@@ -146,10 +146,7 @@ def recompute_dependencies(patches: Sequence[Patch]) -> list[Patch]:
             images.append((index, patch.address, patch.address + len(patch.new)))
         elif patch.kind == HOOK:
             if patch.flags == INSTRUCTION and len(patch.new) == 4:
-                word = int.from_bytes(patch.new, 'little')
-                if word & 0x7c000000 == 0x14000000:  # AArch64 B or BL immediate.
-                    immediate = (word & 0x3ffffff) - ((word >> 25 & 1) << 26)
-                    target = patch.address + immediate * 4
+                target = branch_target(patch.address, int.from_bytes(patch.new, 'little'))
             elif patch.flags == POINTER and len(patch.new) == 8:
                 target = int.from_bytes(patch.new, 'little')
         dependency = NONE
