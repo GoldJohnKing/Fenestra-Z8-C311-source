@@ -54,7 +54,7 @@
     {
       "path": "Z8-PORT-INVENTORY.json",
       "bytes": 56538,
-      "sha256": "047c65cabb69f8ae5efe938b48cb931439f29f234d30eeed1ea18ff76c0f62bd"
+      "sha256": "657c49858e6b9ec0e34a0ef4d8db448e1f522282456ab6951380d2520c9b72be"
     },
     {
       "path": "docs/api-reference.md",
@@ -253,8 +253,8 @@
     },
     {
       "path": "host/build_wlm_native_components.py",
-      "bytes": 23315,
-      "sha256": "abf495fe07127b598629f1455af42869fb7451afc154ad7912d78baad86c2b59"
+      "bytes": 23336,
+      "sha256": "fd505a901c62efb1e277be3b5d5cb49cec3a0439ba957342dd12465c57fb00de"
     },
     {
       "path": "host/build_z8_card_wav.py",
@@ -1338,8 +1338,8 @@
     },
     {
       "path": "nativepacks/wlm_controls/build.py",
-      "bytes": 12513,
-      "sha256": "8201aa27bde8e10d761825cdf59de00c3aecaf22bb7054b2376663e6e9499478"
+      "bytes": 12636,
+      "sha256": "22df3a502ce9be0fc64609cf19cbf45501b5f383e54c32ee866ddcf576c23c0c"
     },
     {
       "path": "nativepacks/wlm_controls/controls.ld",
@@ -1383,8 +1383,8 @@
     },
     {
       "path": "nativepacks/wlm_controls/tests/run_checks.py",
-      "bytes": 17241,
-      "sha256": "242a1bcbc803a28744f64f73ee2f7667f2160d7631a4941960dd2b9ed99b90c7"
+      "bytes": 17247,
+      "sha256": "a8d87cd099d96c78403cb80aac25e8575780f1d4ec84f0f85c3d27975896df1d"
     },
     {
       "path": "nativepacks/wlm_controls/tests/test_build.py",
@@ -2393,8 +2393,8 @@
     },
     {
       "path": "tests/test_wlm_packaging_chain.py",
-      "bytes": 7049,
-      "sha256": "9eab9040268cdcbfbd7a108d65e259e274cdb05563fb26d91a52dda7ba79bd15"
+      "bytes": 7482,
+      "sha256": "1cd2bcb2158e648eaaa0e915bd9e3d6bd3825c6ef5db555f1590849f5f7b26dd"
     },
     {
       "path": "tests/test_workbench_bridge.py",
@@ -2548,8 +2548,8 @@
     },
     {
       "path": "tests/test_z8_wlm_registry.py",
-      "bytes": 12680,
-      "sha256": "bfa88807d9b639386e234d66196cfc3ee50cdd3349a02da39864dc3c59244919"
+      "bytes": 12924,
+      "sha256": "135e49df78591f3a7987263fbc4549f2261ae080e9534f7e8c48142f0ca65dec"
     },
     {
       "path": "tests/toolchain.py",

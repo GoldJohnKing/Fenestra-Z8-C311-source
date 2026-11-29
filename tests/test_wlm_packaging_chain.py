@@ -101,14 +101,21 @@ def write_frontends(directory):
 
 class CatalogPackagingChain(unittest.TestCase):
     @unittest.skipUnless((ROOT / 'build/baseline-registry/catalog/catalog.json').exists(),
-                         'stale baseline catalog required')
+                         'baseline registry catalog required')
     def test_a_catalog_without_shared_sites_is_refused(self):
+        # Copy the baseline catalog and strip shared_sites in the copy, so the
+        # case never depends on the working tree keeping the baseline stale.
         (ROOT / 'build').mkdir(exist_ok=True)
         holder = Path(tempfile.mkdtemp(prefix='chain-catalog-', dir=ROOT / 'build'))
         self.addCleanup(lambda: shutil.rmtree(holder, ignore_errors=True))
+        stale = holder / 'stale-catalog'
+        shutil.copytree(ROOT / 'build/baseline-registry/catalog', stale)
+        doc = json.loads((stale / 'catalog.json').read_text(encoding='utf-8'))
+        doc.pop('shared_sites', None)
+        (stale / 'catalog.json').write_text(json.dumps(doc, indent=2) + '\n')
         out = holder / 'out'
         with self.assertRaisesRegex(ValueError, r'catalog\.json.*shared_sites'):
-            package_catalog(ROOT / 'build/baseline-registry/catalog', out)
+            package_catalog(stale, out)
         self.assertFalse(out.exists())
 
 

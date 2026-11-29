@@ -13,7 +13,7 @@ from wlm_bundle import decode_bundle
 from wlm_record_coalesce import coalesce_patches
 from z8_wlm_native_recipes import (BITS,COMPONENTS,compose_recipe_v051,component_windows,sha,BASE,
  apply_v051_locale,compact_v051_locales)
-from z8_wlm_registry import DEPENDENCIES,MOV_CLOSE,MOV_HOOKS,RANKS,SELECTORS,SLOTS,manifest
+from z8_wlm_registry import BRIDGE_EXPORT_NAMES,CONTROLS_DIRS,DEPENDENCIES,MOV_CLOSE,MOV_HOOKS,MOVIE_CLOSE_PREFIX,MOVIE_OPEN_PREFIX,RANKS,SELECTORS,SLOTS,manifest
 from verify_shared_sites import verify_catalog
 from z8_native_capsule import (Patch,encode,decode,IMAGE,HOOK,EXEC,WRITE,INSTRUCTION,POINTER,DATA,NONE,
  V051_ARENA_PERMISSIONS,_spans_disjoint,_elf_symbol_bytes,_word_branch,
@@ -48,7 +48,7 @@ def verify_elf_metadata(result,m):
  expected_deps=[] if component not in DEPENDENCIES else [dict(name=DEPENDENCIES[component]['symbol'],version=1,address=DEPENDENCIES[component]['address'])]
  if m.get('dependencies')!=expected_deps:raise ValueError('component dependency aliases differ')
  if bit:
-  expected=[dict(name='controls.movie_open.'+component,version=1,flags=1,address=result['symbols']['fx_wlm_movie_open']),dict(name='controls.movie_close.'+component,version=1,flags=1,address=result['symbols']['fx_wlm_movie_close'])]
+  expected=[dict(name=MOVIE_OPEN_PREFIX+component,version=1,flags=1,address=result['symbols']['fx_wlm_movie_open']),dict(name=MOVIE_CLOSE_PREFIX+component,version=1,flags=1,address=result['symbols']['fx_wlm_movie_close'])]
   expected += [dict(**d,flags=1)for d in expected_deps]
   dep_raw=_elf_symbol_bytes(result,'fx_wlm_dependency',80)
   count=struct.unpack('<I',_elf_symbol_bytes(result,'fx_wlm_dependency_count',4))[0]
@@ -58,7 +58,8 @@ def verify_elf_metadata(result,m):
    if dep_raw!=raw:raise ValueError('component embedded dependency differs')
   elif any(dep_raw):raise ValueError('disabled dependency is nonzero')
  elif component=='shared.movie':
-  expected=[dict(name='controls.video_open_hook',version=1,flags=1,address=result['symbols']['fx_wlm_video_open_hook']),dict(name='controls.video_close_hook',version=1,flags=1,address=result['symbols']['fx_wlm_video_close_hook'])]
+  open_name,close_name=BRIDGE_EXPORT_NAMES
+  expected=[dict(name=open_name,version=1,flags=1,address=result['symbols']['fx_wlm_video_open_hook']),dict(name=close_name,version=1,flags=1,address=result['symbols']['fx_wlm_video_close_hook'])]
  else:expected=[dict(name='camera.locale.text',version=1,flags=2,address=result['symbols']['fx_wlm_locale'])]
  if m.get('exports')!=expected:raise ValueError('component exact export metadata differs')
  result['exports']=expected
@@ -266,7 +267,7 @@ def _create_catalog(firmware,controls_root,output,*,foundation_path=FOUNDATION,p
  if output==controls_root or output in controls_root.parents or controls_root in output.parents:raise ValueError('catalog and controls input directories must be disjoint')
  controls={}
  for owner in SLOTS:
-  dirname='bridge'if owner=='shared.movie'else'locale'if owner=='shared.locale'else owner
+  dirname=CONTROLS_DIRS.get(owner,owner)
   directory=controls_root/dirname
   controls[owner]=read_component_elf((directory/'controls.elf').read_bytes(),owner,json.loads((directory/'controls.json').read_text()))
  variants={};verification=[];layouts={};full_recipe=None

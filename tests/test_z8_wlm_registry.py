@@ -119,9 +119,13 @@ class SharedSites(unittest.TestCase):
         self.assertIsNone(registry.route_providers_allowed(
             0x403a036c, frozenset({'framing', 'photo_tools'})))
         self.assertIsNone(registry.route_providers_allowed(0x403a036c, frozenset({'framing'})))
-        with self.assertRaises(ValueError):
+        with self.assertRaisesRegex(
+                ValueError,
+                r"unexpected providers \['framing', 'h265'\] for shared route 0x403a036c, "
+                r"allowed \['framing', 'photo_tools'\]"):
             registry.route_providers_allowed(0x403a036c, frozenset({'framing', 'h265'}))
-        with self.assertRaises(ValueError):
+        with self.assertRaisesRegex(
+                ValueError, r'0x40999999 is not a declared shared route site'):
             registry.route_providers_allowed(0x40999999, frozenset({'framing'}))
 
     def test_refinements_and_quality_routing(self):
