@@ -127,7 +127,7 @@ def build(component, out, llvm, locale=None):
         exports=[dict(name=open_name,version=1,flags=1,address=symbols['fx_wlm_video_open_hook']),dict(name=close_name,version=1,flags=1,address=symbols['fx_wlm_video_close_hook'])]
     else: exports=[dict(name='camera.locale.text',version=1,flags=2,address=symbols['fx_wlm_locale'])]
     providers=[] if not bit else [dict(name=PROVIDER_NAMES[component],version=1)]
-    result=dict(schema=1,abi=1,suite='v051',component=component,component_id=(component if bit else 'shared.'+('movie' if component=='bridge' else 'locale')),
+    result=dict(schema=1,abi=1,suite='v051',component=component,component_id=OWNERS.get(component,component),
                 exports=exports,providers=providers,kind='control' if bit else 'shared',features=bit,features5=bit,feature_bits=FEATURES,
                 fixed_base=base,limit=base+65536,entry=entry,stage_rank=rank,
                 dependencies=[] if not dep else [dict(name=dep['symbol'],version=1,address=dep['address'])],

@@ -120,7 +120,7 @@ class CatalogPackagingChain(unittest.TestCase):
             package_catalog(stale, out)
         self.assertFalse(out.exists())
 
-    @unittest.skipUnless((ROOT / 'build/followup-t3/catalog/catalog.json').exists(),
+    @unittest.skipUnless((ROOT / 'build/registry-final/catalog/catalog.json').exists(),
                          'rebuilt registry catalog required')
     def test_the_packaged_manifest_is_directory_independent(self):
         # Two differently named copies of one catalog must package to
@@ -129,7 +129,7 @@ class CatalogPackagingChain(unittest.TestCase):
         (ROOT / 'build').mkdir(exist_ok=True)
         holder = Path(tempfile.mkdtemp(prefix='chain-dual-', dir=ROOT / 'build'))
         self.addCleanup(lambda: shutil.rmtree(holder, ignore_errors=True))
-        source = ROOT / 'build/followup-t3/catalog'
+        source = ROOT / 'build/registry-final/catalog'
         digests = []
         for work in ('left-work', 'right-work'):
             catalog = holder / work / 'catalog'

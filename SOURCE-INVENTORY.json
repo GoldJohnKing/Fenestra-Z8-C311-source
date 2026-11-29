@@ -54,7 +54,7 @@
     {
       "path": "Z8-PORT-INVENTORY.json",
       "bytes": 56538,
-      "sha256": "2e5a6c8effa9adf41f511efe09aed0292e0e4c452294fb5a6e38b1c808eda1fc"
+      "sha256": "9837d6ef359f71d5120a0700f5b0945c8ddef3a3ed21d2771da319307624773e"
     },
     {
       "path": "docs/api-reference.md",
@@ -153,8 +153,8 @@
     },
     {
       "path": "docs/validation.md",
-      "bytes": 6772,
-      "sha256": "2b8287e5a16503eb4d2eaea1dac59eabad65e4c5e1fb2376b9dc5a34361f6f30"
+      "bytes": 7682,
+      "sha256": "c512f396cf96086d07bd6742d436db0d79d600c59b0dcf4b402bde57902dff5a"
     },
     {
       "path": "docs/wlm-current-build.zh-CN.md",
@@ -253,8 +253,8 @@
     },
     {
       "path": "host/build_wlm_native_components.py",
-      "bytes": 23336,
-      "sha256": "fd505a901c62efb1e277be3b5d5cb49cec3a0439ba957342dd12465c57fb00de"
+      "bytes": 23392,
+      "sha256": "0de7216184fbd360b083697f58718ff9f9d7e74ca59ce559e0f1928a17ff8584"
     },
     {
       "path": "host/build_z8_card_wav.py",
@@ -1338,8 +1338,8 @@
     },
     {
       "path": "nativepacks/wlm_controls/build.py",
-      "bytes": 12636,
-      "sha256": "22df3a502ce9be0fc64609cf19cbf45501b5f383e54c32ee866ddcf576c23c0c"
+      "bytes": 12587,
+      "sha256": "e15bc02dbfd010b991bd113b55a22a9208e089260935bb3c64a35f639ea79597"
     },
     {
       "path": "nativepacks/wlm_controls/controls.ld",
@@ -2393,8 +2393,8 @@
     },
     {
       "path": "tests/test_wlm_packaging_chain.py",
-      "bytes": 8985,
-      "sha256": "55d70d46539f810a9a091e5ccb9a726d826b85f0da95e26d546b4ad0ba3db2cf"
+      "bytes": 8991,
+      "sha256": "3f2b816756eb53b083d51180aff1d2f1574c92af87b35a9a8339d26652cd79df"
     },
     {
       "path": "tests/test_workbench_bridge.py",

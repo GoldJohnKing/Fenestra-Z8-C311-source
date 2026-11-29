@@ -5,6 +5,7 @@ shared exact variants never contain another feature's backend.
 """
 import argparse
 from bisect import bisect_right
+import contextlib
 import hashlib
 import json
 from pathlib import Path
@@ -342,7 +343,8 @@ def _create_catalog(firmware,controls_root,output,*,foundation_path=FOUNDATION,p
   (output/'catalog.json').unlink(missing_ok=True)
   raise
  finally:
-  pending.unlink(missing_ok=True)
+  with contextlib.suppress(OSError):
+   pending.unlink(missing_ok=True)
  return result
 
 

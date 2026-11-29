@@ -13,7 +13,7 @@ Unit tests cover patch round trips, input identity, truncation, overlapping and 
 
 ## Host compiler requirement
 
-The suite prints `OK` only when a host `clang` is on `PATH`. Twenty-four test modules compile C with `-Werror`, and twenty-three of them prefer clang. The Linux agent test prefers gcc and passes with either compiler. In a shell without clang, eight modules fail before any test logic runs. Three fall back to gcc. gcc 15 rejects the compact single-line C style with `-Werror=misleading-indentation`. Five do not fall back. Two of them raise a missing-compiler error. The other three try the Windows clang path, which does not exist on Linux.
+The suite prints `OK` only when a host `clang` is on `PATH`. Twenty-four test modules compile C with `-Werror`, and twenty-three of them prefer clang. The Linux agent test prefers gcc and passes with either compiler. Thirteen of the clang-preferring modules fall back to gcc when clang is missing; the fallback is best-effort. In a shell without clang, eight modules fail. Three of the eight take the gcc fallback and fail under it: gcc 15 rejects the compact single-line C style with `-Werror=misleading-indentation`. The other five have no gcc fallback. Two of them raise a missing-compiler error. The other three try the Windows clang path, which does not exist on Linux. Seven of the eight compile inside their test methods and fail during the test. Only `tests/test_wlm_native.py` fails in class-level setup, before any test method runs.
 
 Put a host clang on `PATH` and run the suite with no other setup:
 
@@ -21,7 +21,7 @@ Put a host clang on `PATH` and run the suite with no other setup:
 PATH=/path/to/llvm/bin:$PATH python -B -m unittest discover -s tests
 ```
 
-The repository's pinned toolchain is LLVM 19.1.5. On the current tree the run ends with:
+The repository's pinned toolchain is LLVM 19.1.5. Download it from the [LLVM 19.1.5 release page](https://github.com/llvm/llvm-project/releases/tag/llvmorg-19.1.5). On the current tree the run ends with:
 
 ```
 Ran 329 tests
@@ -35,12 +35,13 @@ A run without clang on `PATH` keeps its current behavior. It prints `Ran 321 tes
 
 ## Build-fixture gates
 
-Four test families need local build outputs. Each family runs only after you set one environment variable. If you leave the variable unset, that family skips. If a required file is missing under a set variable, that family also skips. The message names the variable, the value you set and the missing file.
+Four test families need local build outputs. Each family runs only after you set one environment variable. If you leave the variable unset, that family skips. If a required file is missing under a set variable, that family also skips. The message names the variable, the value you set and the missing file. One further family gates on build-tree paths instead of variables.
 
 - Set `Z8_DIAG_BUILD` to the output directory of `host/build_z8_diag.py`. This enables `tests/test_z8_diag_emulation.py`.
 - Set `FX_Z8_BUILD` to the output directory of `host/build_z8_core.py`. This enables `tests/test_z8_full_lifecycle.py` and the compiled-core test in `tests/test_z8_power_diagnostic.py`.
 - Set `Z8_WLM_BUILD` to the components output directory of `nativepacks/wlm_controls/build.py`. That directory holds one subdirectory per component. Each subdirectory holds `controls.elf` and `controls.json`. This enables `tests/test_z8_wlm_native_component_inputs.py`.
 - Set `FX_Z8_PHOTO_MENU_BUILD` to the output directory of `host/build_z8_photo_menu.py`. This enables `tests/test_cube_lut_menu.py`. Run this module with pytest because `unittest discover` does not collect it. The module also reads three pinned inputs. These are `inputs/z8-c311-main.bin`, `inputs/cold-retry3-main.bin` and `inputs/r10-c1/photo_tools.wlm`. Generate the foundation input with the `extract-foundation` step in `docs/wlm-current-build.zh-CN.md`.
+- The catalog tests in `tests/test_wlm_packaging_chain.py` gate on build-tree paths. `test_a_catalog_without_shared_sites_is_refused` needs `build/baseline-registry/catalog/catalog.json`. `test_the_packaged_manifest_is_directory_independent` needs `build/registry-final/catalog/catalog.json`. Build those catalogs with the full WLM chain in `docs/wlm-current-build.zh-CN.md`. Each test skips when its catalog file is missing.
 
 The full-lifecycle family also requires the original UI data fixture. Its default path is `inputs/z8-c311-main.bin`. Set `Z8_ORIGINAL_MAIN` to use another path.
 
