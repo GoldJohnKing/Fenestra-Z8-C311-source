@@ -23,7 +23,7 @@ ROOT = Path(__file__).resolve().parents[1]
 MODULE = 'jpeg_lut'
 SOURCE = ROOT / 'modules' / MODULE
 from z8_toolchain import DEFAULT_LLVM as LLVM
-FOUNDATION = '0e0114267ef82caf78b7795a470192b434528ec0f4a8a6b031d1a003c4c63dfd'
+from z8_container import FOUNDATION_SHA256 as FOUNDATION
 BUILD_ID = 'f06231d84970cda74ff6afcdb2aad7d03f6fe0bc4a3ec76c15a9cfd40654579a'
 SELECTOR = 1 << 8
 CARD_HELPERS = {

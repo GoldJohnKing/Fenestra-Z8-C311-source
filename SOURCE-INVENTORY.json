@@ -53,8 +53,8 @@
     },
     {
       "path": "Z8-PORT-INVENTORY.json",
-      "bytes": 56199,
-      "sha256": "45266d894fd289a27ec88e81ca1f49ebf7f2cb9715fe06571c72e08f8d017fe9"
+      "bytes": 56295,
+      "sha256": "639e64bdb94666395c0ea5d9fbe3d56e7431d2b18322fb186600b58e03074e3c"
     },
     {
       "path": "docs/api-reference.md",
@@ -258,8 +258,8 @@
     },
     {
       "path": "host/build_z8_card_wav.py",
-      "bytes": 10160,
-      "sha256": "a54e2c3ef33fd8e4ca1e0bb516a159cec44d4f238cd609484bc8e54bc4829a9c"
+      "bytes": 10137,
+      "sha256": "c60d59d311b9591b4bff55ccb4e07c335f6191bf1c46a9e1a0643846986d15ce"
     },
     {
       "path": "host/build_z8_core.py",
@@ -268,8 +268,8 @@
     },
     {
       "path": "host/build_z8_cube_jpeg.py",
-      "bytes": 15772,
-      "sha256": "f8415811d349c3a495f59b0f4470957cdb87a2832bdcbe86a983b1d9350e6a9d"
+      "bytes": 15749,
+      "sha256": "64e0c8b5972e2ca33133fd90f01c37af301417148df7a0cd0ca78e4db9d9ab6a"
     },
     {
       "path": "host/build_z8_diag.py",
@@ -283,8 +283,8 @@
     },
     {
       "path": "host/build_z8_portrait_video.py",
-      "bytes": 7837,
-      "sha256": "58e042cf3bf6e728313cd887b1de8bdf84ce4c12077b8502cb7df0792118d2c4"
+      "bytes": 7814,
+      "sha256": "c43d7f63610b0fa1136742d64f58a9b1ce88d1f6afb7ce32de47e8f05ba269ae"
     },
     {
       "path": "host/build_z8_rear_lut.py",
@@ -562,6 +562,11 @@
       "sha256": "8e19fe5cf416d858be7be3d26a1b96223188e196a60837df695b20954ecd438f"
     },
     {
+      "path": "host/z8_toolchain.py",
+      "bytes": 965,
+      "sha256": "4b151b1c5611db777092b5d5c4081935378231762ea98b4929ddbcc65e452071"
+    },
+    {
       "path": "host/z8_ui_profile.py",
       "bytes": 21085,
       "sha256": "5c6bbeb7e6a9280a3d8eecae29648ad175024f3023bcb8906b6bdd1833404fe0"
@@ -588,8 +593,8 @@
     },
     {
       "path": "host/z8_wlm_v051_validation.py",
-      "bytes": 12286,
-      "sha256": "58a0e05ed988583975ff78c620c66bf64e3c5a85001ac973eecff173ff51c227"
+      "bytes": 12263,
+      "sha256": "5adde60dc02a703d72cfe3f08e9ed82253830353665040687ea47c54f0224d09"
     },
     {
       "path": "include/fenestra.h",

@@ -12,7 +12,7 @@ from wlm_native import decode_component
 
 ROOT = Path(__file__).resolve().parents[1]
 FOUNDATION = ROOT / 'build/cold-retry-20261107/foundation-3/z8-core.main'
-FOUNDATION_SHA = '0e0114267ef82caf78b7795a470192b434528ec0f4a8a6b031d1a003c4c63dfd'
+from z8_container import FOUNDATION_SHA256 as FOUNDATION_SHA
 CORE_ID = 'f06231d84970cda74ff6afcdb2aad7d03f6fe0bc4a3ec76c15a9cfd40654579a'
 PAGE = 4096
 REVOKED = 0x40BFF000

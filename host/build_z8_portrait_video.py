@@ -14,7 +14,7 @@ from z8_native_capsule import EXEC, HOOK, IMAGE, INSTRUCTION, WRITE, Patch, bran
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / 'modules/portrait_video'
 from z8_toolchain import DEFAULT_LLVM as LLVM
-FOUNDATION = '0e0114267ef82caf78b7795a470192b434528ec0f4a8a6b031d1a003c4c63dfd'
+from z8_container import FOUNDATION_SHA256 as FOUNDATION
 MODULE = 'portrait_video'
 SELECTOR = 1 << 6
 TARGET = bytes.fromhex(STOCK_SHA256)

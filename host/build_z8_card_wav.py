@@ -20,7 +20,7 @@ from z8cardwav.wlm_hooks import CLASSIFIER_HOOKS, ENTRY_HOOKS, generate
 
 NATIVE = VENDOR / 'z8cardwav/firmware'
 from z8_toolchain import DEFAULT_LLVM as LLVM
-FOUNDATION_SHA = '0e0114267ef82caf78b7795a470192b434528ec0f4a8a6b031d1a003c4c63dfd'
+from z8_container import FOUNDATION_SHA256 as FOUNDATION_SHA
 MODULE = 'card_wav'
 SELECTOR = 1 << 5
 TEXT_HOOK = 0x4032e130
