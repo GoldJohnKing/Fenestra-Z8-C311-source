@@ -11,6 +11,28 @@ python -B verify_source.py
 
 Unit tests cover patch round trips, input identity, truncation, overlapping and out-of-bounds ranges, content digests, file protection, and host protocols. `verify_source.py` compares files with the distribution inventory. In a freshly extracted tree without local outputs, add `--distribution` to reject unlisted files as well.
 
+## Host compiler requirement
+
+The suite prints `OK` only when a host `clang` is on `PATH`. Twenty-four test modules compile C with `-Werror`, and twenty-three of them prefer clang. The Linux agent test prefers gcc and passes with either compiler. In a shell without clang, eight modules fail before any test logic runs. Three fall back to gcc. gcc 15 rejects the compact single-line C style with `-Werror=misleading-indentation`. Five do not fall back. Two of them raise a missing-compiler error. The other three try the Windows clang path, which does not exist on Linux.
+
+Put a host clang on `PATH` and run the suite with no other setup:
+
+```sh
+PATH=/path/to/llvm/bin:$PATH python -B -m unittest discover -s tests
+```
+
+The repository's pinned toolchain is LLVM 19.1.5. On the current tree the run ends with:
+
+```
+Ran 329 tests
+
+OK (skipped=18)
+```
+
+No environment variable and no fixture is required for this verdict. The 18 skips are the unset build-fixture gates plus the Windows-only PTP contract tests. Set the variables in Build-fixture gates to run those families.
+
+A run without clang on `PATH` keeps its current behavior. It prints `Ran 321 tests` and `FAILED (failures=4, errors=11, skipped=18)`. The class-level setup error of `tests/test_wlm_native.py` removes its eight methods from the count. That is why the two totals differ by eight. Both counts are snapshots. They change when tests are added or removed.
+
 ## Build-fixture gates
 
 Four test families need local build outputs. Each family runs only after you set one environment variable. If you leave the variable unset, that family skips. If a required file is missing under a set variable, that family also skips. The message names the variable, the value you set and the missing file.
