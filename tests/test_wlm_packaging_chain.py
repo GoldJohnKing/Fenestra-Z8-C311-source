@@ -3,7 +3,9 @@
 package_wlm_native_components must refuse a catalog whose catalog.json
 carries no embedded shared_sites record, and package_z8_wlm_plugins must
 project its summary from the components manifest.json it actually reads,
-never from the live registry module.  No device or native invocation.
+never from the live registry module.  The packaged components manifest
+must also be directory-independent: provenance is the catalog digest,
+never a path into the build tree.  No device or native invocation.
 """
 import hashlib
 import json
@@ -117,6 +119,31 @@ class CatalogPackagingChain(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, r'catalog\.json.*shared_sites'):
             package_catalog(stale, out)
         self.assertFalse(out.exists())
+
+    @unittest.skipUnless((ROOT / 'build/followup-t3/catalog/catalog.json').exists(),
+                         'rebuilt registry catalog required')
+    def test_the_packaged_manifest_is_directory_independent(self):
+        # Two differently named copies of one catalog must package to
+        # byte-identical manifest.json files, so the record stays
+        # reproducible across differently named build directories.
+        (ROOT / 'build').mkdir(exist_ok=True)
+        holder = Path(tempfile.mkdtemp(prefix='chain-dual-', dir=ROOT / 'build'))
+        self.addCleanup(lambda: shutil.rmtree(holder, ignore_errors=True))
+        source = ROOT / 'build/followup-t3/catalog'
+        digests = []
+        for work in ('left-work', 'right-work'):
+            catalog = holder / work / 'catalog'
+            shutil.copytree(source, catalog)
+            out = holder / work / 'out'
+            package_catalog(catalog, out)
+            text = (out / 'manifest.json').read_text(encoding='utf-8')
+            doc = json.loads(text)
+            self.assertNotIn('source_catalog', doc)
+            self.assertNotIn(ROOT.as_posix(), text)
+            self.assertEqual(doc['source_catalog_sha256'],
+                             sha((catalog / 'catalog.json').read_bytes()))
+            digests.append(sha(text.encode('utf-8')))
+        self.assertEqual(digests[0], digests[1])
 
 
 class PluginPackagingChain(unittest.TestCase):

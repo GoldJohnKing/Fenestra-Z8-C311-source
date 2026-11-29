@@ -152,7 +152,7 @@ def package_catalog(catalog,output):
   info=source[name][0]
   components.append(dict(id=name,file=filename,bytes=len(blob),sha256=sha(blob),version=info['version'],selector_bit=info['selector_bit'],rank=info['rank'],variants=len(info['variants'])))
  result=dict(schema='fenestra.wlm-native-encoded-components/v1',suite='v051',passed=True,target_main_sha256=target.hex(),requires_id=hex(required),
-  source_catalog=str(catalog/'catalog.json'),source_catalog_sha256=sha((catalog/'catalog.json').read_bytes()),
+  source_catalog_sha256=sha((catalog/'catalog.json').read_bytes()),
   components=components,plugin_dependencies=dependencies,selections=rows,
   independent_update=dict(passed=True,fixture_only=True,changed_component='prores',old_sha256=original_hashes['prores'],new_sha256=sha(updated),other_eight_components_unchanged=True,composed_entries=[hex(e)for e in update_report['entries']],
    conflicting_shared_version_rejected=conflict_rejected,same_version_different_sha_rejected=same_version_rejected),
