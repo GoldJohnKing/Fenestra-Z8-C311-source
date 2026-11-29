@@ -152,6 +152,22 @@ def branch_target(source,word):
     return source+immediate*4
 
 
+def elf_load_segments(elf,*,entry,count):
+    """Validate the fixed ET_EXEC AArch64 ELF header and yield its program-header rows.
+
+    Checks the shared mechanics only: the ELF64 little-endian identity, ET_EXEC,
+    the AArch64 machine, the expected entry, the 56-byte program-header stride
+    and the exact segment count.  Every slot, permission and bounds policy
+    stays with the calling builder.
+    """
+    kind,machine,_,elf_entry,table,_,_,_,stride,phnum,*_=struct.unpack_from('<HHIQQQIHHHHHH',elf,16)
+    if (elf[:7],kind,machine,elf_entry,stride,phnum)!=(b'\x7fELF\x02\x01\x01',2,183,entry,56,count):
+        raise ValueError('unexpected fixed AArch64 ELF layout')
+    for index in range(count):
+        typ,flags,offset,virtual,physical,file_bytes,memory_bytes,alignment=struct.unpack_from('<II6Q',elf,table+index*56)
+        yield index,typ,flags,offset,virtual,physical,file_bytes,memory_bytes,alignment
+
+
 
 def _elf_symbol_bytes(controls,name,n):
     address=controls['symbols'].get(name)

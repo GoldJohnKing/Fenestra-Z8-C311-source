@@ -10,7 +10,7 @@ from wlm_bundle import decode_bundle, encode_bundle
 from wlm_native import compose_components, encode_component
 from z8_toolchain import run as toolchain_run
 from z8_native_arena import BASE, INIT_FILE_BEGIN, INIT_FILE_END, INIT_RAM_BEGIN, arena_profile, verify_arena
-from z8_native_capsule import DATA, EXEC, HOOK, IMAGE, INSTRUCTION, POINTER, WRITE, Patch, branch_target, branch_word, decode, encode, sha
+from z8_native_capsule import elf_load_segments, DATA, EXEC, HOOK, IMAGE, INSTRUCTION, POINTER, WRITE, Patch, branch_target, branch_word, decode, encode, sha
 from z8_native_profile import STOCK_SHA256
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -86,14 +86,11 @@ def build_native(stock, foundation, output, llvm):
 
 
 def load_segments(elf, symbols):
-    header = struct.unpack_from('<HHIQQQIHHHHHH', elf, 16)
-    kind, machine, _, entry, phoff, _, _, _, phsize, phnum, *_ = header
-    if (elf[:7], kind, machine, entry, phsize, phnum) != (
-            b'\x7fELF\x02\x01\x01', 2, 183, symbols['fx_native_pack_entry'], 56, 3):
-        raise ValueError('unexpected native ELF contract')
+    entry = symbols['fx_native_pack_entry']
+    rows = list(elf_load_segments(elf, entry=entry, count=3))
     end = SLOT
     for i, (permissions, flags) in enumerate(((5, EXEC), (4, 0), (6, WRITE))):
-        kind, actual, offset, address, physical, file_size, size, alignment = struct.unpack_from('<II6Q', elf, phoff + i * phsize)
+        _, kind, actual, offset, address, physical, file_size, size, alignment = rows[i]
         bound = ROWS if i < 2 else LIMIT
         if ((kind, actual, physical, alignment) != (1, permissions, address, 4096) or
                 address % 4096 or not end <= address < address + size <= bound or

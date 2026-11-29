@@ -16,7 +16,7 @@ from wlm_bundle import decode_bundle, encode_bundle
 from wlm_native import compose_components, decode_component, encode_component
 from z8_toolchain import run as toolchain_run
 from z8_native_arena import BASE, STOCK_SHA256, arena_profile, verify_arena
-from z8_native_capsule import EXEC, HOOK, IMAGE, INSTRUCTION, WRITE, Patch, branch_word, decode, encode, sha
+from z8_native_capsule import elf_load_segments, EXEC, HOOK, IMAGE, INSTRUCTION, WRITE, Patch, branch_word, decode, encode, sha
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -202,13 +202,11 @@ def build(stock_path, foundation_path, output, llvm, shared_output=False, *, pee
                if len(parts := line.split()) == 3}
     data = elf.read_bytes()
     entry = symbols['fx_native_pack_entry']
-    kind, machine, _, elf_entry, table, _, _, _, stride, count, *_ = struct.unpack_from('<HHIQQQIHHHHHH', data, 16)
-    if (data[:7], kind, machine, elf_entry, stride, count) != (b'\x7fELF\x02\x01\x01', 2, 183, entry, 56, 3):
-        raise ValueError('unexpected fixed AArch64 ELF layout')
+    rows = list(elf_load_segments(data, entry=entry, count=3))
 
     patches = []
     for index, (address, limit, permissions, record_flags) in enumerate(SEGMENTS):
-        kind, flags, offset, va, pa, file_size, size, alignment = struct.unpack_from('<II6Q', data, table + index * stride)
+        _, kind, flags, offset, va, pa, file_size, size, alignment = rows[index]
         if ((kind, flags, va, pa, alignment) != (1, permissions, address, address, 4096) or
                 not 0 < size <= limit or file_size > size or offset + file_size > len(data)):
             raise ValueError('native load segment exceeds its assigned range')

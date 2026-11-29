@@ -9,7 +9,7 @@ from wlm_bundle import decode_bundle, encode_bundle
 from wlm_native import compose_components, decode_component, encode_component
 from z8_toolchain import run as toolchain_run
 from z8_native_arena import BASE, STOCK_SHA256, arena_profile, verify_arena
-from z8_native_capsule import EXEC, HOOK, IMAGE, INSTRUCTION, WRITE, Patch, branch_word, decode, encode, sha
+from z8_native_capsule import elf_load_segments, EXEC, HOOK, IMAGE, INSTRUCTION, WRITE, Patch, branch_word, decode, encode, sha
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / 'modules/portrait_video'
@@ -73,14 +73,12 @@ def build(stock_path, foundation_path, output, llvm):
                if len(parts := line.split()) == 3}
     data = elf.read_bytes()
     entry = symbols['fx_native_pack_entry']
-    kind, machine, _, elf_entry, table, _, _, _, stride, count, *_ = struct.unpack_from('<HHIQQQIHHHHHH', data, 16)
     segments = [(5, EXEC), (4, 0), (6, WRITE), (6, WRITE)]
-    if (data[:7], kind, machine, elf_entry, stride, count) != (b'\x7fELF\x02\x01\x01', 2, 183, entry, 56, len(segments)):
-        raise ValueError('unexpected fixed AArch64 ELF layout')
+    rows = list(elf_load_segments(data, entry=entry, count=len(segments)))
 
     patches = []
     for i, (permission, flags) in enumerate(segments):
-        kind, actual, at, va, pa, n, size, align = struct.unpack_from('<II6Q', data, table + i*stride)
+        _, kind, actual, at, va, pa, n, size, align = rows[i]
         address = SLOT + i*PAGE
         if ((kind, actual, va, pa, align) != (1, permission, address, address, PAGE) or
                 not 0 < size <= PAGE or n > size or at + n > len(data) or (i == 0 and not va <= entry < va+n)):

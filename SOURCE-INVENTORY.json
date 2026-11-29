@@ -54,7 +54,7 @@
     {
       "path": "Z8-PORT-INVENTORY.json",
       "bytes": 56295,
-      "sha256": "b160a5fb415854deed885286acc6d96416b339764b00496479ea68d133f39f36"
+      "sha256": "72bb4da43b858001b0c76f4573ac29b2f98bece6b1717184c56a9ab3eb2705a7"
     },
     {
       "path": "docs/api-reference.md",
@@ -258,8 +258,8 @@
     },
     {
       "path": "host/build_z8_card_wav.py",
-      "bytes": 10137,
-      "sha256": "c60d59d311b9591b4bff55ccb4e07c335f6191bf1c46a9e1a0643846986d15ce"
+      "bytes": 9886,
+      "sha256": "b0fa10650c53a093c00c6b5695d76b618327d0ab219b4e63a226559ae6ea9d29"
     },
     {
       "path": "host/build_z8_core.py",
@@ -268,8 +268,8 @@
     },
     {
       "path": "host/build_z8_cube_jpeg.py",
-      "bytes": 15749,
-      "sha256": "64e0c8b5972e2ca33133fd90f01c37af301417148df7a0cd0ca78e4db9d9ab6a"
+      "bytes": 15498,
+      "sha256": "2fb43cddc5198c129f65a39283d1d7b4d212a6a34d57e14742fddc069a7b603a"
     },
     {
       "path": "host/build_z8_diag.py",
@@ -283,13 +283,13 @@
     },
     {
       "path": "host/build_z8_portrait_video.py",
-      "bytes": 7814,
-      "sha256": "c43d7f63610b0fa1136742d64f58a9b1ce88d1f6afb7ce32de47e8f05ba269ae"
+      "bytes": 7565,
+      "sha256": "226926d02ab5f47bbd5e33ef31ee2a2a35af5b5270e3ad5f44c5b08e696ae833"
     },
     {
       "path": "host/build_z8_rear_lut.py",
-      "bytes": 10694,
-      "sha256": "10bf7d29e5c46a1f9223dc325c2388d3eab05cb0b9f46b40f1b7ef2f839b51f1"
+      "bytes": 10478,
+      "sha256": "a2e5a3d2d95b63300537d5f49ff8dc8d22c550d21f34ca4da1c5918857bb229f"
     },
     {
       "path": "host/card_upload.py",
@@ -533,8 +533,8 @@
     },
     {
       "path": "host/z8_native_capsule.py",
-      "bytes": 16248,
-      "sha256": "0f68fabdc2f60f0d9a25acb63671b81c551709669b8ab14075e809bf67b973f1"
+      "bytes": 17168,
+      "sha256": "1e74ab24a1fceaa75df4bd8cd1361a1a26a29db1c7a61d9eca772e82336966ac"
     },
     {
       "path": "host/z8_native_profile.py",
