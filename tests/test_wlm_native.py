@@ -67,6 +67,19 @@ class NativeTests(unittest.TestCase):
   bad=bytearray(s);boff=struct.unpack_from('<I',bad,140)[0];at=struct.unpack_from('<I',bad,boff+4)[0];bad[at:at+3]=bytes(3);bad[104:136]=w.digest(bad[160:]);result,_=self.actual([a,bytes(bad)]);self.assertNotEqual(result['result'],0)
  def test_ambiguous_selector_rejected_after_rehash(self):
   a,b,s=self.fixture();bad=bytearray(s);bad[224:232]=bad[160:168];bad[104:136]=w.digest(bad[160:]);result,_=self.actual([a,b,bytes(bad)]);self.assertNotEqual(result['result'],0)
+ def test_shared_trio_alone_fails_capability(self):
+  # The card-level shared bundle alone: the feature selection stays 0, no
+  # shared.menu variant (31, v) with v >= 1 matches, and the cold composer
+  # fails the whole group through the FX_CAPABILITY path (result 3 in the
+  # FxResult order of include/fenestra.h).  The Python reference mirrors the
+  # same failure as 'no unique component variant'.
+  nop=bytes.fromhex('c0035fd6')
+  locale=self.component('shared.locale',0,90,variants=[dict(mask=2,value=v,capsule=encode([Patch(IMAGE,EXEC,0x40930000+4*v,bytes(4),nop)],v+1,REQUIRED,0x40930000+4*v))for v in(0,2)])
+  menu=self.component('shared.menu',0,0,variants=[dict(mask=31,value=v,capsule=encode([Patch(IMAGE,EXEC,0x40980000+4*v,bytes(4),nop)],v,REQUIRED,0x40980000+4*v))for v in range(1,32)])
+  movie=self.component('shared.movie',0,100,variants=[dict(mask=0,value=0,capsule=encode([Patch(IMAGE,EXEC,0x408d0000,bytes(4),nop)],1,REQUIRED,0x408d0000))])
+  rows=[locale,menu,movie]
+  result,raw=self.actual(rows);self.assertNotEqual(result['result'],0);self.assertEqual(result['result'],3);self.assertIsNone(raw)
+  with self.assertRaisesRegex(ValueError,'no unique component variant'):w.compose_components(rows,target=TARGET,requires_id=REQUIRED)
  def test_lzss_roundtrip_and_bad_references(self):
   randomizer=random.Random(391)
   for data in (b'a',b'a'*4096,bytes(range(256))*16,randomizer.randbytes(4096)):
