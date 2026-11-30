@@ -1,4 +1,5 @@
 """Audit the shared-sites facts of a built native component catalog."""
+import json
 import shutil
 import struct
 import sys
@@ -37,6 +38,8 @@ def _movie_hooks():
 
 ROUTE_WINDOWS = [_window(site, registry.SHARED_VIDEO, f'shared native route {site:#x}')
                  for site, _ in registry.ROUTE_SITES]
+TRAMPOLINE_WINDOWS = [_window(address, registry.SHARED_VIDEO, 'trampoline')
+                      for address in (0x40980100, 0x40980140, 0x40980180)]
 ROUTE_DETAIL = {'0x403a036c': {'target': '0x40980100',
                                'providers': {'framing': '0x40910000', 'photo_tools': '0x40920000'}},
                 '0x4032dc64': {'target': '0x40980140',
@@ -181,7 +184,18 @@ class MovBranches(unittest.TestCase):
 
 class RouteWindows(unittest.TestCase):
     def test_declared_route_windows_and_provider_detail_pass(self):
-        self.assertIsNone(audit.check_route_windows([dict(w) for w in ROUTE_WINDOWS], ROUTE_DETAIL))
+        self.assertIsNone(audit.check_route_windows(
+            [dict(w) for w in ROUTE_WINDOWS + TRAMPOLINE_WINDOWS], ROUTE_DETAIL))
+
+    def test_a_route_target_outside_the_trampoline_bases_is_rejected(self):
+        detail = json.loads(json.dumps(ROUTE_DETAIL))
+        detail['0x403a036c']['target'] = '0x41000000'
+        with self.assertRaisesRegex(ValueError, '0x41000000'):
+            audit.check_route_windows([dict(w) for w in ROUTE_WINDOWS + TRAMPOLINE_WINDOWS], detail)
+
+    def test_a_missing_trampoline_window_is_rejected(self):
+        with self.assertRaisesRegex(ValueError, '0x403a036c'):
+            audit.check_route_windows([dict(w) for w in ROUTE_WINDOWS], ROUTE_DETAIL)
 
     def test_a_foreign_owner_at_a_route_site_is_rejected(self):
         windows = [dict(w) for w in ROUTE_WINDOWS]
@@ -195,23 +209,38 @@ class RouteWindows(unittest.TestCase):
             target='0x40980100',
             providers={'framing': '0x40910000', 'photo_tools': '0x40920000', 'h265': '0x408f0000'})
         with self.assertRaisesRegex(ValueError, '0x403a036c'):
-            audit.check_route_windows([dict(w) for w in ROUTE_WINDOWS], detail)
+            audit.check_route_windows([dict(w) for w in ROUTE_WINDOWS + TRAMPOLINE_WINDOWS], detail)
 
     def test_a_missing_route_window_is_rejected(self):
         windows = [dict(w) for w in ROUTE_WINDOWS if int(w['address'], 16) != 0x4032dd34]
         with self.assertRaisesRegex(ValueError, '0x4032dd34'):
-            audit.check_route_windows(windows, ROUTE_DETAIL)
+            audit.check_route_windows([dict(w) for w in windows + TRAMPOLINE_WINDOWS], ROUTE_DETAIL)
 
     def test_a_missing_providers_detail_entry_is_rejected(self):
         detail = {key: value for key, value in ROUTE_DETAIL.items() if key != '0x4032dc64'}
         with self.assertRaisesRegex(ValueError, '0x4032dc64'):
-            audit.check_route_windows([dict(w) for w in ROUTE_WINDOWS], detail)
+            audit.check_route_windows([dict(w) for w in ROUTE_WINDOWS + TRAMPOLINE_WINDOWS], detail)
 
     def test_a_providers_detail_entry_without_providers_is_rejected(self):
         detail = {key: dict(value) for key, value in ROUTE_DETAIL.items()}
         detail['0x4032dd34'] = dict(target='0x40980180')
         with self.assertRaisesRegex(ValueError, '0x4032dd34'):
-            audit.check_route_windows([dict(w) for w in ROUTE_WINDOWS], detail)
+            audit.check_route_windows([dict(w) for w in ROUTE_WINDOWS + TRAMPOLINE_WINDOWS], detail)
+
+    def test_provider_completeness_on_the_all_owners_recipe(self):
+        self.assertIsNone(audit.check_route_providers_complete(ROUTE_DETAIL))
+
+    def test_a_missing_provider_is_rejected_by_completeness(self):
+        detail = json.loads(json.dumps(ROUTE_DETAIL))
+        del detail['0x403a036c']['providers']['framing']
+        with self.assertRaisesRegex(ValueError, '0x403a036c'):
+            audit.check_route_providers_complete(detail)
+
+    def test_an_extra_provider_is_rejected_by_completeness(self):
+        detail = json.loads(json.dumps(ROUTE_DETAIL))
+        detail['0x403a036c']['providers']['h265'] = '0x408f0000'
+        with self.assertRaisesRegex(ValueError, '0x403a036c'):
+            audit.check_route_providers_complete(detail)
 
 
 class RefinementWindows(unittest.TestCase):

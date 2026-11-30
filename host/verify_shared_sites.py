@@ -1,6 +1,6 @@
 """Audit a built WLM native component catalog against the shared-sites registry.
 
-The five pure checks take decoded capsule patches or recipe window metadata
+The seven pure checks take decoded capsule patches or recipe window metadata
 as plain data, so they are unit-testable without build inputs.  verify_catalog
 wires them to a catalog directory and raises ValueError naming the site or
 owner on any violation.  Imports stay host-only: the catalog builder runs
@@ -15,7 +15,7 @@ import sys
 from z8_native_capsule import HOOK, INSTRUCTION, branch_target, decode
 from z8_wlm_registry import (ANAMORPHIC_REFINEMENTS, BITS, BRIDGE_EXPORT_NAMES, COMPONENTS,
                               MOV_HOOKS, MOV_OWNER, MOVIE_CLOSE_PREFIX, MOVIE_OPEN_PREFIX,
-                              QUALITY_OWNER_ROUTING, ROUTE_PURPOSE_PREFIX, ROUTE_SITES,
+                              QUALITY_OWNER_ROUTING, ROUTE_CODE, ROUTE_PURPOSE_PREFIX, ROUTE_SITES,
                               SHARED_VIDEO, SLOTS, route_providers_allowed)
 # The merged anamorphic refinements belong to the framing component; the
 # registry lists the sites, the framing owner is a recipe-level fact.
@@ -111,9 +111,11 @@ def check_route_windows(windows, routes_detail):
     Every declared route site needs one shared.menu window whose purpose
     names the route and one providers entry in the detail; every detail
     entry must sit on a declared site with a provider subset the registry
-    allows.
+    allows, carry a target inside the shared trampoline bases, and have a
+    shared.menu window covering that target.
     """
     declared = dict(ROUTE_SITES)
+    trampoline_bases = {ROUTE_CODE, ROUTE_CODE + 0x40, ROUTE_CODE + 0x80}
     for site in declared:
         window = _covering_window(windows, site)
         if window is None:
@@ -126,11 +128,42 @@ def check_route_windows(windows, routes_detail):
         entry = routes_detail.get(hex(site))
         if entry is None or 'providers' not in entry:
             raise ValueError(f'shared route site {site:#x} has no providers entry')
+        target = int(entry['target'], 16)
+        if target not in trampoline_bases:
+            raise ValueError(f'shared route {site:#x} target {target:#x} is outside the '
+                             f'trampoline bases {sorted(hex(base) for base in trampoline_bases)}')
+        trampoline = _covering_window(windows, target)
+        if trampoline is None or trampoline['owner'] != SHARED_VIDEO:
+            raise ValueError(f'shared route {site:#x} target {target:#x} has no shared trampoline '
+                             f'window')
     for key, entry in routes_detail.items():
         route_providers_allowed(int(key, 16), frozenset(entry.get('providers', ())))
     for window in windows:
         if window['purpose'].startswith(ROUTE_PURPOSE_PREFIX) and int(window['address'], 16) not in declared:
             raise ValueError(f'undeclared shared route window at {window["address"]}')
+    return None
+
+
+def check_route_providers_complete(routes_detail):
+    """Validate that every route site carries its full declared provider set.
+
+    The all-owners recipe is what the catalog audit consumes; a provider
+    missing from the detail there means the recipe silently degraded to a
+    single-provider direct branch, so equality, not the subset check of
+    check_route_windows, is required.
+    """
+    declared = dict(ROUTE_SITES)
+    for key, entry in routes_detail.items():
+        site = int(key, 16)
+        allowed = declared.get(site)
+        if allowed is None:
+            raise ValueError(f'{site:#x} is not a declared shared route site')
+        if frozenset(entry.get('providers', ())) != allowed:
+            raise ValueError(f'shared route {site:#x} providers {sorted(frozenset(entry.get("providers", ())))} '
+                             f'differ from the declared {sorted(allowed)}')
+    for site in declared:
+        if hex(site) not in routes_detail:
+            raise ValueError(f'shared route site {site:#x} has no providers entry')
     return None
 
 
@@ -189,7 +222,7 @@ def verify_catalog(catalog_dir, catalog_file='catalog.json'):
     """Audit a built catalog directory against the shared-sites registry.
 
     Reads the named catalog file, the all-owners recipe and every capsule,
-    runs the five checks and returns the report dict.  Raises ValueError
+    runs the seven checks and returns the report dict.  Raises ValueError
     naming the site or owner on any violation.  The catalog builder audits
     its pending file before the final catalog.json exists, so the file name
     stays a parameter; every other caller keeps the default.
@@ -213,6 +246,7 @@ def verify_catalog(catalog_dir, catalog_file='catalog.json'):
     check_mov_records(patches_by_owner)
     check_mov_branches(patches_by_owner, catalog['controls'])
     check_route_windows(windows, routes_detail)
+    check_route_providers_complete(routes_detail)
     check_refinement_windows(windows)
     check_quality_owners(windows)
     check_bridge_exports(catalog['controls'])
