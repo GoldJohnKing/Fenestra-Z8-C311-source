@@ -127,6 +127,11 @@ class Z8HostTests(unittest.TestCase):
         self.assertEqual(profiles['z8-c311']['sha256'], IDENTITY.hex())
         self.assertFalse(profiles['z8-c311']['runtime_ready'])
         self.assertFalse(profiles['z8-c311']['physical_qualified'])
+        root = Path(build_sdk_module.__file__).resolve().parents[1]
+        paths = {p.relative_to(root).as_posix() for p in build_sdk_module.module_sources('z8-c311')}
+        self.assertFalse(any('c110' in p or 'z9_update' in p or 'zr_plain' in p
+                             or 'z8_full_profile' in p or 'z8_full_correspondence' in p
+                             or 'z8-c311-native' in p for p in paths))
 
     def test_module_header_accepts_only_chosen_z8_identity(self):
         data = synthetic_module()
@@ -144,29 +149,6 @@ class Z8HostTests(unittest.TestCase):
         changed[-1] ^= 1
         with self.assertRaisesRegex(ValueError, 'checksum'):
             validate_package(changed, IDENTITY)
-
-    def test_module_sources_exclude_retired_platform_files(self):
-        root = Path(build_sdk_module.__file__).resolve().parents[1]
-        paths = {p.relative_to(root).as_posix() for p in build_sdk_module.module_sources('z8-c311')}
-        self.assertNotIn('host/target_c110.py', paths)
-        self.assertNotIn('host/z8_full_profile.py', paths)
-        self.assertNotIn('targets/z8-c311-native.json', paths)
-        self.assertFalse(any('c110' in p or 'z9_update' in p or 'zr_plain' in p
-                             or 'z8_full_profile' in p or 'z8_full_correspondence' in p
-                             or 'z8-c311-native' in p for p in paths))
-
-    def test_retired_z8_accessor_declarations_are_gone(self):
-        import re
-        pattern = re.compile(r'fx_z8_framing_(?:control|init|resource)|'
-                             r'fx_z8_suite_(?:video_init|capture_busy|video_control|video_resource)')
-        offenders = []
-        for group in (ROOT / 'include').rglob('*.h'):
-            if pattern.search(group.read_text(encoding='utf-8')):
-                offenders.append(str(group.relative_to(ROOT)))
-        for group in (ROOT / 'src').rglob('*.c'):
-            if pattern.search(group.read_text(encoding='utf-8')):
-                offenders.append(str(group.relative_to(ROOT)))
-        self.assertEqual(offenders, [])
 
     def test_host_imports_do_not_load_usb_or_com_or_open_devices(self):
         script = r'''

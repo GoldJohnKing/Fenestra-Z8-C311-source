@@ -124,10 +124,8 @@ class PinnedManifest(unittest.TestCase):
             for previous, current in zip(spans, spans[1:]):
                 self.assertLess(previous[1], current[0])
 
-    def test_read_peers_accepts_the_stock_target(self):
-        self.assertEqual(read_peers(bytes.fromhex(STOCK_SHA256)), read_peers())
-
     def test_read_peers_rejects_any_other_target(self):
+        self.assertEqual(read_peers(bytes.fromhex(STOCK_SHA256)), read_peers())
         with self.assertRaisesRegex(ValueError, 'pinned peer manifest targets the published stock MAIN'):
             read_peers(b'\x11' * 32)
 

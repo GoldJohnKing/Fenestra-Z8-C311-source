@@ -613,14 +613,10 @@ class FullLifecycleTests(unittest.TestCase):
         m.call('fx_z8_menu_text',1,m.extension_text_base+offset,m.output,m.output+8)
         return m.read(m.u64(m.output),m.u32(m.output+8)).decode('utf-16le')
 
-    def test_wonder_title_is_requested_z8mouldes(self):
-        m=self.storage_machine(writable=True);m.worker_once()
-        self.resume_diagnostic_layout(m)
-        self.assertEqual(self.core_status_text(m,1),'Z8Mouldes')
-
     def test_resume_diagnostic_tracks_real_queued_wait_and_completed_rearm(self):
         m=self.storage_machine(writable=True);m.worker_once()
         request,count,last,generation=self.resume_layout(m);self.resume_diagnostic_layout(m)
+        self.assertEqual(self.core_status_text(m,1),'Z8Mouldes')
         m.event('shutdown');self.raw_event(m,8)
         self.assertEqual(self.resume_diagnostic(m),(0,0))
         self.assertEqual(self.core_status_text(m),'Resuming R0 E00')

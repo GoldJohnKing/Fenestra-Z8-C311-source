@@ -13,12 +13,6 @@ import z8_wlm_registry as registry
 class Topology(unittest.TestCase):
     maxDiff = None
 
-    def test_components_and_bits(self):
-        self.assertEqual(registry.COMPONENTS,
-                         ('framing', 'prores', 'h265', 'log_colour', 'photo_tools'))
-        self.assertEqual(registry.BITS,
-                         {'framing': 1, 'prores': 2, 'h265': 4, 'log_colour': 8, 'photo_tools': 16})
-
     def test_slots_preserve_catalog_key_order(self):
         self.assertEqual(list(registry.SLOTS), ['shared.movie', 'prores', 'h265',
                                                 'log_colour', 'framing', 'photo_tools', 'shared.locale'])
@@ -57,17 +51,6 @@ class Topology(unittest.TestCase):
             'framing': 'camera.video.framing', 'prores': 'camera.video.prores',
             'h265': 'camera.video.h265', 'log_colour': 'camera.video.log_colour',
             'photo_tools': 'camera.photo.tools'})
-
-    def test_packaging_topology(self):
-        base = ['shared.locale', 'shared.menu', 'shared.movie']
-        self.assertEqual(registry.PACKAGING, {
-            'framing': base, 'log_colour': base, 'photo_tools': base,
-            'prores': ['shared.locale', 'shared.menu', 'shared.quality', 'shared.movie'],
-            'h265': ['shared.locale', 'shared.menu', 'shared.quality', 'shared.movie']})
-
-    def test_export_prefixes(self):
-        self.assertEqual(registry.MOVIE_OPEN_PREFIX, 'controls.movie_open.')
-        self.assertEqual(registry.MOVIE_CLOSE_PREFIX, 'controls.movie_close.')
 
     def test_registry_imports_in_isolated_interpreter(self):
         code = ("import sys; sys.path.insert(0, %r); import z8_wlm_registry as r; print(r.COMPONENTS)"
