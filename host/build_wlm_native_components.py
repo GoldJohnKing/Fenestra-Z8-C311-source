@@ -257,9 +257,9 @@ def _create_catalog(firmware,controls_root,output,*,foundation_path=FOUNDATION,p
  target=bytes.fromhex(sha(stock))
  bundles=(read_peers(target) if peer_wlms is None else
           {path:decode_bundle(path.read_bytes(),target=target) for path in peer_wlms})
- # The release build enforces the committed peer manifest: plugin set, whole-file
- # SHA-256 and record spans of every explicitly given peer WLM must match it, so
- # the manifest and the peer set cannot drift apart across a release.
+ # The release build enforces the committed peer manifest: plugin set and record
+ # coverage of every explicitly given peer WLM must match it, so the manifest
+ # and the peer set cannot drift apart across a release.
  if peer_wlms is None:
   if update_peer_manifest:raise ValueError('--update-peer-manifest requires --peer-wlms')
  elif update_peer_manifest:write_peer_manifest(bundles)

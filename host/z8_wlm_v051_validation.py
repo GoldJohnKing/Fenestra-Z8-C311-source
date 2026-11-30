@@ -6,9 +6,10 @@ from pathlib import Path
 
 from z8_native_arena import ARENA_BEGIN, ARENA_END, BASE, COPY_END_NEW, COPY_END_SITE, image_offsets
 from z8_native_arena import INIT_FILE_BEGIN, INIT_FILE_END, INIT_RAM_BEGIN, arena_profile, verify_arena
-from z8_native_capsule import (DATA, HOOK, IMAGE, INSTRUCTION, NONE, POINTER, STOCK_SHA256, Patch,
-                               decode, sha)
+from z8_native_capsule import (DATA, HOOK, IMAGE, INSTRUCTION, NONE, POINTER, STOCK_SHA256,
+                               V051_ARENA_PERMISSIONS, Patch, decode, sha)
 from wlm_native import decode_component
+from z8_wlm_registry import SLOTS
 
 ROOT = Path(__file__).resolve().parents[1]
 FOUNDATION = ROOT / 'build/cold-retry-20261107/foundation-3/z8-core.main'
@@ -75,15 +76,46 @@ def read_peers(target=None):
 
     The manifest is the coverage-verified default corpus for the pinned
     stock MAIN; an explicit target must match that MAIN. Live WLM decoding
-    stays available through peer_destinations with decoded bundles.
+    stays available through peer_destinations with decoded bundles. The
+    per-plugin rows run through verify_peer_isolation before the spans
+    flatten, so a drifted manifest cannot hide a peer collision.
     """
     if target is not None and target != bytes.fromhex(STOCK_SHA256):
         raise ValueError('pinned peer manifest targets the published stock MAIN')
     manifest = json.loads(PEER_MANIFEST.read_text())
+    rows = {plugin: {'spans': [(int(begin, 16), int(end, 16)) for begin, end in row['spans']]}
+            for plugin, row in manifest.items()}
+    verify_peer_isolation(rows)
     spans = []
-    for plugin in sorted(manifest):
-        spans.extend((int(begin, 16), int(end, 16)) for begin, end in manifest[plugin]['spans'])
+    for plugin in sorted(rows):
+        spans.extend(rows[plugin]['spans'])
     return spans
+
+
+def verify_peer_isolation(rows):
+    """Fail closed unless peer record spans stay isolated.
+
+    rows is {plugin: {'spans': [(begin, end), ...]}} in the shape of
+    peer_manifest_rows. Spans of different plugins must not overlap each
+    other, and no span may touch a core component slot or any v0.5.1 arena
+    allocation page, so a peer can never race the core components for the
+    same bytes at install time.
+    """
+    core_zones = list(V051_ARENA_PERMISSIONS)
+    core_zones.extend((slot, slot + 65536) for slot in SLOTS.values())
+    names = sorted(rows)
+    for index, first in enumerate(names):
+        for begin, end in rows[first]['spans']:
+            for zone in core_zones:
+                if begin < zone[1] and zone[0] < end:
+                    raise ValueError(f'{first} peer record at {begin:#x} overlaps the core '
+                                     f'zone {zone[0]:#x}-{zone[1]:#x}')
+            for second in names[index + 1:]:
+                for other in rows[second]['spans']:
+                    if begin < other[1] and other[0] < end:
+                        raise ValueError(f'{first} peer record at {begin:#x}-{end:#x} overlaps '
+                                         f'{second} peer record at {other[0]:#x}-{other[1]:#x}')
+    return None
 
 
 def peer_destinations(peers):
@@ -144,12 +176,14 @@ def peer_manifest_rows(bundles):
 def verify_peer_manifest(bundles, manifest_path=PEER_MANIFEST):
     """Fail closed unless the committed manifest pins exactly these peers.
 
-    The plugin set and each plugin's record coverage must match.  Whole-file
+    The plugin set and each plugin's record coverage must match, and the
+    rows must stay isolated.  Whole-file
     and component digests are deliberately not compared: they change with
     the build host and with the release record repacking, while the coverage
     the overlap checks consume does not.
     """
     rows = peer_manifest_rows(bundles)
+    verify_peer_isolation(rows)
     manifest = json.loads(manifest_path.read_text())
     if set(rows) != set(manifest):
         raise ValueError('peer manifest plugins differ: committed '

@@ -24,12 +24,19 @@ from z8_native_arena import ARENA_END
 from z8_native_capsule import EXEC, IMAGE, Patch, encode, STOCK_SHA256
 from z8_wlm_native_recipes import NativeRecipe
 from z8_wlm_v051_validation import (PEER_ARENA, PEER_MANIFEST, REVOKED, peer_destinations,
-                                    peer_manifest_rows, read_peers, verify_peer_manifest,
-                                    write_peer_manifest)
+                                    peer_manifest_rows, read_peers, verify_peer_isolation,
+                                    verify_peer_manifest, write_peer_manifest)
 
 TARGET = bytes.fromhex(STOCK_SHA256)
 REQUIRED = 7
 MANIFEST = ROOT / 'host/data/peer-destinations-v051.json'
+
+
+def read_peer_rows():
+    """Committed peer manifest as verify_peer_isolation rows."""
+    manifest = json.loads(MANIFEST.read_text())
+    return {name: {'spans': [(int(begin, 16), int(end, 16)) for begin, end in row['spans']]}
+            for name, row in manifest.items()}
 
 
 def peer_component(name, selections):
@@ -77,6 +84,25 @@ class PeerOverlap(unittest.TestCase):
 
 
 class PinnedManifest(unittest.TestCase):
+    def test_committed_peer_rows_are_isolated(self):
+        self.assertIsNone(verify_peer_isolation(read_peer_rows()))
+
+    def test_overlapping_peer_records_are_rejected(self):
+        rows = {'card_wav': {'spans': [(0x4032e244, 0x4032e248)]},
+                'portrait_video': {'spans': [(0x4032e246, 0x4032e250)]}}
+        with self.assertRaisesRegex(ValueError, 'card_wav.*portrait_video|portrait_video.*card_wav'):
+            verify_peer_isolation(rows)
+
+    def test_a_peer_record_in_a_core_slot_is_rejected(self):
+        rows = {'card_wav': {'spans': [(0x408d0004, 0x408d0008)]}}
+        with self.assertRaisesRegex(ValueError, '0x408d0004'):
+            verify_peer_isolation(rows)
+
+    def test_a_peer_record_in_a_v051_arena_page_is_rejected(self):
+        rows = {'card_wav': {'spans': [(0x40960004, 0x40960008)]}}
+        with self.assertRaisesRegex(ValueError, '0x40960004'):
+            verify_peer_isolation(rows)
+
     def test_the_pinned_manifest_flattens_in_plugin_order(self):
         manifest = json.loads(MANIFEST.read_text())
         expected = [(int(begin, 16), int(end, 16))
@@ -132,9 +158,9 @@ class PinnedManifest(unittest.TestCase):
         # alpha ships in both bundles; its decoded spans must contribute once,
         # while each of its two variant selections still contributes its own span.
         alpha, alpha_data = peer_component('alpha', ((3, 1, 0x40955000), (3, 2, 0x40956000)))
-        beta, beta_data = peer_component('beta', ((3, 1, 0x40957000),))
+        beta, beta_data = peer_component('beta', ((3, 1, 0x40952000),))
         expected = [(begin, end) for begin, end, _ in PEER_ARENA]
-        expected += [(0x40955000, 0x40955004), (0x40956000, 0x40956004), (0x40957000, 0x40957004)]
+        expected += [(0x40955000, 0x40955004), (0x40956000, 0x40956004), (0x40952000, 0x40952004)]
         bundles = {'a.wlm': {'components': [dict(alpha_data, data=alpha)]},
                    'b.wlm': {'components': [dict(alpha_data, data=alpha),
                                             dict(beta_data, data=beta)]}}
@@ -191,13 +217,13 @@ class PeerManifestEnforcement(unittest.TestCase):
         self.bundles = synthetic_peer_bundles(
             self.holder,
             [('alpha', ((3, 1, 0x40956000), (3, 2, 0x40955000))),
-             ('beta', ((3, 1, 0x40957000),))])
+             ('beta', ((3, 1, 0x40952000),))])
 
     def test_rows_derive_merged_coverage_intervals(self):
         rows = peer_manifest_rows(self.bundles)
         self.assertEqual(set(rows), {'alpha', 'beta'})
         self.assertEqual(rows['alpha']['spans'], [(0x40955000, 0x40955004), (0x40956000, 0x40956004)])
-        self.assertEqual(rows['beta']['spans'], [(0x40957000, 0x40957004)])
+        self.assertEqual(rows['beta']['spans'], [(0x40952000, 0x40952004)])
 
     def test_write_then_verify_round_trip(self):
         write_peer_manifest(self.bundles, self.manifest)

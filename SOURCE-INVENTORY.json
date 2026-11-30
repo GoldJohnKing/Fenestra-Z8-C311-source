@@ -54,7 +54,7 @@
     {
       "path": "Z8-PORT-INVENTORY.json",
       "bytes": 56295,
-      "sha256": "d2f0a07df968b7cf46f456387670073623469952bdb66a251153f9644b07fb6a"
+      "sha256": "be009ecfff6b3364b64d25a0ac3c9157aab575cd5c29c0ed3ccd36eca21ed44e"
     },
     {
       "path": "docs/api-reference.md",
@@ -253,8 +253,8 @@
     },
     {
       "path": "host/build_wlm_native_components.py",
-      "bytes": 24148,
-      "sha256": "071dba2e96bf56b2593773b73d38398376b6e44f8129ff9ccf0e7845db6e1282"
+      "bytes": 24131,
+      "sha256": "b53d7312256bb60d79c32dfa9470ae8a3377d12f9d53b1dd4fec08bb9db70bca"
     },
     {
       "path": "host/build_z8_card_wav.py",
@@ -593,8 +593,8 @@
     },
     {
       "path": "host/z8_wlm_v051_validation.py",
-      "bytes": 12366,
-      "sha256": "eecfe357dc167e8070a18e96db7f406f2e3884425f69242a1a3cde24d0fefebb"
+      "bytes": 14032,
+      "sha256": "cb87a640a95ff2a81ca75b01198474909d14570b23a5dc421427ff13af8a2381"
     },
     {
       "path": "include/fenestra.h",
@@ -2468,8 +2468,8 @@
     },
     {
       "path": "tests/test_z8_peer_overlap.py",
-      "bytes": 14007,
-      "sha256": "8c7ef55614fd6f1b1a83930cfc7bf0d767a247d874d89fbb5f8926a2137e167c"
+      "bytes": 15239,
+      "sha256": "00b1a6919001e4f955993576cb1d95658b879b49738cb9999ee445fdc0cdb2ff"
     },
     {
       "path": "tests/test_z8_photo_journal.py",
