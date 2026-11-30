@@ -1,5 +1,4 @@
 """Host protocol tests; these do not represent physical USB qualification."""
-import json
 from pathlib import Path
 import shutil
 import subprocess
@@ -21,8 +20,6 @@ class PtpTests(unittest.TestCase):
         built=subprocess.run(command,cwd=ROOT,capture_output=True,text=True)
         self.assertEqual(built.returncode,0,built.stdout+built.stderr)
         ran=subprocess.run([str(binary)],capture_output=True,text=True,timeout=10)
-        (folder/'result.json').write_text(json.dumps(dict(command=command,returncode=ran.returncode,
-            stdout=ran.stdout,stderr=ran.stderr,physical_usb_verified=False),indent=2))
         self.assertEqual(ran.returncode,0,ran.stdout+ran.stderr)
         print(ran.stdout.strip())
 

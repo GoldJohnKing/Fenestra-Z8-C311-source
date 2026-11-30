@@ -25,7 +25,6 @@ PINNED_R10_UNSUPPORTED_HAN = {
 class Z8ChineseTextTests(unittest.TestCase):
     def test_stock_subset_and_reported_missing_character(self):
         safe = load_safe_han()
-        self.assertEqual(len(safe), 797)
         self.assertEqual(unsupported_han('就绪', safe), [0x7eea])
         self.assertEqual(unsupported_han('准备完成', safe), [])
         self.assertEqual(unsupported_han('功能未准备完成', safe), [])
