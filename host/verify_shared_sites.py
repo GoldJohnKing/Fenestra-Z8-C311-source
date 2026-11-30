@@ -12,11 +12,11 @@ from pathlib import Path, PurePosixPath
 import struct
 import sys
 
-from z8_native_capsule import HOOK, INSTRUCTION, decode
+from z8_native_capsule import HOOK, INSTRUCTION, branch_target, decode
 from z8_wlm_registry import (ANAMORPHIC_REFINEMENTS, BITS, BRIDGE_EXPORT_NAMES, COMPONENTS,
                               MOV_HOOKS, MOV_OWNER, MOVIE_CLOSE_PREFIX, MOVIE_OPEN_PREFIX,
                               QUALITY_OWNER_ROUTING, ROUTE_PURPOSE_PREFIX, ROUTE_SITES,
-                              SHARED_VIDEO, route_providers_allowed)
+                              SHARED_VIDEO, SLOTS, route_providers_allowed)
 # The merged anamorphic refinements belong to the framing component; the
 # registry lists the sites, the framing owner is a recipe-level fact.
 REFINEMENT_OWNER = 'framing'
@@ -25,28 +25,74 @@ REFINEMENT_OWNER = 'framing'
 def check_mov_records(patches_by_owner):
     """Validate the shared movie hooks among decoded capsule patches.
 
-    Every registry MOV site needs at least one patch, and every patch at a
-    MOV site must be an instruction hook owned by the movie bridge and carry
-    the registry preimage.  The replacement bytes hold the bridge branch and
-    are the builder's own contract, not the registry's.
+    Every registry MOV site needs a covering patch, and every patch whose
+    byte span covers a MOV site must be an instruction hook owned by the
+    movie bridge and carry the registry preimage at the covered offset.
+    The replacement bytes hold the bridge branch and are checked by
+    check_mov_branches against the catalog controls metadata.
     """
     preimages = {hook['address']: struct.pack('<I', hook['preimage']) for hook in MOV_HOOKS}
     covered = set()
     for owner, patches in patches_by_owner.items():
         for patch in patches:
-            if patch.address not in preimages:
+            end = patch.address + len(patch.new)
+            sites = [site for site in preimages if patch.address < site + 4 and site < end]
+            if not sites:
                 continue
-            if owner != MOV_OWNER:
-                raise ValueError(f'{owner} patches the shared movie site {patch.address:#x}, '
-                                 f'expected {MOV_OWNER}')
-            if patch.kind != HOOK or patch.flags != INSTRUCTION:
-                raise ValueError(f'shared movie site {patch.address:#x} is not an instruction hook')
-            if patch.old != preimages[patch.address]:
-                raise ValueError(f'shared movie site {patch.address:#x} preimage differs')
-            covered.add(patch.address)
+            for site in sites:
+                if owner != MOV_OWNER:
+                    raise ValueError(f'{owner} patches the shared movie site {site:#x}, '
+                                     f'expected {MOV_OWNER}')
+                if patch.kind != HOOK or patch.flags != INSTRUCTION:
+                    raise ValueError(f'shared movie site {site:#x} is not an instruction hook')
+                offset = site - patch.address
+                if offset < 0 or offset + 4 > len(patch.old) or patch.old[offset:offset + 4] != preimages[site]:
+                    raise ValueError(f'shared movie site {site:#x} preimage differs')
+                covered.add(site)
     for site in preimages:
         if site not in covered:
             raise ValueError(f'shared movie site {site:#x} has no patch, expected {MOV_OWNER}')
+    return None
+
+
+def check_mov_branches(patches_by_owner, controls_meta):
+    """Validate the MOV replacement words branch to the bridge exports.
+
+    Every shared movie site's replacement bytes must be a B/BL immediate
+    whose target lies inside the movie bridge slot and equals the paired
+    bridge export address from the catalog controls metadata.
+    """
+    if len(BRIDGE_EXPORT_NAMES) != len(MOV_HOOKS):
+        raise ValueError('bridge export names and movie hooks disagree')
+    exports = controls_meta.get(MOV_OWNER, {}).get('exports')
+    if not exports:
+        raise ValueError(f'{MOV_OWNER} controls metadata is missing')
+    addresses = {}
+    for export in exports:
+        if export['name'] in addresses:
+            raise ValueError(f'{MOV_OWNER} exports {export["name"]} twice')
+        addresses[export['name']] = export['address']
+    slot_begin, slot_end = SLOTS[MOV_OWNER], SLOTS[MOV_OWNER] + 65536
+    for name, hook in zip(BRIDGE_EXPORT_NAMES, MOV_HOOKS):
+        site = hook['address']
+        if name not in addresses:
+            raise ValueError(f'{MOV_OWNER} does not export {name}')
+        covering = [patch for patch in patches_by_owner.get(MOV_OWNER, ())
+                    if patch.address < site + 4 and site < patch.address + len(patch.new)]
+        for patch in covering:
+            offset = site - patch.address
+            if offset < 0 or offset + 4 > len(patch.new):
+                raise ValueError(f'shared movie site {site:#x} replacement is truncated')
+            word = struct.unpack_from('<I', patch.new, offset)[0]
+            target = branch_target(site, word)
+            if target is None:
+                raise ValueError(f'shared movie site {site:#x} replacement is not a branch')
+            if not slot_begin <= target < slot_end:
+                raise ValueError(f'shared movie site {site:#x} branches to {target:#x} '
+                                 f'outside the bridge slot')
+            if target != addresses[name]:
+                raise ValueError(f'shared movie site {site:#x} branches to {target:#x} '
+                                 f'instead of the {name} export {addresses[name]:#x}')
     return None
 
 
@@ -165,6 +211,7 @@ def verify_catalog(catalog_dir, catalog_file='catalog.json'):
             patches_by_owner.setdefault(owner, []).extend(decode(blob)['patches'])
             capsules += 1
     check_mov_records(patches_by_owner)
+    check_mov_branches(patches_by_owner, catalog['controls'])
     check_route_windows(windows, routes_detail)
     check_refinement_windows(windows)
     check_quality_owners(windows)

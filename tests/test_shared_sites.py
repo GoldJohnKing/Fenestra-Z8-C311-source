@@ -29,7 +29,10 @@ def _hook_patch(address, old, new=b'\xaa\xaa\xaa\xaa'):
 
 
 def _movie_hooks():
-    return [_hook_patch(hook['address'], struct.pack('<I', hook['preimage'])) for hook in registry.MOV_HOOKS]
+    targets = dict(zip(registry.BRIDGE_EXPORT_NAMES, (0x408d0100, 0x408d0200)))
+    return [_hook_patch(hook['address'], struct.pack('<I', hook['preimage']),
+                        capsule.branch_word(hook['address'], targets[name]))
+            for name, hook in zip(registry.BRIDGE_EXPORT_NAMES, registry.MOV_HOOKS)]
 
 
 ROUTE_WINDOWS = [_window(site, registry.SHARED_VIDEO, f'shared native route {site:#x}')
@@ -112,10 +115,25 @@ class PendingCatalogFile(unittest.TestCase):
 
 
 class MovRecords(unittest.TestCase):
-    def test_both_registry_hooks_pass_and_new_bytes_are_not_checked(self):
-        patches = {registry.MOV_OWNER: [_hook_patch(0x40cebe3c, b'\x68\x02\x00\xf9'),
-                                        _hook_patch(0x40ceef10, b'\xf4\x0f\x1e\xf8')]}
+    def test_both_registry_hooks_pass(self):
+        patches = {registry.MOV_OWNER: [_hook_patch(0x40cebe3c, b'\x68\x02\x00\xf9',
+                                                    capsule.branch_word(0x40cebe3c, 0x408d0100)),
+                                        _hook_patch(0x40ceef10, b'\xf4\x0f\x1e\xf8',
+                                                    capsule.branch_word(0x40ceef10, 0x408d0200))]}
         self.assertIsNone(audit.check_mov_records(patches))
+
+    def test_a_covering_record_from_a_foreign_owner_is_rejected(self):
+        patches = {'framing': [capsule.Patch(capsule.HOOK, capsule.INSTRUCTION, 0x40cebe38,
+                                             bytes(4) + b'\x68\x02\x00\xf9',
+                                             bytes(4) + capsule.branch_word(0x40cebe3c, 0x408d0100))]}
+        with self.assertRaisesRegex(ValueError, 'framing'):
+            audit.check_mov_records(patches)
+
+    def test_a_covering_record_with_the_wrong_preimage_is_rejected(self):
+        patches = {registry.MOV_OWNER: [capsule.Patch(capsule.HOOK, capsule.INSTRUCTION, 0x40cebe38,
+                                                      bytes(8), bytes(8))]}
+        with self.assertRaisesRegex(ValueError, '0x40cebe3c'):
+            audit.check_mov_records(patches)
 
     def test_other_movie_records_do_not_disturb_the_hook_check(self):
         image = capsule.Patch(capsule.IMAGE, capsule.EXEC, registry.SLOTS[registry.MOV_OWNER],
@@ -133,9 +151,32 @@ class MovRecords(unittest.TestCase):
             audit.check_mov_records(patches)
 
     def test_a_missing_mov_site_is_rejected(self):
-        patches = {registry.MOV_OWNER: [_hook_patch(0x40cebe3c, b'\x68\x02\x00\xf9')]}
+        patches = {registry.MOV_OWNER: [_hook_patch(0x40cebe3c, b'\x68\x02\x00\xf9',
+                                                    capsule.branch_word(0x40cebe3c, 0x408d0100))]}
         with self.assertRaisesRegex(ValueError, '0x40ceef10'):
             audit.check_mov_records(patches)
+
+
+class MovBranches(unittest.TestCase):
+    def test_mov_branches_match_the_bridge_exports(self):
+        self.assertIsNone(audit.check_mov_branches({registry.MOV_OWNER: _movie_hooks()}, _controls_meta()))
+
+    def test_a_nop_replacement_is_rejected(self):
+        patches = {registry.MOV_OWNER: [_hook_patch(0x40cebe3c, b'\x68\x02\x00\xf9', b'\x1f\x20\x03\xd5')]}
+        with self.assertRaisesRegex(ValueError, 'not a branch'):
+            audit.check_mov_branches(patches, _controls_meta())
+
+    def test_a_branch_outside_the_bridge_slot_is_rejected(self):
+        word = capsule.branch_word(0x40cebe3c, 0x40960000)
+        patches = {registry.MOV_OWNER: [_hook_patch(0x40cebe3c, b'\x68\x02\x00\xf9', word)]}
+        with self.assertRaisesRegex(ValueError, 'bridge slot'):
+            audit.check_mov_branches(patches, _controls_meta())
+
+    def test_a_branch_to_the_wrong_address_is_rejected(self):
+        word = capsule.branch_word(0x40cebe3c, 0x408d0300)
+        patches = {registry.MOV_OWNER: [_hook_patch(0x40cebe3c, b'\x68\x02\x00\xf9', word)]}
+        with self.assertRaisesRegex(ValueError, 'controls.video_open_hook'):
+            audit.check_mov_branches(patches, _controls_meta())
 
 
 class RouteWindows(unittest.TestCase):
