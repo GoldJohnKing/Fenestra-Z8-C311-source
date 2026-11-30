@@ -1,10 +1,12 @@
 """Z8 host/SDK identity checks using synthetic transports only; no camera opened."""
 import hashlib
 import importlib
+import json
 from pathlib import Path
 import struct
 import subprocess
 import sys
+import tempfile
 import unittest
 import zlib
 
@@ -132,6 +134,21 @@ class Z8HostTests(unittest.TestCase):
         self.assertFalse(any('c110' in p or 'z9_update' in p or 'zr_plain' in p
                              or 'z8_full_profile' in p or 'z8_full_correspondence' in p
                              or 'z8-c311-native' in p for p in paths))
+
+    def test_shared_carrier_frontend_module_builds(self):
+        source = ROOT / 'modules/shared/module.c'
+        with tempfile.TemporaryDirectory(prefix='sdk-shared-', dir=ROOT / 'build') as folder:
+            out = Path(folder) / 'shared'
+            result = subprocess.run(
+                [sys.executable, '-B', str(ROOT / 'host/build_sdk_module.py'), str(source),
+                 '--id', 'shared', '--required', '0', '--target', 'z8-c311',
+                 '--output-dir', str(out)],
+                capture_output=True, text=True, timeout=120)
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            report = json.loads((out / 'module.json').read_text(encoding='utf-8'))
+            self.assertEqual(report['modules'][0]['id'], 'shared')
+            self.assertEqual(report['modules'][0]['required'], 0)
+            self.assertTrue((out / 'shared.wlm').is_file())
 
     def test_module_header_accepts_only_chosen_z8_identity(self):
         data = synthetic_module()

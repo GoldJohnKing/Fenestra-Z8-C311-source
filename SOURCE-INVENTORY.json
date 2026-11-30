@@ -53,8 +53,8 @@
     },
     {
       "path": "Z8-PORT-INVENTORY.json",
-      "bytes": 56610,
-      "sha256": "7e2bec290894f852255cdafaba33cce81701d29a46790fad35320ae64c465381"
+      "bytes": 56709,
+      "sha256": "fb697a569b8ebda6a80e30ddd57769bd0287c241c7ce65c24f39b21016af8883"
     },
     {
       "path": "docs/api-reference.md",
@@ -1332,6 +1332,11 @@
       "sha256": "8e6d34460b39644b89162c18b8a81f8ddf224d3715201a8cda1ed17fa27a9196"
     },
     {
+      "path": "modules/shared/module.c",
+      "bytes": 477,
+      "sha256": "7b1ed2e2d052b3dff31e64f732c090b1416499d5888451b9f9975910cc1db6bb"
+    },
+    {
       "path": "nativepacks/wlm_controls/README.md",
       "bytes": 3253,
       "sha256": "7c732c788dad3134c09e6daf1f75b57438eefc957206dd1726437a18c391bf91"
@@ -2453,8 +2458,8 @@
     },
     {
       "path": "tests/test_z8_host.py",
-      "bytes": 7962,
-      "sha256": "4460ef2f958cbcd54ea5a54acdfa99644ace4ed258d1f7b338a75662445a2027"
+      "bytes": 8904,
+      "sha256": "f827a867e0e3878a0954ba8549e04f1fefb7e21817cde37d5535ee776f752e9d"
     },
     {
       "path": "tests/test_z8_lut_release.c",
