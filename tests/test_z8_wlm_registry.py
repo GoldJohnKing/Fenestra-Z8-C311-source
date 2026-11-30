@@ -52,6 +52,29 @@ class Topology(unittest.TestCase):
             'h265': 'camera.video.h265', 'log_colour': 'camera.video.log_colour',
             'photo_tools': 'camera.photo.tools'})
 
+    def test_shared_bundle_and_packaging_topology(self):
+        # The card-level shared.wlm bundle carries the three resident shared
+        # components in fixed order.  Features embed none of it; only prores
+        # and h265 still embed shared.quality.
+        self.assertEqual(registry.SHARED_BUNDLE,
+                         (registry.SHARED_LOCALE, registry.SHARED_VIDEO, registry.MOV_OWNER))
+        self.assertEqual(registry.SHARED_BUNDLE,
+                         ('shared.locale', 'shared.menu', 'shared.movie'))
+        self.assertEqual(registry.PACKAGING, {
+            'framing': (), 'log_colour': (), 'photo_tools': (),
+            'prores': (registry.SHARED_QUALITY,), 'h265': (registry.SHARED_QUALITY,)})
+
+    def test_manifest_projects_the_shared_bundle(self):
+        manifest = registry.manifest()
+        self.assertEqual(manifest['shared_bundle'],
+                         dict(id='shared',
+                              components=['shared.locale', 'shared.menu', 'shared.movie']))
+        self.assertEqual(manifest['packaging'],
+                         {name: list(deps) for name, deps in registry.PACKAGING.items()})
+        self.assertEqual(manifest['packaging'], {
+            'framing': [], 'log_colour': [], 'photo_tools': [],
+            'prores': ['shared.quality'], 'h265': ['shared.quality']})
+
     def test_registry_imports_in_isolated_interpreter(self):
         code = ("import sys; sys.path.insert(0, %r); import z8_wlm_registry as r; print(r.COMPONENTS)"
                 % str(ROOT / 'host'))
@@ -231,12 +254,12 @@ class Manifest(unittest.TestCase):
             quality_owner_routing={'0x440c7b58': 'h265', '0x440c7b60': 'h265',
                                    '0x40a20000': 'h265', '0x440c7b68': 'prores'}))
         self.assertEqual(manifest['packaging'], {
-            'framing': ['shared.locale', 'shared.menu', 'shared.movie'],
-            'log_colour': ['shared.locale', 'shared.menu', 'shared.movie'],
-            'photo_tools': ['shared.locale', 'shared.menu', 'shared.movie'],
-            'prores': ['shared.locale', 'shared.menu', 'shared.quality', 'shared.movie'],
-            'h265': ['shared.locale', 'shared.menu', 'shared.quality', 'shared.movie']})
+            'framing': [], 'log_colour': [], 'photo_tools': [],
+            'prores': ['shared.quality'], 'h265': ['shared.quality']})
         self.assertIn('shared.quality', manifest['packaging']['prores'])
+        self.assertEqual(manifest['shared_bundle'],
+                         dict(id='shared',
+                              components=['shared.locale', 'shared.menu', 'shared.movie']))
 
     def test_manifest_is_json_round_trippable(self):
         import json

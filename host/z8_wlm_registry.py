@@ -3,7 +3,8 @@
 Pure data and pure functions, no imports, so `python3 -I` workers can
 read it without site-packages.  These are the values the builders used inline: slots and
 ranks from build_wlm_native_components, selector masks from its V051
-table, packaging owners from package_wlm_native_components, provider
+table, the shared bundle and packaging embed topology that
+package_wlm_native_components routes through here, provider
 names and the movie bridge dispatch order from nativepacks/wlm_controls.
 DEPENDENCIES maps each owner to its exact upstream dependency; log_colour
 has none.  The shared sites below are this repository's arbitration
@@ -42,16 +43,22 @@ PROVIDER_NAMES = {'framing': 'camera.video.framing', 'prores': 'camera.video.pro
                   'photo_tools': 'camera.photo.tools'}
 BRIDGE_ORDER = ('prores', 'h265', 'log_colour', 'framing', 'photo_tools')
 BRIDGE_UPSTREAM_INDEX = 3
-PACKAGING = {
-    'framing': ['shared.locale', 'shared.menu', 'shared.movie'],
-    'log_colour': ['shared.locale', 'shared.menu', 'shared.movie'],
-    'photo_tools': ['shared.locale', 'shared.menu', 'shared.movie'],
-    'prores': ['shared.locale', 'shared.menu', 'shared.quality', 'shared.movie'],
-    'h265': ['shared.locale', 'shared.menu', 'shared.quality', 'shared.movie']}
 MOVIE_OPEN_PREFIX = 'controls.movie_open.'
 MOVIE_CLOSE_PREFIX = 'controls.movie_close.'
 MOV_CLOSE = 0x40ceef10
 MOV_OWNER = 'shared.movie'
+# The card-level shared.wlm bundle: the three resident shared components in
+# fixed order.  The packaging model always includes them, so every installed
+# feature set sees them exactly once, whatever feature wlm files are present.
+SHARED_BUNDLE = (SHARED_LOCALE, SHARED_VIDEO, MOV_OWNER)
+# What each feature still embeds inside its own wlm next to itself: nothing
+# but its declared quality dependency.  The shared bundle carries the rest.
+PACKAGING = {
+    'framing': (),
+    'log_colour': (),
+    'photo_tools': (),
+    'prores': (SHARED_QUALITY,),
+    'h265': (SHARED_QUALITY,)}
 MOV_HOOKS = (
     {'address': 0x40cebe3c, 'preimage': 0xf9000268, 'symbol': 'fx_wlm_video_open_hook'},
     {'address': 0x40ceef10, 'preimage': 0xf81e0ff4, 'symbol': 'fx_wlm_video_close_hook'})
@@ -106,7 +113,8 @@ def manifest():
     Addresses, slots and preimages render as hex strings; providers sort
     alphabetically.  shared.menu and shared.quality own recipe windows in
     the stock image instead of resident images, so their component rows
-    carry no slot and no controls directory.
+    carry no slot and no controls directory.  The shared_bundle row names
+    the card-level bundle and the components it always contributes.
 
     Each routes[].code_base value is the shared route-trampoline base
     address (ROUTE_CODE), not that site's own code address: the three
@@ -130,6 +138,7 @@ def manifest():
                        quality_owner_routing={hex(site): owner
                                               for site, owner in QUALITY_OWNER_ROUTING.items()})
     packaging = {name: list(shared) for name, shared in PACKAGING.items()}
+    shared_bundle = dict(id='shared', components=list(SHARED_BUNDLE))
     return dict(schema='fenestra.wlm-shared-sites/v1', components=rows, bridge=bridge,
                 mov_sites=mov_sites, routes=routes, refinements=refinements,
-                packaging=packaging)
+                packaging=packaging, shared_bundle=shared_bundle)

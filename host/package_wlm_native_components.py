@@ -9,7 +9,7 @@ from z8_native_capsule import decode,encode,Patch,IMAGE,WRITE,NONE,sha
 from z8_native_arena import arena_profile
 from z8_wlm_native_recipes import BITS,COMPONENTS
 from build_wlm_native_components import COMPONENT_VERSION
-from z8_wlm_registry import MOV_OWNER,PACKAGING,RANKS,SELECTORS,SHARED_LOCALE,SHARED_QUALITY,SHARED_VIDEO,manifest
+from z8_wlm_registry import MOV_OWNER,PACKAGING,RANKS,SELECTORS,SHARED_BUNDLE,SHARED_LOCALE,SHARED_QUALITY,SHARED_VIDEO,manifest
 from z8_wlm_v051_validation import budget
 from z8_wlm_v051_locale import EXPECTED_DEPENDENCIES, LANGUAGES, PRORES_SELECTION, TEXT_COUNT, reachable_ids
 from wlm_native import encode_component,decode_component,compose_components
@@ -56,11 +56,10 @@ def load_catalog(directory):
  return m,result,target,required
 
 
-def selected_inputs(blobs,mask,duplicates=True,*,dependencies=PACKAGING):
- # This models actual WLM ownership: each installed plugin contributes itself
- # and only its declared shared resources. Duplicate shared bytes are retained
- # as inputs so the cold composer's exact dedup path is exercised.
- rows=[]
+def selected_inputs(blobs,mask,duplicates=True,*,dependencies=PACKAGING,shared=SHARED_BUNDLE):
+ # Models actual card ownership: shared.wlm always contributes the shared
+ # library; each feature contributes itself plus its declared embeds.
+ rows=[blobs[n]for n in shared]
  for name in COMPONENTS:
   if mask&BITS[name]:rows.extend(blobs[n]for n in [name,*dependencies[name]])
  return rows if duplicates else list(dict.fromkeys(rows))
@@ -110,7 +109,9 @@ def package_catalog(catalog,output):
   package,report=compose_components(inputs,target=target,requires_id=required)
   decoded=decode(package);expected=[];entries=[]
   names=[n for n in COMPONENTS if mask&BITS[n]]
-  owners=set(names)
+  # The composed owner set is the shared bundle plus every selected feature
+  # and its declared embeds: exactly the components the input rows carry.
+  owners=set(SHARED_BUNDLE)|set(names)
   for n in names:owners.update(dependencies[n])
   for name in sorted(owners,key=lambda n:(source[n][0]['rank'],n)):
    candidates=[v for v in source[name][1]if mask&v['mask']==v['value']]
@@ -159,9 +160,14 @@ def package_catalog(catalog,output):
   filename=name+'.wnc';(output/filename).write_bytes(blob)
   info=source[name][0]
   components.append(dict(id=name,file=filename,bytes=len(blob),sha256=sha(blob),version=info['version'],selector_bit=info['selector_bit'],rank=info['rank'],variants=len(info['variants'])))
+ # The shared-set generation derives from this manifest's own shared component
+ # rows, so the record identifies the packaged bytes alone.
+ shared_hashes={row['id']:row['sha256']for row in components}
+ shared_set=dict(id='shared',components=list(SHARED_BUNDLE),
+  generation=sha(''.join(shared_hashes[name]for name in SHARED_BUNDLE).encode('ascii')))
  result=dict(schema='fenestra.wlm-native-encoded-components/v1',suite='v051',passed=True,target_main_sha256=target.hex(),requires_id=hex(required),
   source_catalog_sha256=sha((catalog/'catalog.json').read_bytes()),
-  components=components,plugin_dependencies=dependencies,selections=rows,
+  components=components,plugin_dependencies=dependencies,shared_set=shared_set,selections=rows,
   independent_update=dict(passed=True,fixture_only=True,changed_component='prores',old_sha256=original_hashes['prores'],new_sha256=sha(updated),other_eight_components_unchanged=True,composed_entries=[hex(e)for e in update_report['entries']],
    conflicting_shared_version_rejected=conflict_rejected,same_version_different_sha_rejected=same_version_rejected),
   qualification=dict(host_exact_composition=True,runtime_native_transaction=False,physical_camera=False))

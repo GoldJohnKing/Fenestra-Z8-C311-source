@@ -20,10 +20,11 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'host'))
 sys.dont_write_bytecode = True
 
-from package_wlm_native_components import package_catalog
+from package_wlm_native_components import package_catalog, selected_inputs
 from package_z8_wlm_plugins import build
 from wlm_native import compose_components
 from z8_native_profile import STOCK_SHA256
+from test_wlm_shared_baseline import SELECTION_SHA256
 
 TARGET = bytes.fromhex(STOCK_SHA256)
 REQUIRED = 7
@@ -49,6 +50,17 @@ def feature_blobs():
 
 def shared_blob():
     return component('shared.movie', 0, address=SHARED_SLOT, rank=100)
+
+
+def nine_component_blobs():
+    """Synthetic blobs for every component the packaging model addresses."""
+    blobs = feature_blobs()
+    blobs.update({
+        'shared.locale': component('shared.locale', 0, address=0x40930000, rank=90),
+        'shared.menu': component('shared.menu', 0, address=0x40980000, rank=0),
+        'shared.quality': component('shared.quality', 0, address=0x40a41000, rank=0),
+        'shared.movie': component('shared.movie', 0, address=SHARED_SLOT, rank=100)})
+    return blobs
 
 
 def write_components_manifest(directory, blobs, include_sites=True):
@@ -78,6 +90,34 @@ def write_frontends(directory):
         (target / (name + '.frontend')).write_bytes(data)
         rows.append(dict(id=name, file=name + '.frontend', bytes=len(data), sha256=sha(data)))
     (directory / 'artifact-catalog.json').write_text(json.dumps(dict(frontends=rows), indent=2) + '\n')
+
+
+class SelectedInputs(unittest.TestCase):
+    """The packaging model: the shared bundle always contributes first."""
+
+    def setUp(self):
+        self.blobs = nine_component_blobs()
+
+    def test_mask_1_is_the_shared_bundle_plus_framing(self):
+        rows = selected_inputs(self.blobs, 1)
+        self.assertEqual(rows, [self.blobs['shared.locale'], self.blobs['shared.menu'],
+                                self.blobs['shared.movie'], self.blobs['framing']])
+
+    def test_mask_31_carries_ten_rows_nine_unique(self):
+        rows = selected_inputs(self.blobs, 31)
+        self.assertEqual(rows, [self.blobs[name] for name in
+                                ('shared.locale', 'shared.menu', 'shared.movie', 'framing',
+                                 'prores', 'shared.quality', 'h265', 'shared.quality',
+                                 'log_colour', 'photo_tools')])
+        self.assertEqual(len(rows), 10)
+        # quality rides twice: prores and h265 each declare it as an embed.
+        self.assertEqual(rows.count(self.blobs['shared.quality']), 2)
+        deduplicated = selected_inputs(self.blobs, 31, duplicates=False)
+        self.assertEqual(deduplicated, [self.blobs[name] for name in
+                                        ('shared.locale', 'shared.menu', 'shared.movie',
+                                         'framing', 'prores', 'shared.quality', 'h265',
+                                         'log_colour', 'photo_tools')])
+        self.assertEqual(len(deduplicated), 9)
 
 
 class CatalogPackagingChain(unittest.TestCase):
@@ -134,6 +174,26 @@ class CatalogPackagingChain(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, r'audit'):
             package_catalog(drift, out)
         self.assertFalse(out.exists())
+
+    @unittest.skipUnless((ROOT / 'build/registry-final/catalog/catalog.json').exists(),
+                         'rebuilt registry catalog required')
+    def test_the_packaged_manifest_carries_the_shared_set(self):
+        # The generation derives from the packaged manifest's own shared
+        # component rows, and the 31 packaged plans stay byte-identical to
+        # the pinned release baseline: the pivot repacks, it never recomposes.
+        from z8_wlm_registry import SHARED_BUNDLE
+        (ROOT / 'build').mkdir(exist_ok=True)
+        holder = Path(tempfile.mkdtemp(prefix='chain-shared-set-', dir=ROOT / 'build'))
+        self.addCleanup(lambda: shutil.rmtree(holder, ignore_errors=True))
+        out = holder / 'out'
+        package_catalog(ROOT / 'build/registry-final/catalog', out)
+        doc = json.loads((out / 'manifest.json').read_text(encoding='utf-8'))
+        hashes = {row['id']: row['sha256'] for row in doc['components']}
+        generation = sha(''.join(hashes[name] for name in SHARED_BUNDLE).encode('ascii'))
+        self.assertEqual(doc['shared_set'], dict(id='shared', components=list(SHARED_BUNDLE),
+                                                 generation=generation))
+        self.assertEqual({row['mask']: row['sha256'] for row in doc['selections']},
+                         SELECTION_SHA256)
 
     @unittest.skipUnless((ROOT / 'build/registry-final/catalog/catalog.json').exists(),
                          'rebuilt registry catalog required')
@@ -208,6 +268,45 @@ class PluginPackagingChain(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, r'manifest\.json.*shared_sites'):
             build(stale / 'components', stale / 'frontends', out)
         self.assertFalse(out.exists())
+
+
+# Pre-shared-wlm packaging topology, frozen as a historical fact (the registry
+# values before the shared bundle pivot): every feature embedded all shared
+# components it needed inside its own wlm, and prores/h265 also embedded
+# shared.quality.  Kept verbatim so the equivalence proof below can replay the
+# old card ownership model against the current one.
+OLD_PACKAGING = {
+    'framing': ('shared.locale', 'shared.menu', 'shared.movie'),
+    'log_colour': ('shared.locale', 'shared.menu', 'shared.movie'),
+    'photo_tools': ('shared.locale', 'shared.menu', 'shared.movie'),
+    'prores': ('shared.locale', 'shared.menu', 'shared.quality', 'shared.movie'),
+    'h265': ('shared.locale', 'shared.menu', 'shared.quality', 'shared.movie')}
+
+
+class OldVsNewModelEquivalence(unittest.TestCase):
+    @unittest.skipUnless((ROOT / 'build/registry-final/components/manifest.json').exists(),
+                          'rebuilt components manifest required')
+    def test_both_packaging_models_compose_identical_plans(self):
+        # The pivot changes which card files contribute each component, never
+        # the composed plans: for every mask the old embedded model and the
+        # new bundle model compose byte-identical private plans, equal to the
+        # pinned release baseline.
+        directory = ROOT / 'build/registry-final/components'
+        doc = json.loads((directory / 'manifest.json').read_text(encoding='utf-8'))
+        blobs = {row['id']: (directory / row['file']).read_bytes()
+                 for row in doc['components']}
+        for row in doc['components']:
+            self.assertEqual(sha(blobs[row['id']]), row['sha256'])
+        target = bytes.fromhex(doc['target_main_sha256'])
+        required = int(doc['requires_id'], 0)
+        for mask in range(1, 32):
+            with self.subTest(mask=mask):
+                old_rows = selected_inputs(blobs, mask, dependencies=OLD_PACKAGING, shared=())
+                new_rows = selected_inputs(blobs, mask)
+                old_plan, _ = compose_components(old_rows, target=target, requires_id=required)
+                new_plan, _ = compose_components(new_rows, target=target, requires_id=required)
+                self.assertEqual(sha(old_plan), sha(new_plan))
+                self.assertEqual(sha(new_plan), SELECTION_SHA256[mask])
 
 
 if __name__ == '__main__':
