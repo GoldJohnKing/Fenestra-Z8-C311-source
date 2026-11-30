@@ -1,6 +1,6 @@
-# 复建 2026-11-26 插件整合包
+# 复建插件整合包（shared.wlm 形态）
 
-使用本仓库源码、Python 3.11+ 和 Linux x64 LLVM 19.1.5（官方 [LLVM 19.1.5](https://github.com/llvm/llvm-project/releases/tag/llvmorg-19.1.5) 发布包 `LLVM-19.1.5-Linux-X64.tar.xz`；其 `ld.lld` 依赖系统 libxml2）。先安装依赖再构建：
+使用本仓库源码、Python 3.11+ 和 Linux x64 LLVM 19.1.5（官方 [LLVM 19.1.5](https://github.com/llvm/llvm-project/releases/tag/llvmorg-19.1.5) 发布包 `LLVM-19.1.5-Linux-X64.tar.xz`；其 `ld.lld` 依赖系统 libxml2）。构建产出 9 文件卡集：`shared.wlm` 依赖库、五个功能 WLM 和三个独立插件。先安装依赖再构建：
 
 ```sh
 python3 -m pip install -r requirements-z8.txt
@@ -26,7 +26,7 @@ llvm=/path/to/LLVM-19.1.5-Linux-X64/bin
 foundation=inputs/cold-retry3-main.bin
 stock=inputs/z8-c311-main.bin
 photo=inputs/r10-c1/photo_tools.wlm
-work=build/current-wlm
+work=build/shared-wlm-chain
 export FENESTRA_V051_CLANG=$llvm/clang
 
 python3 -B scripts/prepare_z8_feature_toolkit.py inputs/NikonFirmwarePatch-v0.5.1-toolkit.zip
@@ -39,17 +39,20 @@ python3 -B nativepacks/wlm_controls/build.py --component locale --llvm $llvm --o
 python3 -B host/build_wlm_native_components.py --stock $stock --foundation $foundation --photo $photo --controls "$work/controls" --out "$work/catalog" --no-coalesce-records --peer-wlms "$work/cube/cube_lut.wlm" "$work/portrait/portrait_video.wlm" "$work/wav/card_wav.wlm"
 python3 -B host/package_wlm_native_components.py --catalog "$work/catalog" --out "$work/components"
 
-ids='framing prores h265 log_colour photo_tools'
+ids='shared framing prores h265 log_colour photo_tools'
 for id in $ids; do
     src=examples/$id/module.c
     [ $id = photo_tools ] && src=modules/photo_tools/r10/module.c
-    python3 -B host/build_sdk_module.py $src --id $id --required 0x3f0000 --target z8-c311 --optimize s --llvm-bin $llvm --output-dir "$work/frontend-set/frontends/$id" > /dev/null
+    [ $id = shared ] && src=modules/shared/module.c
+    req=0x3f0000
+    [ $id = shared ] && req=0
+    python3 -B host/build_sdk_module.py $src --id $id --required $req --target z8-c311 --optimize s --llvm-bin $llvm --output-dir "$work/frontend-set/frontends/$id" > /dev/null
 done
 python3 -B - "$work" <<'EOF'
 import json, sys
 from pathlib import Path
 work = Path(sys.argv[1])
-ids = ['framing', 'prores', 'h265', 'log_colour', 'photo_tools']
+ids = ['shared', 'framing', 'prores', 'h265', 'log_colour', 'photo_tools']
 fronts = [json.loads((work / 'frontend-set/frontends' / i / 'module.json').read_text())['modules'][0] for i in ids]
 (work / 'frontend-set/artifact-catalog.json').write_text(json.dumps({'frontends': fronts}, indent=2) + '\n')
 EOF
@@ -63,8 +66,21 @@ cp "$work/cube/cube_lut.wlm" "$work/portrait/portrait_video.wlm" "$work/final/FE
 (cd "$work/final/FENESTRA" && sha256sum *.wlm)
 ```
 
+构建后复验组合等价：编译 C 组合器驱动，再把整组卡集交给验证器。验证器只读其中的六件（`shared.wlm` 加五个功能 WLM），三个独立插件不参与。`--output` 指向新目录，已存在会被拒绝：
+
+```sh
+clang -std=c11 -O1 -Wall -Wextra -Werror -Wconversion -Wshadow \
+  -Wno-misleading-indentation -I include \
+  tests/test_wlm_native_driver.c src/wlm_native.c src/memory.c src/sha256.c \
+  -o build/wlm-native-driver
+python3 -B host/verify_wlm_native.py \
+  --plugins "$work/final/FENESTRA" --driver build/wlm-native-driver --output "$work/verify"
+```
+
+正常输出 `{"passed": true, "cases": 31, "peak": 4697748}`：31 种功能组合的私有计划在生产 C 组合器与 Python 参考实现之间逐字节一致。
+
 构建出的 `catalog/catalog.json` 顶层带 `shared_sites` 段，记录共享点位登记与审计结果，可用 `host/verify_shared_sites.py` 独立复验。
 
 `build_wlm_native_components.py` 还会强制核对 peer 清单：`--peer-wlms` 传入的每个 WLM 的插件名集合和记录覆盖区间，必须与 `host/data/peer-destinations-v051.json` 完全一致，否则构建失败。更新独立插件后，对同一命令加 `--update-peer-manifest` 重跑一次，构建器会用传入的 peer 重写该清单；把重写后的清单与插件改动放进同一提交。清单比较的是覆盖区间（相邻与重叠记录合并后的字节范围），它对编译宿主和发布前的记录重打包都稳定；发布件的整文件身份仍以 `SHA256SUMS.txt` 为准。
 
-对照发布 ZIP 内的 `SHA256SUMS.txt` 校验 8 个输出：全部原生组件与发布逐字节一致；每个 WLM 的 frontend 内嵌 ELF 头的 `e_shoff`（节头表起点）字段随编译宿主平台而不同（Linux 19.1.5 为 `0x1d60`，发布工件为 `0x1ca8`），机器码逐字节一致，装载器不校验该字段。逐字节复现发布工件需 Windows x64 LLVM 19.1.5。整组发布使用上述打包后的记录合并步骤。查看[功能和安装说明](releases/wlm-current-20261126.md)。
+本链与 2026-11-26 发布件的等价关系：9 个组件 `.wnc` 字节不变（catalog 胶囊零变化，见 `tests/test_wlm_shared_baseline.py` 的固定基线）；31 种功能组合的私有计划逐字节一致——发布件把共享组件内嵌在五个功能 WLM 里，本链把 `shared.locale`、`shared.menu`、`shared.movie` 移入 `shared.wlm`，`shared.quality` 仍内嵌于 `prores` 与 `h265`，每个掩码的组合输入相同；三个独立插件复用同一构建与重打包产物，与发布链对应文件逐字节一致。每个 WLM 内嵌 frontend 的 ELF 头 `e_shoff`（节头表起点）字段随编译宿主平台而不同（Linux 19.1.5 为 `0x1d60`，发布工件为 `0x1ca8`，以 framing 为例），包头正文摘要随之不同，机器码逐字节一致，装载器不校验该字段。逐字节复现发布工件需 Windows x64 LLVM 19.1.5。整组发布使用上述打包后的记录合并步骤。查看[功能和安装说明草稿](releases/wlm-shared-release-notes.md)。

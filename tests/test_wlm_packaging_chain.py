@@ -33,7 +33,7 @@ from wlm_bundle import decode_bundle, encode_bundle
 from wlm_native import compose_components
 from z8_native_profile import STOCK_SHA256
 from z8_wlm_registry import SHARED_BUNDLE
-from test_wlm_shared_baseline import SELECTION_SHA256
+from test_wlm_shared_baseline import REPACKED_SHA256, SELECTION_SHA256
 from toolchain import host_compiler
 from verify_wlm_native import verify
 
@@ -420,11 +420,15 @@ class VerifyWlmNativePlugins(unittest.TestCase):
     @unittest.skipUnless((ROOT / 'build/shared-wlm-chain/final/FENESTRA/shared.wlm').exists(),
                          'packed six-file set required')
     def test_the_packed_release_set_composes_the_pinned_baseline(self):
+        # The final directory is the published form: record coalescing has
+        # merged capsule records, so the digests to pin are the repacked
+        # baseline (the 2026-11-26 release files), not the pre-repack
+        # packaging invariant SELECTION_SHA256 covers.
         out = self._new_output()
         report = verify(ROOT / 'build/shared-wlm-chain/final/FENESTRA', self.exe, out)
         self.assertTrue(report['passed'])
         self.assertEqual({row['mask']: row['sha256'] for row in report['cases']},
-                         SELECTION_SHA256)
+                         REPACKED_SHA256)
 
 
 # Pre-shared-wlm packaging topology, frozen as a historical fact (the registry

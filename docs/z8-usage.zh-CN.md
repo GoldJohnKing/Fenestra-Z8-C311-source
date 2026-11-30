@@ -1,6 +1,6 @@
 # Fenestra Z8 C3.11 使用手册
 
-这份手册对应 `wlm-2026.11.26-current` 整合包的 8 个 WLM。相机需为 Nikon Z 8，配套底座为 **`cold-retry3`**。可下载整合包 ZIP 和预编译差分补丁，底座文件在本地生成。Fenestra 仍处于实验阶段，WonderLantern/Fenestra 已提示潜在变砖风险。[插件整合包](https://github.com/PIPA12344/Fenestra-Z8-C311-source/releases/tag/wlm-2026.11.26-current) · [Fenestra 项目说明](https://github.com/WonderLantern/Fenestra)
+这份手册对应插件整合包的 9 个 WLM：`shared.wlm` 依赖库、五个功能插件和三个独立插件。相机需为 Nikon Z 8，配套底座为 **`cold-retry3`**。可下载整合包 ZIP 和预编译差分补丁，底座文件在本地生成。Fenestra 仍处于实验阶段，WonderLantern/Fenestra 已提示潜在变砖风险。[插件整合包](https://github.com/PIPA12344/Fenestra-Z8-C311-source/releases/tag/wlm-2026.11.26-current) · [Fenestra 项目说明](https://github.com/WonderLantern/Fenestra)
 
 ## 准备底座
 
@@ -59,7 +59,7 @@ Get-FileHash -Algorithm SHA256 -LiteralPath build/cold-retry3/Z_8_0311.bin
 
 ## 安装插件
 
-1. 从 [2026-11-26 插件整合包](https://github.com/PIPA12344/Fenestra-Z8-C311-source/releases/tag/wlm-2026.11.26-current) 下载 ZIP，解压后用其中的 `SHA256SUMS.txt` 核对文件。把要用的 `.wlm` 按原名复制到启动卡根目录的 `FENESTRA/`。`framing`、`prores`、`h265`、`log_colour`、`photo_tools` 共用同一批组件，这五个成员须来自同一整合包，并在同一次冷启动前一起放入。有意禁用某个插件时，保留它的 `.wlm.disabled` 后缀，同一插件只留一个副本。
+1. 从 [2026-11-26 插件整合包](https://github.com/PIPA12344/Fenestra-Z8-C311-source/releases/tag/wlm-2026.11.26-current) 下载 ZIP，解压后用其中的 `SHA256SUMS.txt` 核对文件。把要用的 `.wlm` 按原名复制到启动卡根目录的 `FENESTRA/`。`shared.wlm` 是依赖库，须与至少一个功能插件同装，单独放入会使组合失败并连带三个独立插件。`shared` 与 `framing`、`prores`、`h265`、`log_colour`、`photo_tools` 共用同一批组件，这六个成员须来自同一整合包，并在同一次冷启动前一起放入。有意禁用某个插件时，保留它的 `.wlm.disabled` 后缀，同一插件只留一个副本。
 2. 正常关机并等卡访问灯熄灭，再复制文件。两个卡槽都有 `FENESTRA/` 目录时，底座优先选 CFexpress/XQD 卡槽 A。只用 SD 时，在卡槽 B 的卡上建目录。
 3. 换好卡后做一次完整冷启动。关机、等访问灯熄灭、断开 USB，再取下电池片刻，装回后开机。普通的快速关开可能恢复原来的内存状态，冷启动才会重新读取卡上的插件。
 4. 在扳手设定菜单打开 **Fenestra**。`Status` 显示 `Ready` 时可按 `Activate`，变成 `Active` 后，从设定菜单并列的 **Z8Mouldes** 打开插件页。希望启动后自动激活时，在 Fenestra 里把 `Auto activate` 设为 `On`。
@@ -69,6 +69,7 @@ Get-FileHash -Algorithm SHA256 -LiteralPath build/cold-retry3/Z_8_0311.bin
 ```text
 存储卡根目录/
 ├─ FENESTRA/
+│  ├─ shared.wlm
 │  ├─ framing.wlm
 │  ├─ card_wav.wlm
 │  ├─ Portrait.cube
@@ -87,12 +88,15 @@ Get-FileHash -Algorithm SHA256 -LiteralPath build/cold-retry3/Z_8_0311.bin
 
 - 更新时用同名新文件替换旧文件，再完整冷启动。备份放在 `FENESTRA/` 外。每个 ID 只保留一个版本，`prores.wlm` 和 `prores.wlm.disabled` 也只留其一。停用或移除 `photo_tools.wlm` 前，先把原厂照片菜单的图像区域切回 FX。
 - 在 **Fenestra → Modules** 关闭插件，或在关机后用读卡器把扩展名改为 `.wlm.disabled`。要移除则把该文件移出目录。冷启动后按卡上的新状态装载。
+- 五个功能插件全部停用或移除时，把 `shared.wlm` 一并停用或移除。只停功能而留 `shared.wlm` 在卡上，组合会失败，`card_wav`、`portrait_video`、`cube_lut` 三个独立插件也会一并失效。
+- 有功能插件在场时，不要单独停用或移除 `shared.wlm`。此时组合不报错，功能记录照常应用，但共享的菜单、语言和 MOV 站点补丁缺席，界面表现为功能残缺而非干净失败，这是已接受的限制。详见[发布说明](releases/wlm-shared-release-notes.md)。
 - 录像、合并和写卡结束后再关机、换卡或修改插件。切换视频档位也应在停止录制后进行。
 
 ## 插件怎么用
 
 | 插件 | 功能与使用说明 |
 | --- | --- |
+| `shared.wlm` | 依赖库，非功能插件 · 为五个功能插件携带共享的原生组件，须与至少一个功能插件同装，[安装与停用规则](releases/wlm-shared-release-notes.md) |
 | `framing.wlm` | [画幅与 N-RAW](plugins/framing.md) · N-RAW 3:2 开放画幅、N-RAW 品质与变形镜头还原 |
 | `prores.wlm` | [ProRes 品质](plugins/prores.md) · ProRes 422 的 HQ、标准、LT 和 Proxy |
 | `h265.wlm` | [H.265 码率](plugins/h265.md) · 选择五档目标码率 |

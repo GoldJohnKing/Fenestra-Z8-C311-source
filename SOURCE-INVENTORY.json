@@ -53,8 +53,8 @@
     },
     {
       "path": "Z8-PORT-INVENTORY.json",
-      "bytes": 56819,
-      "sha256": "761de8671e2c6d8155f6eeda67eeb0b0512737d4e029e0263f9e4c1de36be1cc"
+      "bytes": 56936,
+      "sha256": "85fd3d285ddfb70fa3a7cff249145facb36a462505e8d31dac429374612fc61c"
     },
     {
       "path": "docs/api-reference.md",
@@ -147,24 +147,29 @@
       "sha256": "b548f41fb82cff977fc54d50d13d84d315957307e1bfa48683ef35ad47a466aa"
     },
     {
+      "path": "docs/releases/wlm-shared-release-notes.md",
+      "bytes": 4650,
+      "sha256": "da432329e86f9430add9ee72349582555d5b02b265f54f0c5ca1ef9a40e6b3b2"
+    },
+    {
       "path": "docs/repacker.md",
       "bytes": 5896,
       "sha256": "2e0152ef4e8773f59f9818b4a5310f8979db5b1952ada09805a7622f811d0388"
     },
     {
       "path": "docs/validation.md",
-      "bytes": 9631,
-      "sha256": "509269d3ed345699d2005c81c502a0a2946584b2e155917c2c85983e8af838be"
+      "bytes": 10034,
+      "sha256": "7c4f0769e496cfd7a0f2a42aac3f230d9d957190097bb077ffdc482131793b6d"
     },
     {
       "path": "docs/wlm-current-build.zh-CN.md",
-      "bytes": 5757,
-      "sha256": "5b6fd257a57327af7c0e309d9f624fef748ee14c3a5c43110428c07c9b8b3705"
+      "bytes": 7255,
+      "sha256": "40f6fa6c14373d44dc68c4895163834667ec6e9fc7623a002d146ee3abdc0500"
     },
     {
       "path": "docs/z8-build.zh-CN.md",
-      "bytes": 4395,
-      "sha256": "a38bf595cf6d6aea15ec870235b3e7ecc9500004d00089d4026fdf510e0c58b2"
+      "bytes": 4412,
+      "sha256": "f7a8caf47f228e33d69ab94952e7063fa5c756e6f81a0a9ad01cf655af60c546"
     },
     {
       "path": "docs/z8-sdk.md",
@@ -173,8 +178,8 @@
     },
     {
       "path": "docs/z8-usage.zh-CN.md",
-      "bytes": 11590,
-      "sha256": "822f9a14925838cb75faa7c55625ed3b3616ff25e1f2f41fff9b3dcc1b2f9d9b"
+      "bytes": 12551,
+      "sha256": "f74cb114a25eaaab4c66c908cb7db0e6c7661161273ad17aac008d67a1cf5176"
     },
     {
       "path": "emulation/z8_core.ld",
@@ -2393,13 +2398,13 @@
     },
     {
       "path": "tests/test_wlm_packaging_chain.py",
-      "bytes": 25465,
-      "sha256": "9b1122e44a2e21decd8e1c52135d206d09c181b848c049d8efeb45ab259ccf87"
+      "bytes": 25754,
+      "sha256": "a6d4abfb47baf35b50d041cc704ed4abdc846d7170ba5ffc3fdc40db242d61c8"
     },
     {
       "path": "tests/test_wlm_shared_baseline.py",
-      "bytes": 5219,
-      "sha256": "e798178b9bd74ea0e56a04d6151d35cdd4a50271cd4111315966efa9d03c99c3"
+      "bytes": 8375,
+      "sha256": "c6622198f5f723781fb6e0baccb2daa623b4011ac4a04a63bd7bfa42c0b92623"
     },
     {
       "path": "tests/test_wlm_subset_semantics.py",

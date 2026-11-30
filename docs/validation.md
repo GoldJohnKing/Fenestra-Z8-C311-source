@@ -56,10 +56,14 @@ FX_Z8_PHOTO_MENU_BUILD=build/cube-lut python -B -m pytest tests/test_cube_lut_me
 ## WLM C-composer equivalence
 
 `host/verify_wlm_native.py` compares the production C composer with the host
-reference for all 31 selections, using a real components directory instead of
-synthetic data. Run it after a full WLM build. Compile the driver first, then
-run the verifier. The verifier refuses an existing --output directory, so
-use a fresh directory for every run:
+reference for all 31 selections, using the packed card set instead of
+synthetic data. The `--plugins` directory must hold `shared.wlm` plus the five
+feature WLMs of a full WLM build. The verifier ignores the other files in that
+directory. It decodes the six bundles, caches the component bytes, and feeds
+the same bytes to the C driver and the Python reference. Run it after a full
+WLM build. Compile the driver first, then run the verifier. The verifier
+refuses an existing --output directory, so use a fresh directory for every
+run:
 
 ```sh
 clang -std=c11 -O1 -Wall -Wextra -Werror -Wconversion -Wshadow \
@@ -67,9 +71,12 @@ clang -std=c11 -O1 -Wall -Wextra -Werror -Wconversion -Wshadow \
   tests/test_wlm_native_driver.c src/wlm_native.c src/memory.c src/sha256.c \
   -o build/wlm-native-driver
 .venv/bin/python -B host/verify_wlm_native.py \
-  --components build/current-wlm/components \
-  --driver build/wlm-native-driver --output build/verify-wlm-native
+  --plugins build/shared-wlm-chain/final/FENESTRA \
+  --driver build/wlm-native-driver --output build/shared-wlm-chain/verify
 ```
+
+The report pins the input set with `plugins_sha256`. That key is the digest of
+the six packed WLM files in packing order.
 
 ## Core builds
 

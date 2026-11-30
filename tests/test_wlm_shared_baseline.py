@@ -8,6 +8,11 @@ byte-identical: every per-mask private plan digest and every component
 .wnc digest must match these literals exactly.  The rebuild comparison
 in the shared bundle work imports SELECTION_SHA256 and COMPONENT_SHA256
 from here, so the pin has a single maintained copy.
+The baseline is two-tier: SELECTION_SHA256 pins the pre-repack
+packaging invariant (the compositions of the components manifest, which
+the packager itself enforces), while REPACKED_SHA256 pins the published
+form (the compositions of the 2026-11-26 release files after record
+coalescing, the letter of design Goal 2).
 """
 import json
 import sys
@@ -65,6 +70,45 @@ COMPONENT_SHA256 = {
     'shared.movie': '4256ef1aae262fd66ba62c25e80c8da2c44f1a38564c875a75d36c662a9c9165'
 }
 
+# The published form: per-mask private plan digests composed from the
+# 2026-11-26 release files (build/current-wlm/final/FENESTRA) after record
+# coalescing.  Record merging changes the capsule record tables, so these
+# digests differ from SELECTION_SHA256 by design; the repacked card set of
+# the shared bundle must match these literals exactly.
+REPACKED_SHA256 = {
+    1: 'b9cf03184250553d2179702ddd448ebc33176d430c14d17313a71e9bf0ed47f1',
+    2: '8d5fa6262d16a1b4bc059410787ae3aee055c767d00099d84bbf8d98915fe18c',
+    3: '1b7eb86d5699075d8c6b42c2b6ce09769d78851fcaee4055a391913bf7085d4b',
+    4: '915dc90c79461aea8b1ed7e6f6bd32ea27ae1c6bfd7e37880c2c468dc3a6e512',
+    5: '03d9a17184036ccd7015ca26263a21b764ce71785bc9ae78cf907988619f478e',
+    6: '7467334f17cc0fc06a1cff04b1a06476eeb5b9022d394888a47f3a38a114f8b9',
+    7: '8fd49a42ba6ead6eb4409a03f88a8619602af919cfd7342d85f20f757c2cc43c',
+    8: 'bf793682178f6431553115e3f945a3c27790c95aad9b94450fce01b8f392e824',
+    9: '7ee4939c10af48dbb91ed6d335727248636caa8a40eb91525f42de293cc39ed2',
+    10: '532fbec6a588afd146bde51b064db3597af8ac00b2fd60762c17e3f4d34f19aa',
+    11: '1c61825abc3c35a43b42697a0559b9c4f43a9d0a63be412303790921cacb11cf',
+    12: '2213aa92934ea519af6bfe93508144f4081218b898e69246b655cb70755556f8',
+    13: '105af983b72f52a1dcee2a8d80daa1a45318925d08069f118b543887c6764632',
+    14: 'edaeaabe37fb09fcdbe004427e96a067666f83d3664e27b4ef8ca97d39140ca2',
+    15: '6b4ac3238d4d81c2e9cc1ca82afcdc6eddda63e806e71bf999d68336c8c4d24d',
+    16: '6760a3224f14c2c3f31d48307564d1375c66a8de3424d6d0afff28e0cd4d8956',
+    17: 'a9e31b4cb8533494b07563469529f3412dcfb2dd8e509637868542e475950bf1',
+    18: '168c9db4fd5a0a7ec4140516a39ccd2f2ab4fa37f6b7f68c3c58400f1f608849',
+    19: 'ff932116eaada1a4cd6a724e503815df3eeec4cf9d78f19a283f65b04c69bd40',
+    20: 'eba1b24a32383ae682089db629330155375a1578a3d891591eee4a6d1f9e418d',
+    21: '642d0036042fe9b6affdd4e0416bbf9636306a804397a1edb1836e115dd3a5c1',
+    22: '01676c902f534f33dea2de505868c216390b9f2d6422d13f4e51e023014b52ca',
+    23: 'aac0548f31ee824ed1205b675784459b9491f61d85d09912600aa1647d93cdeb',
+    24: 'e138b44ba4809a8b49e4aa00355fe128f2d627eccd27c164c08c051fb4711fb8',
+    25: '32a16ddc8a536f86fbf1180c108226076cec35e9fa0c1972fdf6431ba1bbf733',
+    26: 'a0875ff0ab82c4efff2fd98c3cd6460baa9aca659e27c0fa84606be88c2f6fa5',
+    27: '4af087fe8f47a7865c504c2f18c1fdde1ca488801c52600232b1915a72f17fb8',
+    28: '8b3992e58a69db650c0bfc3a5c68aabee5b21b0d784759f0ee4c3d712190cbf6',
+    29: 'e5e295d1079522eda7fc894ee473c2d91c39cc57ea326b2c94b069106734b180',
+    30: '6843861e57c1d3da637e0c530f5b5a23a3af3d636ce016536f3530fddfc70de7',
+    31: '7b1337176800e5c29779f7ff49e867d17d6d98b15ebb1e58314b72f2c2dd8d2c'
+}
+
 
 class ReleaseBaseline(unittest.TestCase):
     maxDiff = None
@@ -75,6 +119,8 @@ class ReleaseBaseline(unittest.TestCase):
         # so a truncated edit cannot pass silently.
         self.assertEqual(len(SELECTION_SHA256), 31)
         self.assertEqual(sorted(SELECTION_SHA256), list(range(1, 32)))
+        self.assertEqual(len(REPACKED_SHA256), 31)
+        self.assertEqual(sorted(REPACKED_SHA256), list(range(1, 32)))
         self.assertEqual(len(COMPONENT_SHA256), 9)
 
     @unittest.skipUnless(MANIFEST.exists(), 'rebuilt components manifest required')
