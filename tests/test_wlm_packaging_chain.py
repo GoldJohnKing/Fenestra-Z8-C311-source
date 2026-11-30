@@ -3,9 +3,12 @@
 package_wlm_native_components must refuse a catalog whose catalog.json
 carries no embedded shared_sites record, and package_z8_wlm_plugins must
 project its summary from the components manifest.json it actually reads,
-never from the live registry module.  The packaged components manifest
-must also be directory-independent: provenance is the catalog digest,
-never a path into the build tree.  No device or native invocation.
+never from the live registry module.  The packager must emit the shared
+bundle alongside the five feature WLMs, and every 31-mask recomposition
+must read shared.wlm plus the chosen feature files.  The packaged
+components manifest must also be directory-independent: provenance is
+the catalog digest, never a path into the build tree.  No device or
+native invocation.
 """
 import hashlib
 import json
@@ -22,13 +25,19 @@ sys.dont_write_bytecode = True
 
 from package_wlm_native_components import package_catalog, selected_inputs
 from package_z8_wlm_plugins import build
+from wlm_bundle import decode_bundle
 from wlm_native import compose_components
 from z8_native_profile import STOCK_SHA256
+from z8_wlm_registry import SHARED_BUNDLE
 from test_wlm_shared_baseline import SELECTION_SHA256
 
 TARGET = bytes.fromhex(STOCK_SHA256)
 REQUIRED = 7
 NAMES = ('framing', 'prores', 'h265', 'log_colour', 'photo_tools')
+# The post-pivot manifest topology: features embed nothing but their declared
+# quality dependency; the shared bundle carries the other shared components.
+PLUGIN_DEPENDENCIES = dict(framing=[], prores=['shared.quality'], h265=['shared.quality'],
+                           log_colour=[], photo_tools=[])
 FEATURE_SLOTS = dict(framing=0x40910000, prores=0x408e0000, h265=0x408f0000,
                      log_colour=0x40900000, photo_tools=0x40920000)
 SHARED_SLOT = 0x408d0000
@@ -48,10 +57,6 @@ def feature_blobs():
             for index, name in enumerate(NAMES)}
 
 
-def shared_blob():
-    return component('shared.movie', 0, address=SHARED_SLOT, rank=100)
-
-
 def nine_component_blobs():
     """Synthetic blobs for every component the packaging model addresses."""
     blobs = feature_blobs()
@@ -64,17 +69,22 @@ def nine_component_blobs():
 
 
 def write_components_manifest(directory, blobs, include_sites=True):
+    ids = (*NAMES, 'shared.locale', 'shared.menu', 'shared.quality', 'shared.movie')
     rows = [dict(id=name, file=name + '.wnc', bytes=len(blobs[name]), sha256=sha(blobs[name]))
-            for name in (*NAMES, 'shared.movie')]
+            for name in ids]
     selections = []
     for mask in range(1, 32):
         chosen = [name for index, name in enumerate(NAMES) if mask & (1 << index)]
-        native = [blob for name in chosen for blob in (blobs[name], blobs['shared.movie'])]
+        # The card input set: the shared bundle first, then every chosen
+        # feature with its own declared embeds.
+        native = [blobs[name] for name in SHARED_BUNDLE]
+        for name in chosen:
+            native.extend(blobs[embed] for embed in [name, *PLUGIN_DEPENDENCIES[name]])
         private, _ = compose_components(native, target=TARGET, requires_id=REQUIRED)
         selections.append(dict(mask=mask, sha256=sha(private)))
     doc = dict(schema='fenestra.wlm-native-encoded-components/v1', suite='v051',
                target_main_sha256=TARGET.hex(), requires_id=hex(REQUIRED),
-               components=rows, plugin_dependencies={name: ['shared.movie'] for name in NAMES},
+               components=rows, plugin_dependencies=dict(PLUGIN_DEPENDENCIES),
                selections=selections)
     if include_sites:
         doc['shared_sites'] = dict(SENTINEL_SITES)
@@ -83,8 +93,8 @@ def write_components_manifest(directory, blobs, include_sites=True):
 
 def write_frontends(directory):
     rows = []
-    for name in NAMES:
-        data = frontend()
+    for index, name in enumerate(('shared', *NAMES)):
+        data = frontend(extra=index)
         target = directory / 'frontends' / name
         target.mkdir(parents=True)
         (target / (name + '.frontend')).write_bytes(data)
@@ -225,7 +235,7 @@ class PluginPackagingChain(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.inputs = Path(tempfile.mkdtemp(prefix='chain-inputs-'))
-        blobs = {**feature_blobs(), 'shared.movie': shared_blob()}
+        blobs = nine_component_blobs()
         components = cls.inputs / 'components'
         components.mkdir()
         for name, blob in blobs.items():
@@ -254,7 +264,7 @@ class PluginPackagingChain(unittest.TestCase):
         self.assertEqual(report['shared_sites'], SENTINEL_SITES)
         written = json.loads((out / 'plugins.json').read_text(encoding='utf-8'))
         self.assertEqual(written['shared_sites'], SENTINEL_SITES)
-        self.assertEqual(len(report['plugins']), len(NAMES))
+        self.assertEqual([row['id'] for row in report['plugins']], ['shared', *NAMES])
 
     def test_a_manifest_without_shared_sites_is_refused(self):
         stale = Path(tempfile.mkdtemp(prefix='chain-stale-'))
@@ -268,6 +278,57 @@ class PluginPackagingChain(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, r'manifest\.json.*shared_sites'):
             build(stale / 'components', stale / 'frontends', out)
         self.assertFalse(out.exists())
+
+    def test_build_emits_the_shared_bundle_plus_five_feature_wlms(self):
+        out = self._new_output()
+        report = build(self.components, self.frontends, out)
+        card = out / 'FENESTRA'
+        self.assertEqual(sorted(path.name for path in card.iterdir()),
+                         sorted(name + '.wlm' for name in ('shared', *NAMES)))
+        shared = decode_bundle((card / 'shared.wlm').read_bytes(),
+                               module_id='shared', target=TARGET)
+        self.assertEqual(shared['module_id'], 'shared')
+        self.assertEqual([row['id'] for row in shared['components']], list(SHARED_BUNDLE))
+        self.assertEqual(shared['frontend'],
+                         (self.frontends / 'frontends' / 'shared' / 'shared.frontend').read_bytes())
+        embeds = dict(framing=['framing'], prores=['prores', 'shared.quality'],
+                      h265=['h265', 'shared.quality'], log_colour=['log_colour'],
+                      photo_tools=['photo_tools'])
+        for name in NAMES:
+            with self.subTest(name=name):
+                decoded = decode_bundle((card / (name + '.wlm')).read_bytes(),
+                                        module_id=name, target=TARGET)
+                self.assertEqual([row['id'] for row in decoded['components']], embeds[name])
+                self.assertEqual(decoded['frontend'],
+                                 (self.frontends / 'frontends' / name / (name + '.frontend')).read_bytes())
+        rows = {row['id']: row for row in report['plugins']}
+        self.assertEqual(sorted(rows), sorted(('shared', *NAMES)))
+        self.assertEqual(rows['shared']['file'], 'shared.wlm')
+        self.assertEqual(rows['shared']['frontend_sha256'], shared['frontend_sha256'])
+        manifest = json.loads((self.components / 'manifest.json').read_text(encoding='utf-8'))
+        component_rows = {row['id']: row for row in manifest['components']}
+        self.assertEqual([component['id'] for component in rows['shared']['components']],
+                         list(SHARED_BUNDLE))
+        self.assertEqual([component['sha256'] for component in rows['shared']['components']],
+                         [component_rows[name]['sha256'] for name in SHARED_BUNDLE])
+
+    def test_recomposition_reads_shared_plus_the_chosen_features(self):
+        out = self._new_output()
+        report = build(self.components, self.frontends, out)
+        card = out / 'FENESTRA'
+        manifest = json.loads((self.components / 'manifest.json').read_text(encoding='utf-8'))
+        expected = {row['mask']: row['sha256'] for row in manifest['selections']}
+        rows = {row['mask']: row for row in report['selections']}
+        for mask in range(1, 32):
+            with self.subTest(mask=mask):
+                chosen = [name for index, name in enumerate(NAMES) if mask & (1 << index)]
+                native = [row['data'] for name in ('shared', *chosen)
+                          for row in decode_bundle((card / (name + '.wlm')).read_bytes(),
+                                                   module_id=name, target=TARGET)['components']]
+                private, _ = compose_components(native, target=TARGET, requires_id=REQUIRED)
+                self.assertEqual(sha(private), expected[mask])
+                self.assertEqual(rows[mask]['plugin_ids'], ['shared', *chosen])
+                self.assertEqual(rows[mask]['private_plan_sha256'], expected[mask])
 
 
 # Pre-shared-wlm packaging topology, frozen as a historical fact (the registry
