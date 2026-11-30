@@ -35,7 +35,7 @@
 
 ## 验证
 
-六件重打包后的组合结果与 2026-11-26 发布件在全部 31 种功能组合上逐字节一致：9 个组件字节不变，`shared.locale`、`shared.menu`、`shared.movie` 从五个功能 WLM 移入 `shared.wlm`，`shared.quality` 仍内嵌于 `prores.wlm` 与 `h265.wlm`。组合计划经生产 C 组合器与 Python 参考实现双重核对。发布前整组还须通过 z8-qemu 离线冷启动扫描与拍摄就绪冒烟。卡上五家族的共享组件副本从 17 份降到 6 份。
+六件重打包后的组合结果与 2026-11-26 发布件在全部 31 种功能组合上逐字节一致：9 个组件字节不变，`shared.locale`、`shared.menu`、`shared.movie` 从五个功能 WLM 移入 `shared.wlm`，`shared.quality` 仍内嵌于 `prores.wlm` 与 `h265.wlm`。组合计划经生产 C 组合器与 Python 参考实现双重核对。发布前整组还须通过 z8-qemu 离线冷启动扫描与拍摄就绪冒烟。卡上五家族的共享组件副本从 17 份降到 5 份。
 
 前端内嵌 ELF 头的 `e_shoff`（节头表起点）字段随编译宿主平台而不同（Linux 19.1.5 与 Windows 发布工件相差 1 至 2 字节，如 framing 为 `0x1d60` 对 `0x1ca8`），包头正文摘要随之不同，机器码逐字节一致，装载器不校验该字段。逐字节复现发布工件需 Windows x64 LLVM 19.1.5。
 
