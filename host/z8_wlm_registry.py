@@ -9,9 +9,10 @@ DEPENDENCIES maps each owner to its exact upstream dependency; log_colour
 has none.  The shared sites below are this repository's arbitration
 decisions (movie hook delegation, route trampolines, anamorphic
 refinements, quality owner routing), not upstream-internal layering.
-ROUTE_PURPOSE_PREFIX reproduces the recipe composer's route purpose text
-and BRIDGE_EXPORT_NAMES the bridge export contract, so the audit reads
-them here instead of keeping its own copies.  manifest() projects the
+ROUTE_PURPOSE_PREFIX is the single source of the route purpose text: the
+recipe composer imports it, and BRIDGE_EXPORT_NAMES holds the bridge
+export contract, so the audit reads them here instead of keeping its own
+copies.  manifest() projects the
 whole registry as plain data for build outputs.
 """
 
@@ -70,8 +71,8 @@ ROUTE_SITES = (
     (0x4032dc64, frozenset(('quality', 'photo_tools'))),
     (0x4032dd34, frozenset(('quality', 'photo_tools'))))
 ROUTE_CODE = 0x40980100
-# The recipe composer writes route window purposes as this prefix plus the
-# site address; the audit matches windows by it.
+# The recipe composer imports this prefix and writes route window purposes
+# as the prefix plus the site address; the audit matches windows by it.
 ROUTE_PURPOSE_PREFIX = 'shared native route'
 ANAMORPHIC_REFINEMENTS = (0x40960c98, 0x40962b58, 0x409616a4, 0x407138d0)
 QUALITY_OWNER_ROUTING = {0x440c7b58: 'h265', 0x440c7b60: 'h265', 0x40a20000: 'h265',

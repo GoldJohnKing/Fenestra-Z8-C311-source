@@ -9,7 +9,7 @@ import struct
 from z8_native_profile import BASE, check_main
 from z8_native_capsule import _runtime_address, COPY_END_SITE, sha
 from z8_wlm_registry import (ANAMORPHIC_REFINEMENTS,BITS,COMPONENTS,DEPENDENCIES,MOV_CLOSE,QUALITY_OWNER_ROUTING,
- ROUTE_CODE,ROUTE_SITES,SHARED_LOCALE,SHARED_QUALITY,SHARED_VIDEO,quality_owner,route_providers_allowed,route_sites_for)
+ ROUTE_CODE,ROUTE_PURPOSE_PREFIX,ROUTE_SITES,SHARED_LOCALE,SHARED_QUALITY,SHARED_VIDEO,quality_owner,route_providers_allowed,route_sites_for)
 
 QUALITY_CODE=0x40a41000
 QUALITY_REPUBLISH=DEPENDENCIES['prores']['address']  # prores and h265 share the tier republish site.
@@ -322,7 +322,7 @@ def _emit_v051_routes(routes,put):
             put(target-BASE,code,'still crop icon range before movie quality and stock accessors',SHARED_VIDEO,expect_zero=True)
         else:
             raise ValueError(f'unexpected providers for shared route {site:#x}')
-        put(site-BASE,branch(site,target),f'shared native route {site:#x}',SHARED_VIDEO,expect=preimages.pop())
+        put(site-BASE,branch(site,target),f'{ROUTE_PURPOSE_PREFIX} {site:#x}',SHARED_VIDEO,expect=preimages.pop())
         result[hex(site)]=dict(target=hex(target),providers={name:hex(va) for name,va in targets.items()})
     return result
 

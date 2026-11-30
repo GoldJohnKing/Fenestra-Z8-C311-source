@@ -60,7 +60,7 @@ def _covering_window(windows, site):
 
 
 def check_route_windows(windows, routes_detail):
-    """Validate shared native route windows and their provider detail.
+    """Validate the declared route windows and their provider detail.
 
     Every declared route site needs one shared.menu window whose purpose
     names the route and one providers entry in the detail; every detail

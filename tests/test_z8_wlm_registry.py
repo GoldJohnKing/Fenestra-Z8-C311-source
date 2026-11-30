@@ -89,6 +89,16 @@ class Topology(unittest.TestCase):
                 offenders.append(str(group.relative_to(ROOT)))
         self.assertEqual(offenders, [])
 
+    def test_route_purpose_literal_lives_only_in_the_registry(self):
+        offenders = []
+        for group in (ROOT / 'host').glob('*.py'):
+            if group.name != 'z8_wlm_registry.py' and 'shared native route' in group.read_text(encoding='utf-8'):
+                offenders.append(group.name)
+        for group in (ROOT / 'nativepacks').rglob('*.py'):
+            if 'shared native route' in group.read_text(encoding='utf-8'):
+                offenders.append(str(group.relative_to(ROOT)))
+        self.assertEqual(offenders, [])
+
 
 class CrossSourcePins(unittest.TestCase):
     """Pin registry values against their other maintained sources.

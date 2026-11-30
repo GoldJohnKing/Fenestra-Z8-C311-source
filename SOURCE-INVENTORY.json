@@ -54,7 +54,7 @@
     {
       "path": "Z8-PORT-INVENTORY.json",
       "bytes": 56295,
-      "sha256": "baa486de0dd2d44ff785ce8a72736ae20634dae4afea464be255d267c6cef540"
+      "sha256": "5dfbc57fe0caa516eb372518cfe74a25df717330170c1eb940e2132f59ea00f8"
     },
     {
       "path": "docs/api-reference.md",
@@ -453,8 +453,8 @@
     },
     {
       "path": "host/verify_shared_sites.py",
-      "bytes": 10364,
-      "sha256": "6e2961607421db102f017340deb2fc9b2fb0237b4fc1cdd42fd61b7717e9dc7e"
+      "bytes": 10363,
+      "sha256": "689237c58f5c2d3b1d17dad7f66fc7e6636196ca4690b559518d61af5e88d3d4"
     },
     {
       "path": "host/verify_wlm_native.py",
@@ -573,8 +573,8 @@
     },
     {
       "path": "host/z8_wlm_native_recipes.py",
-      "bytes": 23232,
-      "sha256": "5b9d7963ae1e8e07d420cbdbd193a816b7c65ccf959e62386cc1fc6b9873f540"
+      "bytes": 23256,
+      "sha256": "b19e295de926c99925ef2bb88d915d01ed7b2a9047d2a07e2804896e19d5b6a5"
     },
     {
       "path": "host/z8_wlm_photo_v051.py",
@@ -583,8 +583,8 @@
     },
     {
       "path": "host/z8_wlm_registry.py",
-      "bytes": 7755,
-      "sha256": "e95cab10f829a7ff68ea5ee9cf1f5d97dc62d323a98cb1119cc1c35f2e969023"
+      "bytes": 7812,
+      "sha256": "1445959ede4637e14e2078ad12d34c3fe73a5142a8b40db3a7dd52a62c8afbd8"
     },
     {
       "path": "host/z8_wlm_v051_locale.py",
@@ -2533,8 +2533,8 @@
     },
     {
       "path": "tests/test_z8_wlm_registry.py",
-      "bytes": 15204,
-      "sha256": "71837a22caa60aa8f16903df40afd00d7cfc8df4f7661dde0beff64b6018c443"
+      "bytes": 15744,
+      "sha256": "57ac3e42b3d75317b7fc2de361c3041e9486f6cc29ab170e8df35457e806c154"
     },
     {
       "path": "tests/toolchain.py",
