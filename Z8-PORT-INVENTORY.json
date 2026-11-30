@@ -482,6 +482,7 @@
     "tests/test_wlm_native.py": "78526e9e52371dbac23949141e3b2d83a17ad89288476cf0a99cf6981663cb77",
     "tests/test_wlm_native_driver.c": "81c8004188f2930157e22e9a5039a1a6ff8c6c662d89d37e70533d72e759c6ef",
     "tests/test_wlm_packaging_chain.py": "20da7bad18af23f818e1622417db8be8df829017fdff5cb1ec6f54ee2a9a86f2",
+    "tests/test_wlm_shared_baseline.py": "e798178b9bd74ea0e56a04d6151d35cdd4a50271cd4111315966efa9d03c99c3",
     "tests/test_workbench_bridge.py": "168df74686a1778648a061b14d647cd52d7c2afc53f35d3ad03f2495c19ef1d6",
     "tests/test_z8_cached_read.c": "5e2906087194b5b53c032627512ccac22d6a4c0cad67cfc421e2ce77e11c86d0",
     "tests/test_z8_cached_read.py": "c51dcc7ba593c2ddb132294da869e01df5a81accb01246f5e0d16d6bf517d08d",
