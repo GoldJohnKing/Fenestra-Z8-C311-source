@@ -7,14 +7,18 @@ never from the live registry module.  The packager must emit the shared
 bundle alongside the five feature WLMs, and every 31-mask recomposition
 must read shared.wlm plus the chosen feature files.  The packaged
 components manifest must also be directory-independent: provenance is
-the catalog digest, never a path into the build tree.  No device or
-native invocation.
+the catalog digest, never a path into the build tree.  The C-composer
+verifier must consume that packed six-file set itself, decoding the card
+bytes the host driver then composes.  No device is used; the C driver
+runs on the host.
 """
 import hashlib
 import json
 from pathlib import Path
+import os
 import shutil
 import struct
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -25,11 +29,13 @@ sys.dont_write_bytecode = True
 
 from package_wlm_native_components import package_catalog, selected_inputs
 from package_z8_wlm_plugins import build
-from wlm_bundle import decode_bundle
+from wlm_bundle import decode_bundle, encode_bundle
 from wlm_native import compose_components
 from z8_native_profile import STOCK_SHA256
 from z8_wlm_registry import SHARED_BUNDLE
 from test_wlm_shared_baseline import SELECTION_SHA256
+from toolchain import host_compiler
+from verify_wlm_native import verify
 
 TARGET = bytes.fromhex(STOCK_SHA256)
 REQUIRED = 7
@@ -329,6 +335,96 @@ class PluginPackagingChain(unittest.TestCase):
                 self.assertEqual(sha(private), expected[mask])
                 self.assertEqual(rows[mask]['plugin_ids'], ['shared', *chosen])
                 self.assertEqual(rows[mask]['private_plan_sha256'], expected[mask])
+
+
+class VerifyWlmNativePlugins(unittest.TestCase):
+    """The C-composer verifier reads the packed card set, not a components dir."""
+
+    @classmethod
+    def setUpClass(cls):
+        (ROOT / 'build').mkdir(exist_ok=True)
+        cls.holder = Path(tempfile.mkdtemp(prefix='chain-verify-', dir=ROOT / 'build'))
+        # Same driver sources and flags as the wlm_native composition tests.
+        cls.exe = cls.holder / ('driver.exe' if os.name == 'nt' else 'driver')
+        clang = host_compiler('clang')
+        command = [clang, '-std=c11', '-O1', '-Wall', '-Wextra', '-Werror', '-Wconversion',
+                   '-Wshadow', '-Wno-misleading-indentation', '-I' + str(ROOT / 'include'),
+                   *[str(ROOT / part) for part in ('tests/test_wlm_native_driver.c',
+                                                   'src/wlm_native.c', 'src/memory.c',
+                                                   'src/sha256.c')],
+                   '-o', str(cls.exe)]
+        subprocess.run(command, check=True, capture_output=True, timeout=45)
+        # A synthetic card with the release topology: the shared bundle plus
+        # the five features, quality riding only prores and h265.
+        blobs = nine_component_blobs()
+        embeds = dict(framing=['framing'], prores=['prores', 'shared.quality'],
+                      h265=['h265', 'shared.quality'], log_colour=['log_colour'],
+                      photo_tools=['photo_tools'])
+        card = cls.holder / 'FENESTRA'
+        card.mkdir()
+        for index, name in enumerate(('shared', *NAMES)):
+            ids = list(SHARED_BUNDLE) if name == 'shared' else embeds[name]
+            blob = encode_bundle(frontend(extra=index), name,
+                                 [blobs[component] for component in ids], TARGET)
+            (card / (name + '.wlm')).write_bytes(blob)
+        cls.card = card
+        cls.blobs = blobs
+
+    @classmethod
+    def tearDownClass(cls):
+        shutil.rmtree(cls.holder, ignore_errors=True)
+
+    def _new_output(self):
+        (ROOT / 'build').mkdir(exist_ok=True)
+        holder = Path(tempfile.mkdtemp(prefix='chain-verify-out-', dir=ROOT / 'build'))
+        self.addCleanup(lambda: shutil.rmtree(holder, ignore_errors=True))
+        return holder / 'out'
+
+    def test_all_31_masks_from_the_packed_set_match_the_reference(self):
+        out = self._new_output()
+        report = verify(self.card, self.exe, out)
+        self.assertTrue(report['passed'])
+        self.assertEqual([row['mask'] for row in report['cases']], list(range(1, 32)))
+        # Provenance is the digest of the six card files, in packing order.
+        self.assertEqual(report['plugins_sha256'],
+                         hashlib.sha256(b''.join(
+                             hashlib.sha256((self.card / (name + '.wlm')).read_bytes()).digest()
+                             for name in ('shared', *NAMES))).hexdigest())
+        rows = {row['mask']: row for row in report['cases']}
+        for mask in range(1, 32):
+            with self.subTest(mask=mask):
+                # The independent reference keeps the duplicated quality the
+                # card model feeds: the verifier's deduplication must not
+                # change the composed plan.
+                chosen = [name for index, name in enumerate(NAMES) if mask & (1 << index)]
+                native = [self.blobs[name] for name in SHARED_BUNDLE]
+                for name in chosen:
+                    native.extend(self.blobs[embed]
+                                  for embed in [name, *PLUGIN_DEPENDENCIES[name]])
+                expected, meta = compose_components(native, target=TARGET, requires_id=REQUIRED)
+                row = rows[mask]
+                self.assertTrue(row['passed'])
+                self.assertEqual(row['sha256'], sha(expected))
+                self.assertEqual(row['bytes'], len(expected))
+                self.assertEqual(row['entries'], meta['entries'])
+                self.assertEqual((out / (str(mask) + '.fnc')).read_bytes(), expected)
+        # Component bytes leave the bundles once, cached one .wnc per unique id.
+        self.assertEqual(sorted(path.name for path in out.glob('*.wnc')),
+                         sorted(name + '.wnc' for name in
+                                (*NAMES, 'shared.locale', 'shared.menu', 'shared.quality',
+                                 'shared.movie')))
+        self.assertEqual(sorted(path.name for path in out.glob('*.fnc')),
+                         sorted(str(mask) + '.fnc' for mask in range(1, 32)))
+        self.assertTrue((out / 'report.json').is_file())
+
+    @unittest.skipUnless((ROOT / 'build/shared-wlm-chain/final/FENESTRA/shared.wlm').exists(),
+                         'packed six-file set required')
+    def test_the_packed_release_set_composes_the_pinned_baseline(self):
+        out = self._new_output()
+        report = verify(ROOT / 'build/shared-wlm-chain/final/FENESTRA', self.exe, out)
+        self.assertTrue(report['passed'])
+        self.assertEqual({row['mask']: row['sha256'] for row in report['cases']},
+                         SELECTION_SHA256)
 
 
 # Pre-shared-wlm packaging topology, frozen as a historical fact (the registry
