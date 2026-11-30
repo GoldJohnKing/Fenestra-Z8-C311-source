@@ -8,6 +8,7 @@ __pycache__/
 *.fxpatch
 .venv/
 .workbench/
+.superpowers/
 # Delivery directories and release archives are build outputs, not source.
 dist/
 releases/*.zip
