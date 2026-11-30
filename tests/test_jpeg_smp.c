@@ -48,7 +48,7 @@ unsigned jpeg_smp_test_core(void) { return current_core; }
 int32_t jpeg_smp_test_task_create(const Task *task) {
     assert(task_count < 2 && task->processor == task_count + 2);
     assert(task->affinity == (1u << (task->processor - 1)));
-    assert(task->priority == 22 && task->stack_bytes == 8192 && !task->stack && !task->attributes);
+    assert(task->priority == 40 && task->stack_bytes == 8192 && !task->stack && !task->attributes);
     tasks[task_count++] = *task;
     return (int32_t)task_count;
 }
@@ -332,7 +332,7 @@ static void permanent_quarantine(void) {
     uint64_t start = jpeg_smp_test_ticks();
     assert(jpeg_smp_join(abort_now, &stuck) == FX_TIMEOUT);
     uint64_t elapsed = jpeg_smp_test_ticks() - start;
-    assert(elapsed >= 480000u && elapsed < 2400000u);
+    assert(elapsed >= 2400000u && elapsed < 12000000u);
     assert((atomic_load(&worker[0].phase) & PHASE_MASK) == QUARANTINED);
     assert(!jpeg_smp_available(1) && !atomic_load(&stuck.completed));
     assert(!jpeg_smp_quarantine_drained());
