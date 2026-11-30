@@ -216,6 +216,12 @@ class RouteWindows(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, '0x4032dd34'):
             audit.check_route_windows([dict(w) for w in windows + TRAMPOLINE_WINDOWS], ROUTE_DETAIL)
 
+    def test_a_providers_detail_entry_without_target_is_rejected(self):
+        detail = {key: dict(value) for key, value in ROUTE_DETAIL.items()}
+        del detail['0x4032dd34']['target']
+        with self.assertRaisesRegex(ValueError, '0x4032dd34'):
+            audit.check_route_windows([dict(w) for w in ROUTE_WINDOWS + TRAMPOLINE_WINDOWS], detail)
+
     def test_a_missing_providers_detail_entry_is_rejected(self):
         detail = {key: value for key, value in ROUTE_DETAIL.items() if key != '0x4032dc64'}
         with self.assertRaisesRegex(ValueError, '0x4032dc64'):

@@ -54,7 +54,7 @@
     {
       "path": "Z8-PORT-INVENTORY.json",
       "bytes": 56295,
-      "sha256": "6d8f6ad3b179f52b8eea0a6180a5bf50de40cc4c47b1a0c512c57b1644f9ee10"
+      "sha256": "f91ddfff0f17f7d4b1f7e69a7c3d0c63993d7289799b923118377e0bedc91cfd"
     },
     {
       "path": "docs/api-reference.md",
@@ -453,8 +453,8 @@
     },
     {
       "path": "host/verify_shared_sites.py",
-      "bytes": 14772,
-      "sha256": "3ad37851567d6091788bb61a4a397909279bcf1f0ef4e9db661573ad5444340f"
+      "bytes": 14881,
+      "sha256": "c9bd9dcc21101d566c5f42b45009ff7031d2267538ad36678fb23b9c8ad6db6f"
     },
     {
       "path": "host/verify_wlm_native.py",
@@ -2328,8 +2328,8 @@
     },
     {
       "path": "tests/test_shared_sites.py",
-      "bytes": 15325,
-      "sha256": "c598caf5e28863ed2899053cd7717b40b5373b8e8d451541e6ede313e5088c79"
+      "bytes": 15680,
+      "sha256": "3055153d31ec6a713f9ed4aaeea03f22cf701f8d83023466b37ddd1d7c80392d"
     },
     {
       "path": "tests/test_suite_video.c",

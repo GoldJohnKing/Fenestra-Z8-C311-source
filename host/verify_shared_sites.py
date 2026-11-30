@@ -128,6 +128,8 @@ def check_route_windows(windows, routes_detail):
         entry = routes_detail.get(hex(site))
         if entry is None or 'providers' not in entry:
             raise ValueError(f'shared route site {site:#x} has no providers entry')
+        if 'target' not in entry:
+            raise ValueError(f'shared route site {site:#x} has no target')
         target = int(entry['target'], 16)
         if target not in trampoline_bases:
             raise ValueError(f'shared route {site:#x} target {target:#x} is outside the '
