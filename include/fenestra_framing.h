@@ -35,9 +35,4 @@ uint32_t fx_framing_3_2_mode(uint32_t file_type,uint32_t enabled,uint32_t size,u
 void fx_framing_init(FxFramingControl *,void *,FxFramingRead,FxFramingWrite);
 FxResult fx_framing_resource(FxFramingControl *,uint32_t,FxPlatformOwner *,uint64_t,
     uint64_t *,const FxServiceRequest *,FxServiceReply *);
-/* These accessors are supplied by the native menu controller and suite lock. */
-FxFramingControl *fx_z8_framing_control(void);
-void fx_z8_framing_init(FxFramingControl *);
-FxResult fx_z8_framing_resource(void *,uint32_t,const FxNamedBinding *,FxPlatformOwner *,
-    uint64_t,uint64_t *,const FxServiceRequest *,FxServiceReply *);
 #endif

@@ -32,9 +32,4 @@ void fx_suite_video_movie_open(FxSuiteVideoControl *,uintptr_t);
 void fx_suite_video_movie_close(FxSuiteVideoControl *,uintptr_t);
 FxResult fx_suite_video_resource(FxSuiteVideoControl *,uint32_t channel,uint32_t op,FxPlatformOwner *,uint64_t,
     uint64_t *,const FxServiceRequest *,FxServiceReply *);
-void fx_z8_suite_video_init(FxSuiteVideoControl *);
-uint32_t fx_z8_suite_capture_busy(void);
-FxSuiteVideoControl *fx_z8_suite_video_control(void); /* trusted menu owner */
-FxResult fx_z8_suite_video_resource(void *,uint32_t,const FxNamedBinding *,FxPlatformOwner *,uint64_t,
-    uint64_t *,const FxServiceRequest *,FxServiceReply *);
 #endif

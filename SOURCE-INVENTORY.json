@@ -54,7 +54,7 @@
     {
       "path": "Z8-PORT-INVENTORY.json",
       "bytes": 56295,
-      "sha256": "b86e313af74bd078c5b96818aaba051f67efe790500aba48c948181a54a3f6c2"
+      "sha256": "d2f0a07df968b7cf46f456387670073623469952bdb66a251153f9644b07fb6a"
     },
     {
       "path": "docs/api-reference.md",
@@ -713,8 +713,8 @@
     },
     {
       "path": "include/fenestra_framing.h",
-      "bytes": 2372,
-      "sha256": "fbf5691d49f18f79469b238f0b416edf574a7fab18d4e8244e5573c22e28aaa7"
+      "bytes": 2041,
+      "sha256": "dcc2699c831bd7dd6406bef747e9c25e9fbf0e3202cbecd90ea0d5866f878f2c"
     },
     {
       "path": "include/fenestra_fxlog.h",
@@ -1078,8 +1078,8 @@
     },
     {
       "path": "include/fenestra_suite_video.h",
-      "bytes": 2089,
-      "sha256": "2f1f48572680bf608a327e08073d869b84521839b96c589a0580279a5342efc5"
+      "bytes": 1755,
+      "sha256": "e9c5f6341e5017e9628b436ac2eed6c7265692b67e0757384ce883fe7f184f3a"
     },
     {
       "path": "include/fenestra_tasks.h",
@@ -2438,8 +2438,8 @@
     },
     {
       "path": "tests/test_z8_host.py",
-      "bytes": 8206,
-      "sha256": "a7cb2c09bc7f25048107f94f45d7f2252417b63db1686bcca574105feb139a0c"
+      "bytes": 8887,
+      "sha256": "81255176062bb4628d8090e1494c35aae578bfa96c86766dc5106588ccfb9d05"
     },
     {
       "path": "tests/test_z8_lut_release.c",

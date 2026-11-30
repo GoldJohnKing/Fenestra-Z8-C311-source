@@ -155,6 +155,19 @@ class Z8HostTests(unittest.TestCase):
                              or 'z8_full_profile' in p or 'z8_full_correspondence' in p
                              or 'z8-c311-native' in p for p in paths))
 
+    def test_retired_z8_accessor_declarations_are_gone(self):
+        import re
+        pattern = re.compile(r'fx_z8_framing_(?:control|init|resource)|'
+                             r'fx_z8_suite_(?:video_init|capture_busy|video_control|video_resource)')
+        offenders = []
+        for group in (ROOT / 'include').rglob('*.h'):
+            if pattern.search(group.read_text(encoding='utf-8')):
+                offenders.append(str(group.relative_to(ROOT)))
+        for group in (ROOT / 'src').rglob('*.c'):
+            if pattern.search(group.read_text(encoding='utf-8')):
+                offenders.append(str(group.relative_to(ROOT)))
+        self.assertEqual(offenders, [])
+
     def test_host_imports_do_not_load_usb_or_com_or_open_devices(self):
         script = r'''
 import importlib, importlib.abc, sys
