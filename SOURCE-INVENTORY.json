@@ -54,7 +54,7 @@
     {
       "path": "Z8-PORT-INVENTORY.json",
       "bytes": 56295,
-      "sha256": "be009ecfff6b3364b64d25a0ac3c9157aab575cd5c29c0ed3ccd36eca21ed44e"
+      "sha256": "6d8f6ad3b179f52b8eea0a6180a5bf50de40cc4c47b1a0c512c57b1644f9ee10"
     },
     {
       "path": "docs/api-reference.md",
@@ -253,8 +253,8 @@
     },
     {
       "path": "host/build_wlm_native_components.py",
-      "bytes": 24131,
-      "sha256": "b53d7312256bb60d79c32dfa9470ae8a3377d12f9d53b1dd4fec08bb9db70bca"
+      "bytes": 24204,
+      "sha256": "3b1f2e3cc7d544ed6f1fd9db4c1c46732f8de2e8df6f4a70c3dd0799360e568e"
     },
     {
       "path": "host/build_z8_card_wav.py",
@@ -353,8 +353,8 @@
     },
     {
       "path": "host/package_wlm_native_components.py",
-      "bytes": 11239,
-      "sha256": "9c6311e3eeef76a0215c436c2061d0971f6e652793ea2ac6c63cb28d886ba80b"
+      "bytes": 11709,
+      "sha256": "bda125114accc566344cc5a8d533669cdbfee89cd232aa42e3ef9dc15d494a2f"
     },
     {
       "path": "host/package_z8_wlm_plugins.py",
@@ -593,8 +593,8 @@
     },
     {
       "path": "host/z8_wlm_v051_validation.py",
-      "bytes": 14032,
-      "sha256": "cb87a640a95ff2a81ca75b01198474909d14570b23a5dc421427ff13af8a2381"
+      "bytes": 14394,
+      "sha256": "d02b255c6947f039a3ed358d2a2988602dff311b81809d8fa5d346cb9af2a21f"
     },
     {
       "path": "include/fenestra.h",
@@ -2378,8 +2378,8 @@
     },
     {
       "path": "tests/test_wlm_packaging_chain.py",
-      "bytes": 9158,
-      "sha256": "a81c876dff76072b0488fbf3743c5e1fd5c335b611fd4372a705de4a204d988c"
+      "bytes": 10253,
+      "sha256": "20da7bad18af23f818e1622417db8be8df829017fdff5cb1ec6f54ee2a9a86f2"
     },
     {
       "path": "tests/test_workbench_bridge.py",
@@ -2468,8 +2468,8 @@
     },
     {
       "path": "tests/test_z8_peer_overlap.py",
-      "bytes": 15239,
-      "sha256": "00b1a6919001e4f955993576cb1d95658b879b49738cb9999ee445fdc0cdb2ff"
+      "bytes": 15689,
+      "sha256": "3e52b594cf140312b51eded55a9da9549bf0a217cf6abe453e5d18d4362b9db9"
     },
     {
       "path": "tests/test_z8_photo_journal.py",

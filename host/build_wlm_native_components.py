@@ -23,7 +23,8 @@ from z8_native_arena import arena_profile,verify_arena,ARENA_BEGIN,ARENA_END
 from z8_native_profile import check_main
 from z8_wlm_v051_validation import (
  CORE_CELLS, CORE_ID, FOUNDATION, FOUNDATION_SHA, PEER_ARENA, TEXT_COUNT, coalesce, foundation_gate,
- peer_destinations, read_peers, validate_record, verify_peer_manifest, write_peer_manifest)
+ peer_corpus_evidence, peer_destinations, read_peers, validate_record, verify_peer_manifest,
+ write_peer_manifest)
 from z8_wlm_v051_locale import LocaleAudit, reachable_ids, resolve_texts, text_digest
 
 COMPONENT_VERSION=2
@@ -334,7 +335,8 @@ def _create_catalog(firmware,controls_root,output,*,foundation_path=FOUNDATION,p
   evidence_bytes=(json.dumps(full_recipe,indent=2)+'\n').encode('utf-8')
   (output/evidence).write_bytes(evidence_bytes)
   result.update(foundation_sha256=FOUNDATION_SHA,core_build_identity=CORE_ID,locale_audit=locale_audit,
-                full_recipe=dict(file=evidence,sha256=sha(evidence_bytes)))
+               peer_corpus=peer_corpus_evidence(),
+               full_recipe=dict(file=evidence,sha256=sha(evidence_bytes)))
  # Audit the catalog exactly as written, then embed the derived report:
  # verify_catalog reads the pending file back from disk before shared_sites
  # exists in it.  The final catalog.json is written once, only after the

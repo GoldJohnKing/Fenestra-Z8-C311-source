@@ -79,6 +79,13 @@ def package_catalog(catalog,output):
  for key in('mov_sites','routes','refinements'):
   if key not in registry:raise ValueError('catalog.json lacks shared_sites.registry.'+key)
  if registry!=manifest():raise ValueError('catalog.json shared_sites.registry differs from the live registry manifest')
+ # Recompute the shared-sites audit from the catalog's own capsules and
+ # recipe, and refuse a catalog whose embedded audit report claims anything
+ # else: the report is evidence, and packaging re-derives it rather than
+ # trusting the embedded bytes.
+ from verify_shared_sites import verify_catalog
+ recomputed=verify_catalog(catalog)
+ if m['shared_sites'].get('audit')!=recomputed:raise ValueError('catalog.json shared_sites.audit differs from the recomputed audit')
  workspace=Path(__file__).resolve().parents[1]
  if output.exists():raise FileExistsError('new component output required')
  if not output.is_relative_to(workspace/'build'):raise ValueError('component output must stay in workspace build')

@@ -92,6 +92,16 @@ def read_peers(target=None):
     return spans
 
 
+def peer_corpus_evidence():
+    """Record which committed peer corpus a catalog was checked against.
+
+    The digest and plugin names come straight from the committed manifest,
+    so a catalog consumer can see which peer generation produced it.
+    """
+    data = PEER_MANIFEST.read_bytes()
+    return dict(sha256=sha(data), plugins=sorted(json.loads(data)))
+
+
 def verify_peer_isolation(rows):
     """Fail closed unless peer record spans stay isolated.
 

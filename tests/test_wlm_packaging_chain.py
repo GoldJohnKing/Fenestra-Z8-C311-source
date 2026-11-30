@@ -119,6 +119,24 @@ class CatalogPackagingChain(unittest.TestCase):
 
     @unittest.skipUnless((ROOT / 'build/registry-final/catalog/catalog.json').exists(),
                          'rebuilt registry catalog required')
+    def test_a_catalog_whose_embedded_audit_report_differs_is_refused(self):
+        # Tamper one observed value in the embedded audit report: packaging
+        # must recompute the audit and refuse the inconsistent catalog.
+        (ROOT / 'build').mkdir(exist_ok=True)
+        holder = Path(tempfile.mkdtemp(prefix='chain-audit-', dir=ROOT / 'build'))
+        self.addCleanup(lambda: shutil.rmtree(holder, ignore_errors=True))
+        drift = holder / 'drift-catalog'
+        shutil.copytree(ROOT / 'build/registry-final/catalog', drift)
+        doc = json.loads((drift / 'catalog.json').read_text(encoding='utf-8'))
+        doc['shared_sites']['audit']['mov_sites']['0x40cebe3c']['records'] += 1
+        (drift / 'catalog.json').write_text(json.dumps(doc, indent=2) + '\n')
+        out = holder / 'out'
+        with self.assertRaisesRegex(ValueError, r'audit'):
+            package_catalog(drift, out)
+        self.assertFalse(out.exists())
+
+    @unittest.skipUnless((ROOT / 'build/registry-final/catalog/catalog.json').exists(),
+                         'rebuilt registry catalog required')
     def test_the_packaged_manifest_is_directory_independent(self):
         # Two differently named copies of one catalog must package to
         # byte-identical manifest.json files, so the record stays

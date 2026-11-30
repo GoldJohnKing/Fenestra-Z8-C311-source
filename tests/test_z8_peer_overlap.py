@@ -23,9 +23,10 @@ from wlm_native import encode_component, decode_component
 from z8_native_arena import ARENA_END
 from z8_native_capsule import EXEC, IMAGE, Patch, encode, STOCK_SHA256
 from z8_wlm_native_recipes import NativeRecipe
-from z8_wlm_v051_validation import (PEER_ARENA, PEER_MANIFEST, REVOKED, peer_destinations,
-                                    peer_manifest_rows, read_peers, verify_peer_isolation,
-                                    verify_peer_manifest, write_peer_manifest)
+from z8_wlm_v051_validation import (PEER_ARENA, PEER_MANIFEST, REVOKED, peer_corpus_evidence,
+                                    peer_destinations, peer_manifest_rows, read_peers,
+                                    verify_peer_isolation, verify_peer_manifest,
+                                    write_peer_manifest)
 
 TARGET = bytes.fromhex(STOCK_SHA256)
 REQUIRED = 7
@@ -84,6 +85,13 @@ class PeerOverlap(unittest.TestCase):
 
 
 class PinnedManifest(unittest.TestCase):
+    def test_peer_corpus_evidence_matches_the_committed_manifest(self):
+        evidence = peer_corpus_evidence()
+        self.assertEqual(sorted(evidence), ['plugins', 'sha256'])
+        self.assertEqual(evidence['plugins'], ['card_wav', 'cube_lut', 'portrait_video'])
+        self.assertEqual(evidence['sha256'],
+                         hashlib.sha256(MANIFEST.read_bytes()).hexdigest())
+
     def test_committed_peer_rows_are_isolated(self):
         self.assertIsNone(verify_peer_isolation(read_peer_rows()))
 
