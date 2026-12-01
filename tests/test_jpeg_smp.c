@@ -360,11 +360,12 @@ static void join_thread(unsigned i) {
 #endif
 }
 
-static uint32_t release_mode, self_timer, continuous_mode;
+static uint32_t release_mode, self_timer, continuous_mode, file_type;
 
 uint32_t fx_z8_lut_test_release_read(uintptr_t address) {
     if (address == FX_Z8_LUT_RELEASE_MODE_ADDRESS) return release_mode;
     if (address == FX_Z8_LUT_CONTINUOUS_MODE_ADDRESS) return continuous_mode;
+    if (address == FX_Z8_LUT_FILE_TYPE_ADDRESS) return file_type;
     assert(address == FX_Z8_LUT_SELF_TIMER_ADDRESS);
     return self_timer;
 }

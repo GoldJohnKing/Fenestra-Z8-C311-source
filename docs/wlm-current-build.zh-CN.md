@@ -36,7 +36,7 @@ python3 -B host/build_z8_photo_menu.py --stock $stock --foundation $foundation -
 
 python3 -B nativepacks/wlm_controls/build.py --component all --llvm $llvm --out "$work/controls"
 python3 -B nativepacks/wlm_controls/build.py --component locale --llvm $llvm --out "$work/controls/locale"
-python3 -B host/build_wlm_native_components.py --stock $stock --foundation $foundation --photo $photo --controls "$work/controls" --out "$work/catalog" --no-coalesce-records --peer-wlms "$work/cube/cube_lut.wlm" "$work/portrait/portrait_video.wlm" "$work/wav/card_wav.wlm"
+python3 -B host/build_wlm_native_components.py --stock $stock --foundation $foundation --photo $photo --controls "$work/controls" --out "$work/catalog" --peer-wlms "$work/cube/cube_lut.wlm" "$work/portrait/portrait_video.wlm" "$work/wav/card_wav.wlm"
 python3 -B host/package_wlm_native_components.py --catalog "$work/catalog" --out "$work/components"
 
 ids='shared framing prores h265 log_colour photo_tools'
@@ -61,6 +61,7 @@ python3 -B host/package_z8_wlm_plugins.py --components "$work/components" --fron
 for id in $ids; do
     python3 -B host/repack_wlm_records.py "$work/unmerged/FENESTRA/$id.wlm" "$work/final/FENESTRA/$id.wlm" > /dev/null
 done
+# 目录构建默认已在 catalog 期合并记录，repack 对已是合并态的包是幂等形式步骤。
 python3 -B host/repack_wlm_records.py "$work/wav/card_wav.wlm" "$work/final/FENESTRA/card_wav.wlm" > /dev/null
 cp "$work/cube/cube_lut.wlm" "$work/portrait/portrait_video.wlm" "$work/final/FENESTRA/"
 (cd "$work/final/FENESTRA" && sha256sum *.wlm)
@@ -83,4 +84,4 @@ python3 -B host/verify_wlm_native.py \
 
 `build_wlm_native_components.py` 还会强制核对 peer 清单：`--peer-wlms` 传入的每个 WLM 的插件名集合和记录覆盖区间，必须与 `host/data/peer-destinations-v051.json` 完全一致，否则构建失败。更新独立插件后，对同一命令加 `--update-peer-manifest` 重跑一次，构建器会用传入的 peer 重写该清单；把重写后的清单与插件改动放进同一提交。清单比较的是覆盖区间（相邻与重叠记录合并后的字节范围），它对编译宿主和发布前的记录重打包都稳定；发布件的整文件身份仍以 `SHA256SUMS.txt` 为准。
 
-本链与 2026-11-26 发布件的等价关系：9 个组件 `.wnc` 字节不变（catalog 胶囊零变化，见 `tests/test_wlm_shared_baseline.py` 的固定基线）；31 种功能组合的私有计划逐字节一致——发布件把共享组件内嵌在五个功能 WLM 里，本链把 `shared.locale`、`shared.menu`、`shared.movie` 移入 `shared.wlm`，`shared.quality` 仍内嵌于 `prores` 与 `h265`，每个掩码的组合输入相同；三个独立插件复用同一构建与重打包产物，与发布链对应文件逐字节一致。每个 WLM 内嵌 frontend 的 ELF 头 `e_shoff`（节头表起点）字段随编译宿主平台而不同（Linux 19.1.5 为 `0x1d60`，发布工件为 `0x1ca8`，以 framing 为例），包头正文摘要随之不同，机器码逐字节一致，装载器不校验该字段。逐字节复现发布工件需 Windows x64 LLVM 19.1.5。整组发布使用上述打包后的记录合并步骤。查看[功能和安装说明草稿](releases/wlm-shared-release-notes.md)。
+本链与 2026-11-28 发布件的等价关系：记录合并在 catalog 期完成（构建器默认行为，发布件即此形态），31 种功能组合的私有计划逐字节一致——发布件把共享组件内嵌在五个功能 WLM 里，本链把 `shared.locale`、`shared.menu`、`shared.movie` 移入 `shared.wlm`，`shared.quality` 仍内嵌于 `prores` 与 `h265`，每个掩码的组合输入相同；`tests/test_wlm_shared_baseline.py` 的两层钉值（SELECTION 与 REPACKED）在此形态下数值相同，分别钉装箱清单与重打包卡集两条门控路径；三个独立插件复用同一构建与重打包产物（card_wav 经 repack，cube_lut 与 portrait_video 直接复制），与发布链对应文件逐字节一致。每个 WLM 内嵌 frontend 的 ELF 头 `e_shoff`（节头表起点）字段随编译宿主平台而不同（Linux 19.1.5 为 `0x1d60`，发布工件为 `0x1ca8`，以 framing 为例），包头正文摘要随之不同，机器码逐字节一致，装载器不校验该字段。逐字节复现发布工件需 Windows x64 LLVM 19.1.5。查看[功能和安装说明草稿](releases/wlm-shared-release-notes.md)。
