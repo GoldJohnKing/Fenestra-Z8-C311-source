@@ -137,6 +137,7 @@ class Z8HostTests(unittest.TestCase):
 
     def test_shared_carrier_frontend_module_builds(self):
         source = ROOT / 'modules/shared/module.c'
+        (ROOT / 'build').mkdir(exist_ok=True)
         with tempfile.TemporaryDirectory(prefix='sdk-shared-', dir=ROOT / 'build') as folder:
             out = Path(folder) / 'shared'
             result = subprocess.run(
