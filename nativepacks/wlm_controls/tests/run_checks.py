@@ -243,8 +243,15 @@ def check_negatives(metas):
 
 def check_v051_menu_routes(path):
  from z8_native_capsule import decode
- from z8_wlm_native_recipes import CONDITION_SITE,ICON_SITES,VIDEO_CODE,V051_VIDEO_CONFIG,V051_ROUTE_CODE
+ from z8_wlm_native_recipes import VIDEO_CODE,V051_VIDEO_CONFIG
  from z8_wlm_photo_v051 import HEIF_RX
+ # Route sites and the route code base are registry facts now. The retired
+ # recipe names become aliases over ROUTE_SITES and ROUTE_CODE, so the
+ # --recipe-catalog check stays usable in this tree. The assertions keep the
+ # condition site and the two icon sites from silently swapping roles.
+ CONDITION_SITE=registry.ROUTE_SITES[0][0];ICON_SITES=tuple(site for site,_ in registry.ROUTE_SITES[1:]);V051_ROUTE_CODE=registry.ROUTE_CODE
+ assert registry.ROUTE_SITES[0][1]==frozenset(('framing','photo_tools'))
+ assert all(row[1]==frozenset(('quality','photo_tools')) for row in registry.ROUTE_SITES[1:])
 
  directory=path.resolve();catalog=json.loads((directory/'catalog.json').read_text(encoding='utf-8'))
  menu=next(c for c in catalog['components'] if c['id']=='shared.menu')

@@ -178,8 +178,8 @@
     },
     {
       "path": "docs/wlm-current-build.zh-CN.md",
-      "bytes": 7488,
-      "sha256": "d117b34f9b6efdbdf64c85e0c572d26a7bac369b72c9c1947f83f135fc46dcf9"
+      "bytes": 7896,
+      "sha256": "d6aa4015460d7de5a04e22c2c6c63b70571afa8e7ad42e4a5c876bd31909235e"
     },
     {
       "path": "docs/z8-build.zh-CN.md",
@@ -1413,8 +1413,8 @@
     },
     {
       "path": "nativepacks/wlm_controls/tests/run_checks.py",
-      "bytes": 22900,
-      "sha256": "550612a6cadcea58810ed6abce45938f7e5618de7eb43370e636851996e612f1"
+      "bytes": 23460,
+      "sha256": "d35ee7e26ec70e7700d78e228e73f903e66e04f682167896f8454b87bd48e1cd"
     },
     {
       "path": "nativepacks/wlm_controls/tests/test_build.py",
