@@ -158,8 +158,8 @@
     },
     {
       "path": "docs/releases/wlm-shared-release-notes.md",
-      "bytes": 4650,
-      "sha256": "3f04318ec0a37cd9ae5760a325942c4a12a983c66e0111af00fe5e05028092ea"
+      "bytes": 7699,
+      "sha256": "0a17b21a0cbf96d1df4ea928a75b6eead8eb94c0033ff571a95b41c476a4649d"
     },
     {
       "path": "docs/repacker.md",
@@ -193,8 +193,8 @@
     },
     {
       "path": "docs/z8-usage.zh-CN.md",
-      "bytes": 12551,
-      "sha256": "f74cb114a25eaaab4c66c908cb7db0e6c7661161273ad17aac008d67a1cf5176"
+      "bytes": 13096,
+      "sha256": "5c4284050c6a810e0389c764e541bbf131ac8fa22c51a3be93aba6418a2123ba"
     },
     {
       "path": "emulation/z8_core.ld",

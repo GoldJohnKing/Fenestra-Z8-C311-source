@@ -86,7 +86,8 @@ Get-FileHash -Algorithm SHA256 -LiteralPath build/cold-retry3/Z_8_0311.bin
 
 ### 更新、停用和移除
 
-- 更新时用同名新文件替换旧文件，再完整冷启动。备份放在 `FENESTRA/` 外。每个 ID 只保留一个版本，`prores.wlm` 和 `prores.wlm.disabled` 也只留其一。停用或移除 `photo_tools.wlm` 前，先把原厂照片菜单的图像区域切回 FX。
+- 更新时用同名新文件替换旧文件，再完整冷启动。备份放在 `FENESTRA/` 外。每个 ID 只保留一个版本，`prores.wlm` 和 `prores.wlm.disabled` 也只留其一。停用或移除 `photo_tools.wlm` 前，建议先把原厂照片菜单的图像区域切回 FX，并等一次正常关机完成。
+- 本整合包的 `photo_tools` 带裁切关机修复：正常关机时自动把自定义照片裁切停回 FX，热恢复时再自动恢复；这层保护随 WLM 在现行 `cold-retry3` 底座生效，无需重刷固件。突然断电或关机未完成后的开机保护属于未来底座核心，下次刷入新底座才生效。详见[发布说明](releases/wlm-shared-release-notes.md)。
 - 在 **Fenestra → Modules** 关闭插件，或在关机后用读卡器把扩展名改为 `.wlm.disabled`。要移除则把该文件移出目录。冷启动后按卡上的新状态装载。
 - 五个功能插件全部停用或移除时，把 `shared.wlm` 一并停用或移除。只停功能而留 `shared.wlm` 在卡上，组合会失败，`card_wav`、`portrait_video`、`cube_lut` 三个独立插件也会一并失效。
 - 有功能插件在场时，不要单独停用或移除 `shared.wlm`。此时组合不报错，功能记录照常应用，但共享的菜单、语言和 MOV 站点补丁缺席，界面表现为功能残缺而非干净失败，这是已接受的限制。详见[发布说明](releases/wlm-shared-release-notes.md)。
@@ -101,7 +102,7 @@ Get-FileHash -Algorithm SHA256 -LiteralPath build/cold-retry3/Z_8_0311.bin
 | `prores.wlm` | [ProRes 品质](plugins/prores.md) · ProRes 422 的 HQ、标准、LT 和 Proxy |
 | `h265.wlm` | [H.265 码率](plugins/h265.md) · 选择五档目标码率 |
 | `log_colour.wlm` | [Log 色彩](plugins/log_colour.md) · 选择 Log 曲线和色域，按对应输入处理素材 |
-| `photo_tools.wlm` | [照片工具](plugins/photo_tools.md) · 高速 RAW、像素位移合并、照片裁切与 10 位 SDR HEIF |
+| `photo_tools.wlm` | [照片工具](plugins/photo_tools.md) · 高速 RAW、像素位移合并、照片裁切与 10 位 SDR HEIF · 正常关机时自动把自定义裁切停回 FX，[裁切关机修复](releases/wlm-shared-release-notes.md) |
 | `card_wav.wlm` | [卡内 WAV 快门声](plugins/card_wav.md) · 使用存储卡上的 WAV 作为快门声 |
 | `portrait_video.wlm` | [竖拍自动旋转](plugins/portrait_video.md) · 按开录时的机身方向写入视频旋转信息 |
 | `cube_lut.wlm` | [Cube LUT](releases/wlm-current-20261126.md) · 在照片拍摄菜单选取卡内 LUT，用于 S、CL、CH 档的后屏、取景器和 JPEG |
