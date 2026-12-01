@@ -78,7 +78,7 @@ python3 -B host/verify_wlm_native.py \
   --plugins "$work/final/FENESTRA" --driver build/wlm-native-driver --output "$work/verify"
 ```
 
-正常输出 `{"passed": true, "cases": 31, "peak": 4697748}`：31 种功能组合的私有计划在生产 C 组合器与 Python 参考实现之间逐字节一致。
+正常输出 `{"passed": true, "cases": 31, "peak": 4699540}`：31 种功能组合的私有计划在生产 C 组合器与 Python 参考实现之间逐字节一致。
 
 构建出的 `catalog/catalog.json` 顶层带 `shared_sites` 段，记录共享点位登记与审计结果，可用 `host/verify_shared_sites.py` 独立复验。
 
