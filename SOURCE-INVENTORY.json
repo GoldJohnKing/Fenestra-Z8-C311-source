@@ -1493,8 +1493,8 @@
     },
     {
       "path": "scripts/prepare_sp_af_toolkit.py",
-      "bytes": 4243,
-      "sha256": "06ece7c98c85ba98e358a2f5d031db5fea3420986637d2010469409371636dfe"
+      "bytes": 4389,
+      "sha256": "d5b01686c4bd4116cd4aae6804cbc10048614b1e801865cb44005b21fcb6807f"
     },
     {
       "path": "scripts/prepare_z8_feature_toolkit.py",
@@ -2383,8 +2383,8 @@
     },
     {
       "path": "tests/test_sp_af_vendor.py",
-      "bytes": 2979,
-      "sha256": "c9c55e317779a5aba476be99dd8a0121b79503f26a8ff7a90b2da99aceebbf79"
+      "bytes": 3209,
+      "sha256": "577f8468a61cf396e36ec68c8392a46191ce4bb5e5bf045c92f4446368ae6bae"
     },
     {
       "path": "tests/test_suite_video.c",
@@ -2743,8 +2743,8 @@
     },
     {
       "path": "vendor/SP-z8-spd-v36lite.lock.json",
-      "bytes": 1801,
-      "sha256": "e6a53caaf8e4751212d790f227f421304240516370ee023c0ef9cee31c30b06f"
+      "bytes": 2512,
+      "sha256": "96b6b7c37c6c77242771a549efcf33b93d7dfa67892453ddc49fb51e435db577"
     },
     {
       "path": "verify_source.py",

@@ -23,6 +23,13 @@ DATA_FILES = (
     'data/patches-lite.json',
     'data/patches.json',
 )
+DOCS_FILES = (
+    'docs/01-mechanism.md',
+    'docs/02-build.md',
+    'docs/03-merge-with-NFP.md',
+    'docs/04-test-record.md',
+    'docs/05-known-issues.md',
+)
 COMMIT_PREFIX = 'f1f6ac97'
 
 
@@ -37,8 +44,9 @@ class SpAfVendorTests(unittest.TestCase):
         self.assertEqual(self.lock['release_tag'], 'v36-lite')
         self.assertTrue(self.lock['source_commit'].startswith(COMMIT_PREFIX), self.lock['source_commit'])
 
-    def test_lock_lists_all_nine_data_files_plus_license_and_notice(self):
-        for name in DATA_FILES + ('LICENSE', 'NOTICE'):
+    def test_lock_covers_exactly_the_pinned_file_set(self):
+        self.assertEqual(set(self.lock['files']), set(vendor.FILES))
+        for name in DATA_FILES + DOCS_FILES + ('LICENSE', 'NOTICE'):
             self.assertIn(name, self.lock['files'])
 
     def test_lock_values_are_well_formed(self):

@@ -25,6 +25,11 @@ FILES = (
     'data/core_lite.bin',
     'data/patches-lite.json',
     'data/patches.json',
+    'docs/01-mechanism.md',
+    'docs/02-build.md',
+    'docs/03-merge-with-NFP.md',
+    'docs/04-test-record.md',
+    'docs/05-known-issues.md',
 )
 
 

@@ -48,6 +48,26 @@
     "data/patches.json": {
       "sha256": "52ffdb4cbc8b4110bf35d448337c13884041de9d9e53816e934525267929187b",
       "bytes": 5532
+    },
+    "docs/01-mechanism.md": {
+      "sha256": "b9a2aa6091cbe5534c6dc9aba5f5372995fa33dff945bc67605a7e74be395512",
+      "bytes": 4360
+    },
+    "docs/02-build.md": {
+      "sha256": "bdf686f371446c838ba4060d46ae18867542494f900817c7ae761c23e26582ea",
+      "bytes": 4020
+    },
+    "docs/03-merge-with-NFP.md": {
+      "sha256": "de55a77206ef18997f3df4a7fd277f4113b4b82dce13d7d6baad698041e42ccd",
+      "bytes": 3583
+    },
+    "docs/04-test-record.md": {
+      "sha256": "001e0acc993ca2db70810ca866af7e6e234af3fa21b134d2cc6120e451a5f89e",
+      "bytes": 2145
+    },
+    "docs/05-known-issues.md": {
+      "sha256": "9a4a5f8a35350872f2160b0cb907379e3669fbbcb73b630d6cde7069b544068e",
+      "bytes": 2806
     }
   }
 }
