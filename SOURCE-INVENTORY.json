@@ -1498,8 +1498,8 @@
     },
     {
       "path": "scripts/verify_wlm_release.py",
-      "bytes": 6220,
-      "sha256": "0c3dd005f65590843d62d3083957793545d3b2d93a49210ee1299fc633bf686e"
+      "bytes": 7923,
+      "sha256": "81738e9a9c9a89ff2e6627ae5f380683dd04f6b0dc76376b1fc27ddabe949c44"
     },
     {
       "path": "src/accounting.c",
@@ -2423,8 +2423,8 @@
     },
     {
       "path": "tests/test_wlm_packaging_chain.py",
-      "bytes": 25754,
-      "sha256": "a6d4abfb47baf35b50d041cc704ed4abdc846d7170ba5ffc3fdc40db242d61c8"
+      "bytes": 35094,
+      "sha256": "1005b7693df25f7894075b065a5bc7b28ce0554b513fe9282cde80fd65788faa"
     },
     {
       "path": "tests/test_wlm_shared_baseline.py",

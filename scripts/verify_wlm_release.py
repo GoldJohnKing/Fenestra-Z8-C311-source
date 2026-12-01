@@ -20,35 +20,64 @@ def verify(wlms, manifest, output, foundation=None):
     output.mkdir(parents=True, exist_ok=True)
     target = bytes.fromhex(manifest['stock_main_sha256'])
     required = int(manifest['requires_id'], 0)
-    components, paths = [], []
-    groups = {'v051-five': [], 'companion': []}
+    # upgrade_group names each row's side of the release topology.  A
+    # 'v051-five' feature embeds the shared components it needs, so the
+    # whole card, features plus companions, is one composition.  A
+    # 'shared-six' card shares them through shared.wlm: that group alone
+    # composes, and the companion rows stay identity and overlap checks.
+    feature_groups = ('v051-five', 'shared-six')
+    present = {row['upgrade_group'] for row in manifest['plugins']}
+    unknown = present - {*feature_groups, 'companion'}
+    if unknown:
+        raise ValueError('unknown upgrade_group: ' + ', '.join(sorted(unknown)))
+    if len(present & set(feature_groups)) > 1:
+        raise ValueError('manifest mixes five-file and six-file feature groups')
+    shared_six = 'shared-six' in present
+    feature = 'shared-six' if shared_six else 'v051-five'
+    components, paths, scan_paths = [], [], []
+    groups = {name: [] for name in (*feature_groups, 'companion')}
     for row in manifest['plugins']:
+        group = row['upgrade_group']
         path = wlms / Path(row['file']).name
         data = path.read_bytes()
         if len(data) != row['bytes'] or hashlib.sha256(data).hexdigest() != row['sha256']:
             raise ValueError('release identity differs: ' + path.name)
         paths.append(path.resolve())
+        # The rows that join the composition also feed the frozen scanner.
+        composes = group != 'companion' or not shared_six
+        if composes:
+            scan_paths.append(path.resolve())
         bundle = decode_bundle(data, module_id=path.stem, target=target)
         for component in bundle['components']:
-            dest = output / f'{path.stem}-{len(components)}.wnc'
-            dest.write_bytes(component['data'])
-            components.append(dest)
-            groups[row['upgrade_group']].append(component['data'])
+            groups[group].append(component['data'])
+            if composes:
+                dest = output / f'{path.stem}-{len(components)}.wnc'
+                dest.write_bytes(component['data'])
+                components.append(dest)
     reference, metadata = compose_components([p.read_bytes() for p in components], target=target, requires_id=required)
     patches = decode(reference)['patches']
     page_counts = Counter(page for p in patches if p.kind == IMAGE
                           for page in range(p.address // 4096, (p.address + len(p.new) + 4095) // 4096))
     pages = {page for p in patches for page in range(p.address // 4096, (p.address + len(p.new) + 4095) // 4096)}
+    # The overlap check decodes every group under the everything-installed
+    # selection: the composition already carries it when the whole card
+    # composes, and a shared-six manifest needs a separate card-wide pass
+    # because its companions never join the composition.
+    selection = metadata['selection']
+    if shared_six and groups['companion']:
+        _, card = compose_components([data for views in groups.values() for data in views],
+                                     target=target, requires_id=required)
+        selection = card['selection']
     group_pages = {}
     for name, inputs in groups.items():
         addresses = set()
         for component in inputs:
-            selected = decode_component(component, target=target, requires_id=required, selection=metadata['selection'])
+            selected = decode_component(component, target=target, requires_id=required, selection=selection)
             for patch in decode(selected['capsule'])['patches']:
                 if patch.kind == IMAGE:
                     addresses.update(range(patch.address // 4096, (patch.address + len(patch.new) + 4095) // 4096))
         group_pages[name] = addresses
-    overlaps = len(group_pages['v051-five'] & group_pages['companion'])
+    overlaps = len(group_pages[feature] & group_pages['companion'])
     if overlaps:
         raise ValueError(f'{overlaps} overlapping IMAGE pages')
     flags = ['-std=c11', '-O1', '-Wall', '-Wextra', '-Werror', '-Wconversion', '-Wshadow',
@@ -74,10 +103,10 @@ def verify(wlms, manifest, output, foundation=None):
     for fit in ('first-fit', 'best-fit'):
         scanned = output / f'{fit}.fnc'
         p = subprocess.run([str(cold), '7185013', str(scanned), target.hex(), f'{required:x}', fit,
-                            *map(str, paths)], check=True, capture_output=True, text=True, timeout=180)
+                            *map(str, scan_paths)], check=True, capture_output=True, text=True, timeout=180)
         row = json.loads(p.stdout)
         assert row['scan_result'] == row['compose_result'] == row['seal_result'] == 0
-        assert row['scan_files'] == len(paths) and scanned.read_bytes() == reference
+        assert row['scan_files'] == len(scan_paths) and scanned.read_bytes() == reference
         scans.append(row)
     preimages = None
     if foundation:
@@ -89,7 +118,7 @@ def verify(wlms, manifest, output, foundation=None):
                   exact_plugin_hashes=True, plugin_count=len(paths), input_component_views=len(components),
                   records=len(patches), pages=len(pages), image_pages=len(page_counts),
                   overlapping_image_pages=overlaps,
-                  overlap_scope='v051-five IMAGE pages versus companion IMAGE pages',
+                  overlap_scope=f'{feature} IMAGE pages versus companion IMAGE pages',
                   page_count_scope='all patch target pages; excludes the loader-owned revocation page',
                   composition_sha256=hashlib.sha256(reference).hexdigest(), production_c=stats,
                   python_bytes_equal=True, foundation_preimages_verified=preimages, cold_scan=scans)

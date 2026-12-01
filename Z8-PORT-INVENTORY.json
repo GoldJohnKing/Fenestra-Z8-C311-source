@@ -483,7 +483,7 @@
     "tests/test_wlm_manager_resume.c": "257c2d73333f8f6e3e8b85a52bb6b766feb4b92441549b3201de6e863c36d4f0",
     "tests/test_wlm_native.py": "3bfa67f6a336d83a8481af772e1fd7933cb4c688c5c4e7b78cd90c8d1b14d198",
     "tests/test_wlm_native_driver.c": "81c8004188f2930157e22e9a5039a1a6ff8c6c662d89d37e70533d72e759c6ef",
-    "tests/test_wlm_packaging_chain.py": "a6d4abfb47baf35b50d041cc704ed4abdc846d7170ba5ffc3fdc40db242d61c8",
+    "tests/test_wlm_packaging_chain.py": "1005b7693df25f7894075b065a5bc7b28ce0554b513fe9282cde80fd65788faa",
     "tests/test_wlm_shared_baseline.py": "ef26ea9cbba8ca759971531806de1a856a6b484aa58145e3d58ba609e69a2a1e",
     "tests/test_wlm_subset_semantics.py": "fa617e3a4017eeaa88ef659e4402c9076683c87378bf0fce792a6249d429f171",
     "tests/test_workbench_bridge.py": "168df74686a1778648a061b14d647cd52d7c2afc53f35d3ad03f2495c19ef1d6",
@@ -547,12 +547,12 @@
     "verify_source.py": "2b0935bb1788687c85e8a6afbcb36420114939d95f80be814a9fea3ca80823e2",
     "verify_z8_source.py": "183f15cb17620550c6509ac596630067a0ff8213dfad7904029b0835478c1297",
     "启动Z8调试工作台.cmd": "1e5e54f63ea56a2715b5d63cfaae99384abcde298de63593c9263fe50b7f7da2",
-    "SOURCE-INVENTORY.json": "48a459d609f8a2ca93d036eeb025c550d5badcf63153c4800e385874791230ea",
+    "SOURCE-INVENTORY.json": "fbeff0ab8b2a5e2b71e2188872ffe6ba1d914d7df9d9098ffbe182aecc3e0763",
     "docs/releases/wlm-current-20261128-manifest.json": "cb544bfff6bff6da279d4bd7d8f1078cf1a00f346a1f6d6cbb588c07afb2ffde",
     "docs/releases/wlm-current-20261128-verification.json": "b9f0241ae823d0e40341ed6fca144ab22773707c4e03623d1e227436452e1dfc",
     "docs/releases/wlm-current-20261128.md": "035763b2e11f0648e094423a5a7a5d005689ff5f03e1c263fd56f88136bd471f",
     "docs/wlm-build-20261126.zh-CN.md": "6c565648fd225b27d65378900713c5d64fd1ead1108642f4a3cb440ea7fe47dd",
-    "scripts/verify_wlm_release.py": "0c3dd005f65590843d62d3083957793545d3b2d93a49210ee1299fc633bf686e",
+    "scripts/verify_wlm_release.py": "81738e9a9c9a89ff2e6627ae5f380683dd04f6b0dc76376b1fc27ddabe949c44",
     "tests/test_photo_crop_shutdown.py": "39880f3b865d45338305ca07a71e57102dddfe5aaff039885b0ff074692c6751",
     "tests/test_z8_wlm_cold_scan.c": "d7cceea2339b915c2db2486b27a2264a6eb6a6b0a0aa6d98ed4f9bf6acf787fb"
   }

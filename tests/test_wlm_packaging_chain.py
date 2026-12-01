@@ -9,8 +9,11 @@ must read shared.wlm plus the chosen feature files.  The packaged
 components manifest must also be directory-independent: provenance is
 the catalog digest, never a path into the build tree.  The C-composer
 verifier must consume that packed six-file set itself, decoding the card
-bytes the host driver then composes.  No device is used; the C driver
-runs on the host.
+bytes the host driver then composes.  The release verifier reads the card
+topology from the manifest's own upgrade_group keys: a 'v051-five'
+manifest composes the whole card, a 'shared-six' manifest composes only
+that group while its companion rows stay identity and overlap checks.
+No device is used; the C driver runs on the host.
 """
 import hashlib
 import json
@@ -25,17 +28,19 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'host'))
+sys.path.insert(0, str(ROOT / 'scripts'))
 sys.dont_write_bytecode = True
 
 from package_wlm_native_components import package_catalog, selected_inputs
 from package_z8_wlm_plugins import build
 from wlm_bundle import decode_bundle, encode_bundle
-from wlm_native import compose_components
+from wlm_native import compose_components, encode_component
 from z8_native_profile import STOCK_SHA256
 from z8_wlm_registry import SHARED_BUNDLE
 from test_wlm_shared_baseline import REPACKED_SHA256, SELECTION_SHA256
 from toolchain import host_compiler
 from verify_wlm_native import verify
+from verify_wlm_release import verify as verify_release
 
 TARGET = bytes.fromhex(STOCK_SHA256)
 REQUIRED = 7
@@ -55,7 +60,7 @@ def sha(data):
     return hashlib.sha256(data).hexdigest()
 
 
-from wlm_fixtures import component, frontend
+from wlm_fixtures import capsule, component, frontend
 
 
 def feature_blobs():
@@ -442,6 +447,168 @@ OLD_PACKAGING = {
     'photo_tools': ('shared.locale', 'shared.menu', 'shared.movie'),
     'prores': ('shared.locale', 'shared.menu', 'shared.quality', 'shared.movie'),
     'h265': ('shared.locale', 'shared.menu', 'shared.quality', 'shared.movie')}
+
+
+# The two release card shapes the manifest's upgrade_group names select.
+# A 'v051-five' feature embeds the shared components it needs, so the whole
+# card (features plus companions) is one composition input list.  A
+# 'shared-six' card carries them in shared.wlm: that group alone composes,
+# and the companion rows stay identity and overlap checks.
+FIVE_FILE_EMBEDS = {name: (name, *OLD_PACKAGING[name]) for name in NAMES}
+SIX_FILE_EMBEDS = dict(shared=SHARED_BUNDLE, framing=('framing',),
+                       prores=('prores', 'shared.quality'), h265=('h265', 'shared.quality'),
+                       log_colour=('log_colour',), photo_tools=('photo_tools',))
+COMPANION_EMBEDS = dict(cube_lut=('jpeg_lut',), card_wav=('card_wav',),
+                        portrait_video=('portrait_video', 'shared.fxlog'))
+
+
+def companion_blobs():
+    """Standalone companion components with selector bits outside the feature mask.
+
+    The bits answer only a selection that includes them, exactly like the
+    real standalone plugins: decoding them for the overlap check needs the
+    everything-installed selection, never the feature-group composition's.
+    """
+    return {
+        'jpeg_lut': encode_component(
+            'jpeg_lut', 1, 0x100, 200,
+            [dict(mask=0x100, value=0x100, capsule=capsule(0x40b00000))],
+            target=TARGET, requires_id=REQUIRED),
+        'card_wav': encode_component(
+            'card_wav', 1, 0x20, 201,
+            [dict(mask=0x20, value=0x20, capsule=capsule(0x40b10000))],
+            target=TARGET, requires_id=REQUIRED),
+        'portrait_video': encode_component(
+            'portrait_video', 1, 0x40, 202,
+            [dict(mask=0x40, value=0x40, capsule=capsule(0x40b20000))],
+            target=TARGET, requires_id=REQUIRED),
+        'shared.fxlog': component('shared.fxlog', 0, address=0x40b30000, rank=203)}
+
+
+def write_release_card(directory, embeds):
+    """One .wlm per card entry, a distinct frontend in front of its components."""
+    directory.mkdir(parents=True)
+    blobs = {**nine_component_blobs(), **companion_blobs()}
+    for index, (name, ids) in enumerate(embeds.items()):
+        (directory / (name + '.wlm')).write_bytes(
+            encode_bundle(frontend(extra=index), name, [blobs[i] for i in ids], TARGET))
+    return blobs
+
+
+def release_manifest(card, groups, required=REQUIRED):
+    """A release manifest recorded from a card directory, rows in group order."""
+    rows = []
+    for name, group in groups.items():
+        data = (card / (name + '.wlm')).read_bytes()
+        rows.append(dict(file='FENESTRA/' + name + '.wlm', bytes=len(data), sha256=sha(data),
+                         upgrade_group=group))
+    return dict(schema='fenestra.z8-wlm-release/v1', stock_main_sha256=TARGET.hex(),
+                requires_id=hex(required), plugins=rows)
+
+
+FIVE_GROUPS = {name: 'v051-five' for name in FIVE_FILE_EMBEDS}
+FIVE_GROUPS.update({name: 'companion' for name in COMPANION_EMBEDS})
+SIX_GROUPS = {name: 'shared-six' for name in SIX_FILE_EMBEDS}
+SIX_GROUPS.update({name: 'companion' for name in COMPANION_EMBEDS})
+
+
+class VerifyWlmReleaseManifests(unittest.TestCase):
+    """The release verifier reads the card topology from the manifest itself."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.holder = Path(tempfile.mkdtemp(prefix='chain-release-'))
+        cls.blobs = {**nine_component_blobs(), **companion_blobs()}
+        cls.five = cls.holder / 'five' / 'FENESTRA'
+        write_release_card(cls.five, {**FIVE_FILE_EMBEDS, **COMPANION_EMBEDS})
+        cls.six = cls.holder / 'six' / 'FENESTRA'
+        write_release_card(cls.six, {**SIX_FILE_EMBEDS, **COMPANION_EMBEDS})
+
+    @classmethod
+    def tearDownClass(cls):
+        shutil.rmtree(cls.holder, ignore_errors=True)
+
+    def _new_output(self):
+        (ROOT / 'build').mkdir(exist_ok=True)
+        holder = Path(tempfile.mkdtemp(prefix='chain-release-out-', dir=ROOT / 'build'))
+        self.addCleanup(lambda: shutil.rmtree(holder, ignore_errors=True))
+        return holder / 'out'
+
+    def test_a_v051_five_manifest_composes_the_whole_card(self):
+        # The November 28 shape: every feature embeds the shared components
+        # it needs, so the release composition is the whole card in one
+        # input list and the cold scanner reads every file.
+        out = self._new_output()
+        report = verify_release(self.five, release_manifest(self.five, FIVE_GROUPS), out)
+        views = [self.blobs[i] for name in NAMES for i in FIVE_FILE_EMBEDS[name]]
+        views += [self.blobs[i] for ids in COMPANION_EMBEDS.values() for i in ids]
+        expected, _ = compose_components(views, target=TARGET, requires_id=REQUIRED)
+        self.assertEqual(report['schema'], 'fenestra.z8-wlm-release-verification/v1')
+        self.assertEqual(report['plugin_count'], 8)
+        self.assertEqual(report['input_component_views'], len(views))
+        self.assertEqual(report['composition_sha256'], sha(expected))
+        self.assertEqual((out / 'production.fnc').read_bytes(), expected)
+        self.assertEqual(report['overlap_scope'],
+                         'v051-five IMAGE pages versus companion IMAGE pages')
+        self.assertEqual(report['overlapping_image_pages'], 0)
+        self.assertEqual([row['scan_files'] for row in report['cold_scan']], [8, 8])
+        self.assertEqual(len(list(out.glob('*.wnc'))), len(views))
+
+    def test_a_shared_six_manifest_composes_only_that_group(self):
+        # The packed shape: shared.wlm carries the shared components, the
+        # shared-six group is the composition and the scanner input, and
+        # the companion rows never join them.  Their selector bits sit
+        # outside the feature mask, so the overlap check must decode under
+        # the everything-installed selection.
+        out = self._new_output()
+        report = verify_release(self.six, release_manifest(self.six, SIX_GROUPS), out)
+        views = [self.blobs[i] for i in SHARED_BUNDLE]
+        for name in NAMES:
+            views.extend(self.blobs[i] for i in (name, *PLUGIN_DEPENDENCIES[name]))
+        expected, _ = compose_components(views, target=TARGET, requires_id=REQUIRED)
+        whole, _ = compose_components(
+            views + [self.blobs[i] for ids in COMPANION_EMBEDS.values() for i in ids],
+            target=TARGET, requires_id=REQUIRED)
+        self.assertNotEqual(sha(whole), sha(expected))
+        self.assertEqual(report['plugin_count'], 9)
+        self.assertEqual(report['input_component_views'], len(views))
+        self.assertEqual(report['composition_sha256'], sha(expected))
+        self.assertEqual((out / 'production.fnc').read_bytes(), expected)
+        self.assertEqual(report['overlap_scope'],
+                         'shared-six IMAGE pages versus companion IMAGE pages')
+        self.assertEqual(report['overlapping_image_pages'], 0)
+        self.assertEqual([row['scan_files'] for row in report['cold_scan']], [6, 6])
+        self.assertEqual(len(list(out.glob('*.wnc'))), len(views))
+
+    def test_a_manifest_that_mixes_or_names_unknown_groups_is_refused(self):
+        rows = release_manifest(self.six, SIX_GROUPS)['plugins']
+        base = release_manifest(self.six, SIX_GROUPS)
+        with self.subTest(shape='mixed feature groups'):
+            mixed = [dict(rows[0], upgrade_group='v051-five'), *rows[1:]]
+            with self.assertRaisesRegex(ValueError, 'mixes five-file and six-file'):
+                verify_release(self.six, dict(base, plugins=mixed), self._new_output())
+        with self.subTest(shape='unknown group'):
+            with self.assertRaisesRegex(ValueError, 'unknown upgrade_group'):
+                verify_release(self.six, dict(base, plugins=[dict(rows[0], upgrade_group='v062-ten')]),
+                               self._new_output())
+
+    @unittest.skipUnless((ROOT / 'build/shared-wlm-chain/final/FENESTRA/shared.wlm').exists(),
+                         'packed six-file set required')
+    def test_the_packed_release_set_verifies_as_six_files(self):
+        # Rows are recorded from the packed set itself, including the
+        # requires_id its components carry: the shared-six group must
+        # compose the pinned mask-31 repacked baseline, with the three
+        # standalone files riding along as identity and overlap checks.
+        card = ROOT / 'build/shared-wlm-chain/final/FENESTRA'
+        required = decode_bundle((card / 'shared.wlm').read_bytes(),
+                                 module_id='shared', target=TARGET)['components'][0]['requires_id']
+        out = self._new_output()
+        report = verify_release(card, release_manifest(card, SIX_GROUPS, required), out)
+        self.assertEqual(report['plugin_count'], 9)
+        self.assertEqual(report['input_component_views'], 10)
+        self.assertEqual(report['composition_sha256'], REPACKED_SHA256[31])
+        self.assertEqual(report['overlapping_image_pages'], 0)
+        self.assertEqual([row['scan_files'] for row in report['cold_scan']], [6, 6])
 
 
 class OldVsNewModelEquivalence(unittest.TestCase):
