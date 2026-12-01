@@ -547,7 +547,7 @@
     "verify_source.py": "2b0935bb1788687c85e8a6afbcb36420114939d95f80be814a9fea3ca80823e2",
     "verify_z8_source.py": "183f15cb17620550c6509ac596630067a0ff8213dfad7904029b0835478c1297",
     "启动Z8调试工作台.cmd": "1e5e54f63ea56a2715b5d63cfaae99384abcde298de63593c9263fe50b7f7da2",
-    "SOURCE-INVENTORY.json": "5313fd44ba25af1261bafee93e35ed34d1ff74cb976cd186227f30709dacaf80",
+    "SOURCE-INVENTORY.json": "8d655b229ef92ed5e5856e12edd1b6521300d716d485579ec26ae8093ac6dc8e",
     "docs/releases/wlm-current-20261128-manifest.json": "cb544bfff6bff6da279d4bd7d8f1078cf1a00f346a1f6d6cbb588c07afb2ffde",
     "docs/releases/wlm-current-20261128-verification.json": "b9f0241ae823d0e40341ed6fca144ab22773707c4e03623d1e227436452e1dfc",
     "docs/releases/wlm-current-20261128.md": "035763b2e11f0648e094423a5a7a5d005689ff5f03e1c263fd56f88136bd471f",
@@ -557,6 +557,8 @@
     "tests/test_z8_wlm_cold_scan.c": "d7cceea2339b915c2db2486b27a2264a6eb6a6b0a0aa6d98ed4f9bf6acf787fb",
     "scripts/prepare_sp_af_toolkit.py": "d5b01686c4bd4116cd4aae6804cbc10048614b1e801865cb44005b21fcb6807f",
     "tests/test_sp_af_vendor.py": "577f8468a61cf396e36ec68c8392a46191ce4bb5e5bf045c92f4446368ae6bae",
-    "vendor/SP-z8-spd-v36lite.lock.json": "96b6b7c37c6c77242771a549efcf33b93d7dfa67892453ddc49fb51e435db577"
+    "vendor/SP-z8-spd-v36lite.lock.json": "96b6b7c37c6c77242771a549efcf33b93d7dfa67892453ddc49fb51e435db577",
+    "docs/plugins/sp_af-addresses.md": "e6a24d5544c55475188895aca6fbe1e2e33f7a8c3e279cbc523cb3df238850c5",
+    "tests/test_sp_af_address.py": "86946996dc0ecc4172e27534573b5dfdf1b0338a3daf36b72ba841482b29d18e"
   }
 }

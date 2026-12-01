@@ -122,6 +122,11 @@
       "sha256": "321a3234a952a6eca61da1f104fdde2e75fe9296286039a32a28fb499c0c6290"
     },
     {
+      "path": "docs/plugins/sp_af-addresses.md",
+      "bytes": 2017,
+      "sha256": "e6a24d5544c55475188895aca6fbe1e2e33f7a8c3e279cbc523cb3df238850c5"
+    },
+    {
       "path": "docs/porting.md",
       "bytes": 7867,
       "sha256": "ea6b8ed84e6ff1fd9d6485c6501154fac67734151f3251aeb54482a53a6e44b9"
