@@ -123,8 +123,8 @@
     },
     {
       "path": "docs/plugins/sp_af-addresses.md",
-      "bytes": 17957,
-      "sha256": "f9a2569a545c6c6de6ad9d5fa6d6c74be9684f8a96c71dbbcd3c835176ba8342"
+      "bytes": 35441,
+      "sha256": "623bd485af576ca0ab2e3f95e36d5eedf5760be59c0800a5824830349794d579"
     },
     {
       "path": "docs/porting.md",
@@ -337,9 +337,19 @@
       "sha256": "c49baad4470a46deb22b7b68adb8d08d4d791b58d69eef7e58d809e63aef82b6"
     },
     {
+      "path": "host/data/sp-af-extracted.json",
+      "bytes": 23745,
+      "sha256": "c25ae2b55282e9c5c6d1939a4ee94bfc2d6ac3088a11c0e59d32fd6157440da9"
+    },
+    {
       "path": "host/data/sp-af-patches.json",
       "bytes": 10655,
       "sha256": "77961e4f946fe6a5653b1ba241f11f81d4e8ca10833b8a7cb9057930bc15a40e"
+    },
+    {
+      "path": "host/data/sp-af-slotmap.json",
+      "bytes": 3121,
+      "sha256": "67706eb748a12f23fd713eb2b4260a8cc551124a48d7d02d58a56e2a085634ca"
     },
     {
       "path": "host/data/z8-stock-simplified-chinese.json",
@@ -2395,6 +2405,11 @@
       "path": "tests/test_sp_af_address.py",
       "bytes": 2822,
       "sha256": "86946996dc0ecc4172e27534573b5dfdf1b0338a3daf36b72ba841482b29d18e"
+    },
+    {
+      "path": "tests/test_sp_af_extraction.py",
+      "bytes": 41420,
+      "sha256": "94ee6496bc3df55979bff3ab60c86c34544929eef4855c700861eef759b4cc14"
     },
     {
       "path": "tests/test_sp_af_patches.py",

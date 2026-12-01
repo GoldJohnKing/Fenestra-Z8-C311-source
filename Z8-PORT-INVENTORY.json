@@ -547,7 +547,7 @@
     "verify_source.py": "2b0935bb1788687c85e8a6afbcb36420114939d95f80be814a9fea3ca80823e2",
     "verify_z8_source.py": "183f15cb17620550c6509ac596630067a0ff8213dfad7904029b0835478c1297",
     "启动Z8调试工作台.cmd": "1e5e54f63ea56a2715b5d63cfaae99384abcde298de63593c9263fe50b7f7da2",
-    "SOURCE-INVENTORY.json": "8ccf13e444ab06ab9d244136669ddeb5e8b85807ac95dab4ffd627b997415151",
+    "SOURCE-INVENTORY.json": "3228e35b1c2bf34bb5eb24ca2b133ae38cec2b50d73ecf998c29b31d52361ff6",
     "docs/releases/wlm-current-20261128-manifest.json": "cb544bfff6bff6da279d4bd7d8f1078cf1a00f346a1f6d6cbb588c07afb2ffde",
     "docs/releases/wlm-current-20261128-verification.json": "b9f0241ae823d0e40341ed6fca144ab22773707c4e03623d1e227436452e1dfc",
     "docs/releases/wlm-current-20261128.md": "035763b2e11f0648e094423a5a7a5d005689ff5f03e1c263fd56f88136bd471f",
@@ -558,9 +558,12 @@
     "scripts/prepare_sp_af_toolkit.py": "d5b01686c4bd4116cd4aae6804cbc10048614b1e801865cb44005b21fcb6807f",
     "tests/test_sp_af_vendor.py": "577f8468a61cf396e36ec68c8392a46191ce4bb5e5bf045c92f4446368ae6bae",
     "vendor/SP-z8-spd-v36lite.lock.json": "96b6b7c37c6c77242771a549efcf33b93d7dfa67892453ddc49fb51e435db577",
-    "docs/plugins/sp_af-addresses.md": "f9a2569a545c6c6de6ad9d5fa6d6c74be9684f8a96c71dbbcd3c835176ba8342",
+    "docs/plugins/sp_af-addresses.md": "623bd485af576ca0ab2e3f95e36d5eedf5760be59c0800a5824830349794d579",
     "tests/test_sp_af_address.py": "86946996dc0ecc4172e27534573b5dfdf1b0338a3daf36b72ba841482b29d18e",
     "host/data/sp-af-patches.json": "77961e4f946fe6a5653b1ba241f11f81d4e8ca10833b8a7cb9057930bc15a40e",
-    "tests/test_sp_af_patches.py": "4c7b6ccb6446020ba93b1430f4457f2e0a6ce92b1000f072454ded27f3bb9432"
+    "tests/test_sp_af_patches.py": "4c7b6ccb6446020ba93b1430f4457f2e0a6ce92b1000f072454ded27f3bb9432",
+    "host/data/sp-af-extracted.json": "c25ae2b55282e9c5c6d1939a4ee94bfc2d6ac3088a11c0e59d32fd6157440da9",
+    "host/data/sp-af-slotmap.json": "67706eb748a12f23fd713eb2b4260a8cc551124a48d7d02d58a56e2a085634ca",
+    "tests/test_sp_af_extraction.py": "94ee6496bc3df55979bff3ab60c86c34544929eef4855c700861eef759b4cc14"
   }
 }
