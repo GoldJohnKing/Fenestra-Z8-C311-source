@@ -7,7 +7,7 @@
   "files": {
     ".gitattributes": "ca3113a1e9a8572c1ef5bf15a4532d004594cad9b6551e3486bfb5ddb15370c1",
     ".github/disabled-workflows/source-tests.yml": "de6c0a9425386546de1a8986ea4ea3563f5933263bb7f2e173037ab673028b58",
-    ".gitignore": "2662bd74369bdb7cbb7f6c0e3d97967193ca46fa4cac1544aaa45a7ad79014da",
+    ".gitignore": "a756551be87255cbd8e96eaae91ba18ce6810121d053f577597065af98c24015",
     "AGENTS.md": "291aeee1c37ef9dac555477c4d01909c94fa7e22ec459314807efc90b35f2433",
     "EXCEPTIONS.md": "49146f526f17bae59082c57d37da7f98554dcc5a758a3a0b6d16226661759248",
     "LICENSE": "616cfe2a42f376776d08de3c361320e0e10d27388495d331d586540d05a59f8e",
@@ -547,13 +547,16 @@
     "verify_source.py": "2b0935bb1788687c85e8a6afbcb36420114939d95f80be814a9fea3ca80823e2",
     "verify_z8_source.py": "183f15cb17620550c6509ac596630067a0ff8213dfad7904029b0835478c1297",
     "启动Z8调试工作台.cmd": "1e5e54f63ea56a2715b5d63cfaae99384abcde298de63593c9263fe50b7f7da2",
-    "SOURCE-INVENTORY.json": "1c416ffd75feca527b78baaca83567e9c37afd81448fdd8bd4ad4373fff0240b",
+    "SOURCE-INVENTORY.json": "caae32c1cb1c9620f23de4a9eab9dc25c8b971d93d0d74b972f690d7c9994bef",
     "docs/releases/wlm-current-20261128-manifest.json": "cb544bfff6bff6da279d4bd7d8f1078cf1a00f346a1f6d6cbb588c07afb2ffde",
     "docs/releases/wlm-current-20261128-verification.json": "b9f0241ae823d0e40341ed6fca144ab22773707c4e03623d1e227436452e1dfc",
     "docs/releases/wlm-current-20261128.md": "035763b2e11f0648e094423a5a7a5d005689ff5f03e1c263fd56f88136bd471f",
     "docs/wlm-build-20261126.zh-CN.md": "6c565648fd225b27d65378900713c5d64fd1ead1108642f4a3cb440ea7fe47dd",
     "scripts/verify_wlm_release.py": "81738e9a9c9a89ff2e6627ae5f380683dd04f6b0dc76376b1fc27ddabe949c44",
     "tests/test_photo_crop_shutdown.py": "39880f3b865d45338305ca07a71e57102dddfe5aaff039885b0ff074692c6751",
-    "tests/test_z8_wlm_cold_scan.c": "d7cceea2339b915c2db2486b27a2264a6eb6a6b0a0aa6d98ed4f9bf6acf787fb"
+    "tests/test_z8_wlm_cold_scan.c": "d7cceea2339b915c2db2486b27a2264a6eb6a6b0a0aa6d98ed4f9bf6acf787fb",
+    "scripts/prepare_sp_af_toolkit.py": "06ece7c98c85ba98e358a2f5d031db5fea3420986637d2010469409371636dfe",
+    "tests/test_sp_af_vendor.py": "c9c55e317779a5aba476be99dd8a0121b79503f26a8ff7a90b2da99aceebbf79",
+    "vendor/SP-z8-spd-v36lite.lock.json": "e6a53caaf8e4751212d790f227f421304240516370ee023c0ef9cee31c30b06f"
   }
 }
