@@ -35,6 +35,7 @@ from z8_wlm_v051_validation import PEER_MANIFEST, verify_peer_manifest
 
 DOC = ROOT / 'docs/plugins/sp_af.md'
 ADDRESSES = ROOT / 'docs/plugins/sp_af-addresses.md'
+TEST_RECORD = ROOT / 'docs/plugins/sp_af-test-record.md'
 BUILD_DOC = ROOT / 'docs/z8-build.zh-CN.md'
 CHAIN_DOC = ROOT / 'docs/wlm-current-build.zh-CN.md'
 DRAFT_NOTES = ROOT / 'docs/releases/wlm-shared-release-notes.md'
@@ -237,6 +238,26 @@ class SpAfRegistrations(unittest.TestCase):
         self.assertRegex(text, rf'arg\[0\] 是 {call["op"]}（值 4）')
         self.assertNotRegex(text, r'arg\[0\] 是 FX_BIND_CALL')
         self.assertRegex(text, r'arg\[0\] 写成 FX_BIND_CALL[^。\n]*FX_CAPABILITY')
+
+    def test_the_camera_checklist_names_every_stock_mode_row(self):
+        # Ruling U-4: checklist item 6 (原厂行为回归) of the test record must name every
+        # AF-area row of the mode table except 单点AF, which item 5 covers, using the exact
+        # row labels the camera shows, and must state the default-on and default-off expectations.
+        text = read_text(TEST_RECORD)
+        item = re.search(r'(?m)^6\. 原厂行为回归：(.+)$', text)
+        self.assertIsNotNone(item, 'checklist item 6 (原厂行为回归) is missing from the test record')
+        body = item.group(1)
+        rows = json.loads(read_text(PERSIST))['rows']
+        self.assertEqual(len(rows), 11)
+        for row in rows:
+            if row['label'] != '单点AF':
+                self.assertIn(row['label'], body, f'checklist item 6 does not name {row["label"]}')
+        self.assertNotIn('单点AF', body, 'item 6 is the stock-behaviour regression; 单点AF is item 5')
+        self.assertIn('默认开启', body)
+        self.assertIn('默认关闭', body)
+        self.assertIn('sp_af.md', body)
+        # the result table still carries the item
+        self.assertRegex(text, r'(?m)^\| 6 原厂行为回归')
 
     def test_the_pinned_peer_test_counts_sp_af_among_the_published_peers(self):
         import test_z8_peer_overlap as peer_test

@@ -123,13 +123,13 @@
     },
     {
       "path": "docs/plugins/sp_af-addresses.md",
-      "bytes": 49320,
-      "sha256": "bc46dd40c351e42117058f340d48a7da902208f0414b360012856a77e9eed44c"
+      "bytes": 49662,
+      "sha256": "cbfa39d3c38ccdfcf854535a311edd0acf33447cb4c4a08f5286adccdfef1322"
     },
     {
       "path": "docs/plugins/sp_af-test-record.md",
-      "bytes": 13601,
-      "sha256": "cdd586f41ae490ab0e28c2064b42d2910c98689254b81c659377e1fea6e5bcc1"
+      "bytes": 20530,
+      "sha256": "40d5c2ae088221f8712d2dfee040a63df134d1433f8eeffc8fab40dfe8cc63ea"
     },
     {
       "path": "docs/plugins/sp_af.md",
@@ -353,8 +353,8 @@
     },
     {
       "path": "host/data/sp-af-arena.json",
-      "bytes": 23736,
-      "sha256": "0255e88e1528fdb4744bf3d0230ad5c4a1c7b2e36ec9cd2c2917e12f7a37fcf8"
+      "bytes": 23968,
+      "sha256": "210bf7adc097a2bd471cc0dd19cdc5cad3c1c28ef3671e1248690872162323b0"
     },
     {
       "path": "host/data/sp-af-extracted.json",
@@ -1408,8 +1408,8 @@
     },
     {
       "path": "nativepacks/sp_af/component_entry.S",
-      "bytes": 3947,
-      "sha256": "16058569317c650ce63ff9a04226d839dbdd0bede0a36273b2ae8c3db55df2dd"
+      "bytes": 4220,
+      "sha256": "7fe5dc09b7020032b066158dd9fd1c170b4b71edf567fbf5e88eed4bbb781f99"
     },
     {
       "path": "nativepacks/sp_af/sp_af.ld",
@@ -2468,13 +2468,13 @@
     },
     {
       "path": "tests/test_sp_af_arena.py",
-      "bytes": 48938,
-      "sha256": "b1ca2af5fc03834f82a6a4af26d1efe73877f9f9bcee62803d9cdd72321c5c52"
+      "bytes": 53103,
+      "sha256": "5fc848bf9fe1200d853d5be620c1e3899770386582bbc139d92be95436a95813"
     },
     {
       "path": "tests/test_sp_af_build.py",
-      "bytes": 35528,
-      "sha256": "07afdb18b33d0fd01147e8dc4181658c4b09346c59bb2dfc51390f9851c94fd8"
+      "bytes": 35749,
+      "sha256": "6d7a2614d0f499c0780630379c43148217e71b71b85bbfbbd3aeb40cd6f30244"
     },
     {
       "path": "tests/test_sp_af_extraction.py",
@@ -2508,8 +2508,8 @@
     },
     {
       "path": "tests/test_sp_af_release.py",
-      "bytes": 21154,
-      "sha256": "96c3bba4e951c0fac2640ea4cade7b2416ebee9cc4a84906bab4be19fa2de071"
+      "bytes": 22425,
+      "sha256": "e5b12069bb47aa61ba18de6df897d0f1a7c6d344a2df0a3d31c826e2b4128aba"
     },
     {
       "path": "tests/test_sp_af_vendor.py",

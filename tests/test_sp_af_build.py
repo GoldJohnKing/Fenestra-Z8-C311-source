@@ -60,7 +60,9 @@ SELECTOR = 1 << 7
 ENTRY_OFFSET = 0x3E0
 ENTRY = SLOT + ENTRY_OFFSET
 IMAGE_END = SLOT + 0x2110          # shim .. literal pool: the three slotmap pages
-RELOCATED_BLOB_SHA256 = 'dc7bf329572e46a9881294fd9bb1eb0280c947ac033911fb510ca849efbf2c05'
+# the relocated arena blob = IMAGE[:7600], so it includes the entry area [0x3E0, 0x500): the value moved with
+# the Ruling U-4 seed reorder (dc7bf329… -> d765414f…); only the five seed words at +0x420..+0x434 changed
+RELOCATED_BLOB_SHA256 = 'd765414fb2b23c4911196dd79ff2766c06514ae51869a932818d26733e4df7c9'
 ARENA_SHA256 = '68f01f1cb9df467ce8a9a8d3dc25545c4d7c3fd85529c8fcf5ffb1fa07b0b86f'
 MASK_BASE = 0x0A03D49D04
 GATE_EXIT = 0x40F18DFC

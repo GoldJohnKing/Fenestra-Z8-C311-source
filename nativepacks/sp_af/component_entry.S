@@ -6,9 +6,12 @@
  * x1 = out and w0 must return FX_OK (0). The routine does two things.
  *
  * 1. Seed the SP mask record once. The record lives at 0xA03D49D04: marker,
- *    photo mask, video mask. When the marker is absent the three words are
- *    written as 0x3146415A, 0x5F0, 0x6F0. When the marker is present nothing is
- *    touched, so a user who turned every mode off keeps that state.
+ *    photo mask, video mask. When the marker is absent the photo mask 0x5F0 and
+ *    the video mask 0x6F0 are written first and the marker 0x3146415A last, so
+ *    the marker is the commit point (Ruling U-4): an interruption leaves at most
+ *    a missing marker, never a marker over unwritten masks, and the next load
+ *    seeds again. When the marker is present nothing is touched, so a user who
+ *    turned every mode off keeps that state.
  * 2. Publish an empty export table: no providers, no symbols, one context word
  *    and the two registry callbacks the loader validates before publication.
  *    Both callbacks and the context word live in this unit, inside the EXEC
@@ -39,11 +42,11 @@ sp_af_init:
     movk    w11, #0x3146, lsl #16        /* w11 = 0x3146415A */
     cmp     w10, w11
     b.eq    .Lseeded
-    str     w11, [x9]                    /* marker */
-    movz    w11, #0x5f0
-    str     w11, [x9, #4]                /* photo mask default */
-    movz    w11, #0x6f0
-    str     w11, [x9, #8]                /* video mask default */
+    movz    w12, #0x5f0
+    str     w12, [x9, #4]                /* photo mask default */
+    movz    w12, #0x6f0
+    str     w12, [x9, #8]                /* video mask default */
+    str     w11, [x9]                    /* marker last: the commit point; w11 still holds 0x3146415A */
 .Lseeded:
     mov     w9, #56                      /* sizeof(FxNativePackExports) */
     mov     w10, #1                      /* FX_NATIVE_PACK_ABI */

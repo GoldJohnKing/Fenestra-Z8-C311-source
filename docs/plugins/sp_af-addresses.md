@@ -441,7 +441,7 @@ toggle stub 的边界由字节确定。第一条在 0x3E0，字 b8745ac9，是 l
 | context 零字 | 0x48C | 4 |
 | 保留余量 | 0x490 到 0x4A0 | 16 |
 
-行为。x0 是 host，x1 是 exports。先校验 x0、x1 非空，host->abi 等于 1，host->bytes 不小于 40（sizeof(FxNativePackHost)），否则返回 FX_ARGUMENT（1），一个字节也不写。然后读 0xA03D49D04：不等于 0x3146415A 时依次直写 0xA03D49D04 等于 0x3146415A、0xA03D49D08 等于 0x5F0、0xA03D49D0C 等于 0x6F0；等于时跳过。最后填导出表：abi 1、bytes 56、provider_count 与 symbol_count 为 0、providers 与 symbols 为空、context 指向 0x409B048C 的零字、event 指向 0x409B046C、pending 指向 0x409B0484，返回 FX_OK（0）。event 对 1 到 6 六个注册表事件（GUI_POLL、STOP、FAULT、RESUME、ABORT、PUBLISH）返回 FX_OK，其余返回 FX_ARGUMENT；pending 返回 0。
+行为。x0 是 host，x1 是 exports。先校验 x0、x1 非空，host->abi 等于 1，host->bytes 不小于 40（sizeof(FxNativePackHost)），否则返回 FX_ARGUMENT（1），一个字节也不写。然后读 0xA03D49D04：不等于 0x3146415A 时依次直写 0xA03D49D08 等于 0x5F0、0xA03D49D0C 等于 0x6F0、0xA03D49D04 等于 0x3146415A；等于时跳过。两个掩码在前，标记最后（裁定 U-4）：标记是提交点，装载在任一次写入之后被打断，至多留下标记缺失，不会出现标记在场而掩码未写，下次冷启动重新初始化。实现上 w11 在比较之前装好 0x3146415A，一直到最后那条存储指令都不再改动，两个默认值走 w12。最后填导出表：abi 1、bytes 56、provider_count 与 symbol_count 为 0、providers 与 symbols 为空、context 指向 0x409B048C 的零字、event 指向 0x409B046C、pending 指向 0x409B0484，返回 FX_OK（0）。event 对 1 到 6 六个注册表事件（GUI_POLL、STOP、FAULT、RESUME、ABORT、PUBLISH）返回 FX_OK，其余返回 FX_ARGUMENT；pending 返回 0。
 
 单元只写 x0、x9 到 x12 与 w0、w11，不碰栈，不碰 x19 到 x29 与 x30。它不含 movk 到 0x401E 或 0x409B 的拼址，三条 ADR 是仅有的非分支 PC 相对字，由 nativepacks/sp_af/sp_af.ld 在链接期按最终地址解析。完整反汇编（llvm-objdump 19.1.5）：
 
@@ -462,11 +462,11 @@ toggle stub 的边界由字节确定。第一条在 0x3E0，字 b8745ac9，是 l
 409b0414  movk    w11, #0x3146, lsl #16
 409b0418  cmp     w10, w11
 409b041c  b.eq    0x409b0434
-409b0420  str     w11, [x9]
-409b0424  mov     w11, #0x5f0
-409b0428  str     w11, [x9, #0x4]
-409b042c  mov     w11, #0x6f0
-409b0430  str     w11, [x9, #0x8]
+409b0420  mov     w12, #0x5f0
+409b0424  str     w12, [x9, #0x4]
+409b0428  mov     w12, #0x6f0
+409b042c  str     w12, [x9, #0x8]
+409b0430  str     w11, [x9]
 409b0434  mov     w9, #0x38
 409b0438  mov     w10, #0x1
 409b043c  stp     w10, w9, [x1]

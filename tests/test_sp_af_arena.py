@@ -234,10 +234,13 @@ def build_area(init, handler):
 
 
 # golden encodings of the two original routines (this project's own code, not SP bytes)
+# The seed block (+0x40..+0x54) stores the photo mask, the video mask, then the marker (Ruling U-4): the
+# marker is the commit point, so w11 keeps the marker value from the compare to the last store and the two
+# defaults travel in w12. The compare and its skip branch are byte-identical to the marker-first layout.
 INIT_HEX = (
     '200400b4010400b4090040b90b0440b90a0580523f05007160014a7a43030054'
     '89a093d2897aa0f24901c0f22a0140b94b2b8852cb28a6725f010b6bc0000054'
-    '2b0100b90bbe80522b0500b90bde80522b0900b9090780522a0080522a240029'
+    '0cbe80522c0500b90cde80522c0900b92b0100b9090780522a0080522a240029'
     '3f7c01293f7c01a9ea0100100b010010ec0100102ba802a92c1000f900008052'
     'c0035fd620008052c0035fd6290400513f15007120008052090080522091801a'
     'c0035fd600008052c0035fd600000000'
@@ -248,14 +251,16 @@ HANDLER_HEX = (
     '610500b9c0035fd6')
 
 INIT_MNEMONICS = ['cbz', 'cbz', 'ldr', 'ldr', 'mov', 'cmp', 'ccmp', 'b.lo', 'mov', 'movk', 'movk', 'ldr', 'mov', 'movk',
-                  'cmp', 'b.eq', 'str', 'mov', 'str', 'mov', 'str', 'mov', 'mov', 'stp', 'stp', 'stp', 'adr', 'adr',
+                  'cmp', 'b.eq', 'mov', 'str', 'mov', 'str', 'str', 'mov', 'mov', 'stp', 'stp', 'stp', 'adr', 'adr',
                   'adr', 'stp', 'str', 'mov', 'ret', 'mov', 'ret', 'sub', 'cmp', 'mov', 'mov', 'csel', 'ret', 'mov', 'ret']
 HANDLER_MNEMONICS = ['mov', 'mov', 'and', 'and', 'mov', 'movk', 'movk', 'str', 'str', 'ret']
 # both decoders print MOVZ as "mov"; these are every MOV/MOVK/AND/STR/STP/LDR operand string of the two units
-INIT_MOV = ['w10, #0x28', 'x9, #0x9d04', 'w11, #0x415a', 'w11, #0x5f0', 'w11, #0x6f0', 'w9, #0x38', 'w10, #1', 'w0, #0',
+INIT_MOV = ['w10, #0x28', 'x9, #0x9d04', 'w11, #0x415a', 'w12, #0x5f0', 'w12, #0x6f0', 'w9, #0x38', 'w10, #1', 'w0, #0',
             'w0, #1', 'w0, #1', 'w9, #0', 'w0, #0']
 INIT_MOVK = ['x9, #0x3d4, lsl #16', 'x9, #0xa, lsl #32', 'w11, #0x3146, lsl #16']
-INIT_STR = ['w11, [x9]', 'w11, [x9, #4]', 'w11, [x9, #8]', 'x12, [x1, #0x20]']
+# the record stores in program order: photo mask, video mask, marker last (the commit point), then the exports
+INIT_STR = ['w12, [x9, #4]', 'w12, [x9, #8]', 'w11, [x9]', 'x12, [x1, #0x20]']
+INIT_SEED_WRITES = [(PHOTO_ADDR, 4, PHOTO_DEFAULT), (VIDEO_ADDR, 4, VIDEO_DEFAULT), (MASK_BASE, 4, MARKER)]
 INIT_STP = ['w10, w9, [x1]', 'wzr, wzr, [x1, #8]', 'xzr, xzr, [x1, #0x10]', 'x11, x10, [x1, #0x28]']
 INIT_LDR = ['w9, [x0]', 'w11, [x0, #4]', 'w10, [x9]']
 HANDLER_MOV = ['w9, #0x5ff', 'w10, #0x6f1', 'x11, #0x9d08']
@@ -506,7 +511,8 @@ class SpAfRoutines(unittest.TestCase):
         self.assertEqual([o for m, o in handler_dis if m == 'and'], HANDLER_AND)
         self.assertEqual([o for m, o in handler_dis if m == 'str'], HANDLER_STR)
         self.assertNotIn('sp', ' '.join(o for _, o in handler_dis), 'the handler never touches the stack')
-        # the entry: host check (40, 1, ccmp #2 eq), marker, three values, the exports block, the three ADRs
+        # the entry: host check (40, 1, ccmp #0 eq), marker compare, the two defaults in w12 and then the
+        # marker store (the commit point), the exports block, the three ADRs
         self.assertEqual([o for m, o in init_dis if m == 'mov'], INIT_MOV)
         self.assertEqual([o for m, o in init_dis if m == 'movk'], INIT_MOVK)
         self.assertEqual([o for m, o in init_dis if m == 'str'], INIT_STR)
@@ -542,6 +548,10 @@ class SpAfRoutines(unittest.TestCase):
         self.assertEqual((hexint(handler['mask_base']), hexint(handler['photo_bits']), hexint(handler['video_bits'])),
                          (PHOTO_ADDR, PHOTO_BITS, VIDEO_BITS))
         self.assertEqual((init['marker'], init['photo_default'], init['video_default']), ('0x3146415a', '0x5f0', '0x6f0'))
+        # the recorded write order is data first and the marker last (Ruling U-4); the marker-first sentence is gone
+        self.assertIn('写入顺序是照片、视频、标记', init['semantics'])
+        self.assertIn('提交点', init['semantics'])
+        self.assertNotIn('写入顺序是标记、照片、视频', init['semantics'])
         self.assertEqual((handler['photo_bits'], handler['video_bits']), ('0x5ff', '0x6f1'))
         exports = init['abi']['exports']
         self.assertEqual((exports['abi'], exports['bytes'], exports['provider_count'], exports['symbol_count'], exports['providers'], exports['symbols']),
@@ -586,7 +596,7 @@ class SpAfRoutines(unittest.TestCase):
                                                                    'x11, 0x%x' % (SLOT + INIT_OFFSET + EVENT_AT),
                                                                    'x12, 0x%x' % (SLOT + INIT_OFFSET + CONTEXT_AT)])
         self.assertEqual([o for _, m, o in rows if m in ('str', 'stp', 'and', 'ccmp', 'csel')],
-                         ['w11, w10, #0x0, eq', 'w11, [x9]', 'w11, [x9, #0x4]', 'w11, [x9, #0x8]', 'w10, w9, [x1]',
+                         ['w11, w10, #0x0, eq', 'w12, [x9, #0x4]', 'w12, [x9, #0x8]', 'w11, [x9]', 'w10, w9, [x1]',
                           'wzr, wzr, [x1, #0x8]', 'xzr, xzr, [x1, #0x10]', 'x11, x10, [x1, #0x28]', 'x12, [x1, #0x20]',
                           'w0, w9, w0, ls', 'w0, w0, w9', 'w1, w1, w10', 'w0, [x11]', 'w1, [x11, #0x4]'])
 
@@ -636,7 +646,7 @@ class SpAfRoutines(unittest.TestCase):
             uc.mem_write(HOST, struct.pack('<II', abi, size) + bytes(32))
         def exports():
             return bytes(uc.mem_read(EXPORTS, EXPORTS_BYTES))
-        # marker absent (zero, all ones, a near miss): seed the marker and both defaults
+        # marker absent (zero, all ones, a near miss): seed both defaults and the marker
         for garbage in (0, 0xFFFFFFFF, 0x3146415B, 1):
             uc.mem_write(MASK_BASE, struct.pack('<III', garbage, 0xDEAD_BEEF, 0xCAFEBABE))
             host(); uc.mem_write(EXPORTS, b'\xaa' * EXPORTS_BYTES)
@@ -670,6 +680,54 @@ class SpAfRoutines(unittest.TestCase):
         for address in (event, pending, context):
             self.assertEqual(address & 3, 0)
             self.assertTrue(SLOT + AREA_BEGIN <= address < SLOT + INIT_OFFSET + INIT_SIZE, hex(address))
+
+    def test_init_writes_both_masks_before_the_marker(self):
+        """Ruling U-4: the marker is the commit point. The entry stores the photo mask, then the video mask,
+        then the marker, so an interruption after either mask store leaves the marker absent (the next cold
+        boot seeds again) and a present marker always means both masks are already in place."""
+        uc, regs = self.unicorn()
+        import unicorn
+        HOST, EXPORTS = 0x60000000, 0x60000100
+        entry = SLOT + INIT_OFFSET
+        uc.mem_write(HOST, struct.pack('<II', PACK_ABI, HOST_BYTES) + bytes(32))
+        stores, before = [], []
+
+        def on_store(uc_, access, address, size, value, data):
+            # Unicorn raises the write hook before the store lands: each snapshot is the record as it
+            # stands right before this store, i.e. right after the previous one
+            stores.append((address, size, value))
+            before.append(self.masks(uc_))
+
+        uc.hook_add(unicorn.UC_HOOK_MEM_WRITE, on_store, begin=MASK_BASE, end=MASK_BASE + 11)
+        # marker absent: photo, video, marker, in that order, and nothing else touches the record
+        for garbage in (0, 0xFFFFFFFF, 0x3146415B, 1):
+            stores.clear(); before.clear()
+            uc.mem_write(MASK_BASE, struct.pack('<III', garbage, 0xDEAD_BEEF, 0xCAFEBABE))
+            self.assertEqual(self.call(uc, regs, entry, [HOST, EXPORTS]), [FX_OK, EXPORTS])
+            self.assertEqual(stores, INIT_SEED_WRITES, hex(garbage))
+            # the record after each of the three stores shows the commit rule: the marker word is still
+            # the garbage value until both masks are in place, and it is written exactly once, last
+            after = before[1:] + [self.masks(uc)]
+            self.assertEqual(after, [(garbage, PHOTO_DEFAULT, 0xCAFEBABE), (garbage, PHOTO_DEFAULT, VIDEO_DEFAULT),
+                                     (MARKER, PHOTO_DEFAULT, VIDEO_DEFAULT)], hex(garbage))
+            for marker, _, _ in after[:-1]:
+                self.assertNotEqual(marker, MARKER, 'the marker went in before both masks')
+            self.assertEqual([a for a, _, _ in stores].count(MASK_BASE), 1)
+        # marker present: the skip branch is taken, so no store reaches the record at all (all-off included)
+        for photo, video in ((0, 0), (PHOTO_BITS, VIDEO_BITS), (0x123, 0x456)):
+            stores.clear()
+            uc.mem_write(MASK_BASE, struct.pack('<III', MARKER, photo, video))
+            self.assertEqual(self.call(uc, regs, entry, [HOST, EXPORTS]), [FX_OK, EXPORTS])
+            self.assertEqual(stores, [])
+            self.assertEqual(self.masks(uc), (MARKER, photo, video))
+        # an invalid host is refused before the seed block: nothing reaches the record
+        for abi, size in ((2, HOST_BYTES), (PACK_ABI, HOST_BYTES - 4)):
+            stores.clear()
+            uc.mem_write(MASK_BASE, struct.pack('<III', 0, 0x111, 0x222))
+            uc.mem_write(HOST, struct.pack('<II', abi, size) + bytes(32))
+            self.assertEqual(self.call(uc, regs, entry, [HOST, EXPORTS]), [FX_ARGUMENT, EXPORTS])
+            self.assertEqual(stores, [])
+        self.assertEqual(self.masks(uc), (0, 0x111, 0x222))
 
     def test_write_handler_filters_writes_and_returns(self):
         uc, regs = self.unicorn()
