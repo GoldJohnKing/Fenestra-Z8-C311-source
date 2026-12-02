@@ -1,6 +1,6 @@
 # Z8 C3.11 本地构建
 
-复建插件整合包（shared.wlm 形态）中的 9 个 WLM，按[整合包构建步骤](wlm-current-build.zh-CN.md)操作。
+复建插件整合包（shared.wlm 形态）中的 10 个 WLM，按[整合包构建步骤](wlm-current-build.zh-CN.md)操作。
 
 使用已发布的 WLM 时，可按[使用手册](z8-usage.zh-CN.md#准备底座)应用预编译补丁，或从固定源码重建精确的 `cold-retry3`。以下命令供开发者构建本地组件。先准备 Python 3.11+ 和 Linux x64 LLVM 19.1.5（官方 [LLVM 19.1.5](https://github.com/llvm/llvm-project/releases/tag/llvmorg-19.1.5) 发布包，其 `ld.lld` 依赖系统 libxml2），将 `clang`、`ld.lld`、`llvm-objcopy`、`llvm-nm` 加入 PATH，再用官方 C3.11 提取无 CRC MAIN。固件包和 MAIN 都会校验 SHA-256。[尼康原始文件](https://download.nikonimglib.com/archive8/wP5Vr003qbpC07ibhJ666rmRfF47/Z_8_0311.bin)
 
@@ -46,6 +46,16 @@ python -B host/build_z8_portrait_video.py --stock inputs/z8-c311-main.bin --foun
 ```
 
 Cube LUT 与照片拍摄菜单的构建命令见[整合包构建步骤](wlm-current-build.zh-CN.md)。
+
+## SP 单点 AF 拍摄对象侦测
+
+`sp_af.wlm` 的原生组件从 [South-Bridge/z8-single-point-subject-detection](https://github.com/South-Bridge/z8-single-point-subject-detection/tree/v36-lite) `v36-lite` 标签的快照构建。下列脚本浅克隆该仓库、检出标签、核对提交号 `f1f6ac97`、逐文件记录 SHA-256，再把 `data/`、`docs/`、`LICENSE` 与 `NOTICE` 解包到本地 vendor 子目录。已有快照时去掉 `--fetch`，脚本只按锁文件校验。SP 快照按该项目的 GPL-3.0 许可使用。
+
+```sh
+python scripts/prepare_sp_af_toolkit.py --fetch
+```
+
+快照目录不进 git，仓库只保存锁文件 `vendor/SP-z8-spd-v36lite.lock.json`。前端页和 `sp_af.wlm` 的构建命令见[整合包构建步骤](wlm-current-build.zh-CN.md)。
 
 ## Windows 调试工作台
 

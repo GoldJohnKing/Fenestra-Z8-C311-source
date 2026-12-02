@@ -517,7 +517,7 @@ ccmp 一条的字是 7A4A0160。用 clang 19.1.5 分别汇编改 nzcv、改 Rn�
 
 x0 是照片字，x1 是视频字。两个位集 0x5FF 与 0x6F1 不是连续位掩码，AND 指令的立即数编码不了，所以先用 movz 装进 w9、w10 再 AND；32 位 AND 顺带清掉寄存器高半，返回值是干净的 u32。然后写 [0xA03D49D08] 与 [0xA03D49D0C]，返回 x0 等于过滤后的照片字、x1 等于过滤后的视频字。输入 0xFFFFFFFF、0xFFFFFFFF 时写入 0x5FF 与 0x6F1，返回 (0x5FF, 0x6F1)；输入 0、0 时写入 0 与 0，全零是合法值。处理器无 PC 相对字，位置无关，只写 x0、x1、x9 到 x11，不碰栈与 x19 到 x30。
 
-读路径不用处理器：前端声明 TABLE 绑定，kind 等于 FX_BIND_TABLE（2），abi 等于 FX_CALL_BYTES（2），bytes 等于 8，flags 等于 FX_BIND_READ（1），address 等于 0xA03D49D08，用 FX_BIND_COPY（arg[2] 是偏移、arg[3] 是字节数）读原始两字，再按位集自行过滤。
+读路径不用处理器：前端声明 TABLE 绑定，kind 等于 FX_BIND_TABLE（2），abi 等于 FX_CALL_BYTES（2），bytes 等于 8，flags 等于 FX_BIND_READ（1），address 等于 0xA03D49D08，用 FX_BIND_COPY 读原始两字，再按位集自行过滤。读请求的布局是：操作 FX_S_PLATFORM，arg[0] 是 FX_BIND_COPY（值 4），arg[1] 是租约，arg[2] 是表内偏移 0，arg[3] 是字节数 8。src/platform.c 的 binding() 按 arg[0] 分发，所以 arg[0] 必须是 FX_BIND_COPY 本身，不能写成别的操作字而把 FX_BIND_COPY 挪到 arg[2]。arg[0] 写成 FX_BIND_CALL（值 3）时走的是函数调用路径，表绑定在 fx_platform_prepare_native 返回 FX_CAPABILITY，模块在 READ 阶段出错退出；Task 7 接手的继承模块正是这样错的，布局记录在 host/data/sp-af-persist.json 的 paths.read.call。
 
 ### 0x3E0 到 0x500 的覆盖
 

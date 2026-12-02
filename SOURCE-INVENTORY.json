@@ -123,8 +123,13 @@
     },
     {
       "path": "docs/plugins/sp_af-addresses.md",
-      "bytes": 48766,
-      "sha256": "a9f3979219ecbbe8463f31e5e3d2e6f8e2198faa053fad68819b05c8d5478c69"
+      "bytes": 49320,
+      "sha256": "31fe3518237c77d513d8b31c035468eb8d7eb4a8eb46511350693564f10d8ae9"
+    },
+    {
+      "path": "docs/plugins/sp_af.md",
+      "bytes": 4603,
+      "sha256": "96a764e8b2a44ee7351a25ec48f7c6823a1f4589c8352e7b322c37e2073f5242"
     },
     {
       "path": "docs/porting.md",
@@ -163,8 +168,8 @@
     },
     {
       "path": "docs/releases/wlm-shared-release-notes.md",
-      "bytes": 7699,
-      "sha256": "0a17b21a0cbf96d1df4ea928a75b6eead8eb94c0033ff571a95b41c476a4649d"
+      "bytes": 9272,
+      "sha256": "8eecbbee8711daeb10436477a0f3ed59e1591e207d829dbe6d547898d5f80a6a"
     },
     {
       "path": "docs/repacker.md",
@@ -183,13 +188,13 @@
     },
     {
       "path": "docs/wlm-current-build.zh-CN.md",
-      "bytes": 7896,
-      "sha256": "11ed81c829665f0d1cfb7fa40f326f65ca268066f77ecf2acc5de702e658a3aa"
+      "bytes": 9392,
+      "sha256": "3341f0d91cfac8af3ee12dd06c29738caa3e7d3ad570bcd54e6fc25f3e7d2515"
     },
     {
       "path": "docs/z8-build.zh-CN.md",
-      "bytes": 4412,
-      "sha256": "f7a8caf47f228e33d69ab94952e7063fa5c756e6f81a0a9ad01cf655af60c546"
+      "bytes": 5194,
+      "sha256": "b933b844319bc9631a7f3461a0fc468bea333d24823238ba03b9ea96ba2356cf"
     },
     {
       "path": "docs/z8-sdk.md",
@@ -2482,6 +2487,11 @@
       "sha256": "7aeaecc2e2f949491d2ce4c97381d4d0b335495d99492103b04a03c0bc724cb1"
     },
     {
+      "path": "tests/test_sp_af_release.py",
+      "bytes": 21154,
+      "sha256": "96c3bba4e951c0fac2640ea4cade7b2416ebee9cc4a84906bab4be19fa2de071"
+    },
+    {
       "path": "tests/test_sp_af_vendor.py",
       "bytes": 3209,
       "sha256": "577f8468a61cf396e36ec68c8392a46191ce4bb5e5bf045c92f4446368ae6bae"
@@ -2633,8 +2643,8 @@
     },
     {
       "path": "tests/test_z8_peer_overlap.py",
-      "bytes": 16375,
-      "sha256": "2524f04438336c6f7b9b1299aaae4bcff1b6111c74538baaf6016dfec596493b"
+      "bytes": 16197,
+      "sha256": "aa155f0edf75d6c79663288ae2ca64dc628c3a69d3324897f708458fe74437fa"
     },
     {
       "path": "tests/test_z8_photo_journal.py",

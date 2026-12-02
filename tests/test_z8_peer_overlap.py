@@ -31,11 +31,13 @@ from z8_wlm_v051_validation import (PEER_ARENA, PEER_MANIFEST, REVOKED, peer_cor
 TARGET = bytes.fromhex(STOCK_SHA256)
 REQUIRED = 7
 MANIFEST = ROOT / 'host/data/peer-destinations-v051.json'
-# The peer corpus in plugin order: the three published companions plus sp_af,
-# which joined after the 2026-11-26 release.
+# The peer corpus in plugin order: the three companions of the 2026-11-26
+# release plus sp_af, which joins the next release (see
+# docs/releases/wlm-shared-release-notes.md).  Every published name must be
+# present under build/release-check/FENESTRA/; sp_af.wlm there is the final
+# bundle the sp_af builder produces with the real frontend.
 PLUGINS = ('card_wav', 'cube_lut', 'portrait_video', 'sp_af')
-PUBLISHED = ('card_wav', 'cube_lut', 'portrait_video')
-PENDING = ('sp_af',)
+PUBLISHED = PLUGINS
 
 
 def read_peer_rows():
@@ -299,16 +301,11 @@ class PeerManifestEnforcement(unittest.TestCase):
                    decode_bundle((ROOT / f'build/release-check/FENESTRA/{name}.wlm').read_bytes(),
                                  module_id=name, target=TARGET)
                    for name in PUBLISHED}
-        # The published release predates sp_af.  Its three rows must still pin
-        # exactly; the only plugin the committed manifest may carry beyond the
-        # release is the pending one, whose row tests/test_sp_af_build.py pins
-        # against the component the sp_af builder produces.
-        committed = json.loads(PEER_MANIFEST.read_text())
-        self.assertEqual(set(committed) - set(PUBLISHED), set(PENDING))
-        published = self.holder / 'published-peer-manifest.json'
-        published.write_text(json.dumps({name: committed[name] for name in PUBLISHED}, indent=2) + '\n',
-                             encoding='utf-8')
-        verify_peer_manifest(bundles, published)
+        # Every WLM of the release set, sp_af.wlm included: the committed
+        # manifest must pin exactly these plugins and their record coverage.
+        # Whole-file digests are deliberately not compared; they change with
+        # the build host and the release repacking, coverage does not.
+        verify_peer_manifest(bundles, PEER_MANIFEST)
 
 
 if __name__ == '__main__':
