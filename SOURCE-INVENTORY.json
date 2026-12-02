@@ -357,6 +357,11 @@
       "sha256": "77961e4f946fe6a5653b1ba241f11f81d4e8ca10833b8a7cb9057930bc15a40e"
     },
     {
+      "path": "host/data/sp-af-persist.json",
+      "bytes": 9962,
+      "sha256": "0f5be1295566649d48a382161d3df4e6793ae4905a3c1896354bb7d28fe047dd"
+    },
+    {
       "path": "host/data/sp-af-slotmap.json",
       "bytes": 4211,
       "sha256": "b75ed704d9429469665fd9a0441a06f09295d20bbc658e7c637f571b4eb36680"
@@ -1385,6 +1390,11 @@
       "path": "modules/shared/module.c",
       "bytes": 477,
       "sha256": "7b1ed2e2d052b3dff31e64f732c090b1416499d5888451b9f9975910cc1db6bb"
+    },
+    {
+      "path": "modules/sp_af/module.c",
+      "bytes": 11327,
+      "sha256": "c6ce3e7a2c80fb0389093341a81f21e97db5bb57a5b7e0aaf3e0adcc4cff97ed"
     },
     {
       "path": "nativepacks/sp_af/component_entry.S",
@@ -2447,9 +2457,29 @@
       "sha256": "c6abd33a4d1db9dfb6c91fa23ceddf6530b4ebdf74660bb681077b0fd531c7a0"
     },
     {
+      "path": "tests/test_sp_af_module.c",
+      "bytes": 24982,
+      "sha256": "0336f1eb2e0bb51e0e84a7d005ddbb8bf52ee46bf4ace14204909bec8cbbfeae"
+    },
+    {
+      "path": "tests/test_sp_af_module.py",
+      "bytes": 14725,
+      "sha256": "81ea2f7ed96d1a9aa4b221f85f9f8aeafe67d41a9570762172975af0b786f83e"
+    },
+    {
+      "path": "tests/test_sp_af_module_core.c",
+      "bytes": 17960,
+      "sha256": "36fa2fa770c691d3927d7d89779c8048788d9d830dfe34c0f6a5e7d8218ca14c"
+    },
+    {
       "path": "tests/test_sp_af_patches.py",
       "bytes": 12875,
       "sha256": "4c7b6ccb6446020ba93b1430f4457f2e0a6ce92b1000f072454ded27f3bb9432"
+    },
+    {
+      "path": "tests/test_sp_af_persist.py",
+      "bytes": 34961,
+      "sha256": "417c5f92b31c53122c813c3f2745b14b22d52a68fa7f10e805d571943e034fd7"
     },
     {
       "path": "tests/test_sp_af_vendor.py",
