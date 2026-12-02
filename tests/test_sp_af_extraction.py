@@ -666,11 +666,13 @@ class SpAfExtraction(unittest.TestCase):
             for where, value in leaves(data):
                 if not isinstance(value, str) or where.endswith('sha256'):
                     continue  # digests are hashes of files, not carried bytes
-                if re.fullmatch(r'[0-9a-fA-F]+', value) and len(value) % 2 == 0:
-                    self.assertLessEqual(len(value) // 2, 8, f'{path.name}{where} carries more than 8 bytes')
-                if len(value) >= 16:
-                    self.assertNotIn(value.lower(), blob, f'{path.name}{where} copies span bytes')
-                    self.assertNotIn(value.lower(), arena, f'{path.name}{where} copies arena bytes')
+                # a 0x prefix marks a number, not bytes; drop it so both checks see the digits
+                digits = re.sub(r'^0[xX]', '', value)
+                if re.fullmatch(r'[0-9a-fA-F]+', digits) and len(digits) % 2 == 0:
+                    self.assertLessEqual(len(digits) // 2, 8, f'{path.name}{where} carries more than 8 bytes')
+                if len(digits) >= 16:
+                    self.assertNotIn(digits.lower(), blob, f'{path.name}{where} copies span bytes')
+                    self.assertNotIn(digits.lower(), arena, f'{path.name}{where} copies arena bytes')
 
     def test_document_carries_the_decomposition_evidence(self):
         self.assertTrue(DOC.is_file(), f'{DOC.relative_to(ROOT)} is missing')

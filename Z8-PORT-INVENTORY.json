@@ -547,7 +547,7 @@
     "verify_source.py": "2b0935bb1788687c85e8a6afbcb36420114939d95f80be814a9fea3ca80823e2",
     "verify_z8_source.py": "183f15cb17620550c6509ac596630067a0ff8213dfad7904029b0835478c1297",
     "启动Z8调试工作台.cmd": "1e5e54f63ea56a2715b5d63cfaae99384abcde298de63593c9263fe50b7f7da2",
-    "SOURCE-INVENTORY.json": "3228e35b1c2bf34bb5eb24ca2b133ae38cec2b50d73ecf998c29b31d52361ff6",
+    "SOURCE-INVENTORY.json": "91d78bf058d51b2c6c10ed183f1458a13e03b2262ebddf230e65262630f48b67",
     "docs/releases/wlm-current-20261128-manifest.json": "cb544bfff6bff6da279d4bd7d8f1078cf1a00f346a1f6d6cbb588c07afb2ffde",
     "docs/releases/wlm-current-20261128-verification.json": "b9f0241ae823d0e40341ed6fca144ab22773707c4e03623d1e227436452e1dfc",
     "docs/releases/wlm-current-20261128.md": "035763b2e11f0648e094423a5a7a5d005689ff5f03e1c263fd56f88136bd471f",
@@ -564,6 +564,6 @@
     "tests/test_sp_af_patches.py": "4c7b6ccb6446020ba93b1430f4457f2e0a6ce92b1000f072454ded27f3bb9432",
     "host/data/sp-af-extracted.json": "c25ae2b55282e9c5c6d1939a4ee94bfc2d6ac3088a11c0e59d32fd6157440da9",
     "host/data/sp-af-slotmap.json": "67706eb748a12f23fd713eb2b4260a8cc551124a48d7d02d58a56e2a085634ca",
-    "tests/test_sp_af_extraction.py": "94ee6496bc3df55979bff3ab60c86c34544929eef4855c700861eef759b4cc14"
+    "tests/test_sp_af_extraction.py": "15bdaad73e617fba0923cc846d81f0df0ecdb46952e30c38eee3e5b9c045ad3c"
   }
 }

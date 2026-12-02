@@ -2408,8 +2408,8 @@
     },
     {
       "path": "tests/test_sp_af_extraction.py",
-      "bytes": 41420,
-      "sha256": "94ee6496bc3df55979bff3ab60c86c34544929eef4855c700861eef759b4cc14"
+      "bytes": 41575,
+      "sha256": "15bdaad73e617fba0923cc846d81f0df0ecdb46952e30c38eee3e5b9c045ad3c"
     },
     {
       "path": "tests/test_sp_af_patches.py",
