@@ -7,10 +7,14 @@
  * arg[0] = FX_BIND_COPY, arg[1] = the lease, arg[2] = 0 (offset) and
  * arg[3] = 8 (count), which is what src/platform.c binding() dispatches for a
  * table; a TABLE binding cannot be called (FX_BIND_CALL refuses it with
- * FX_CAPABILITY). One toggle writes both words through the slot's write
- * handler at 0x409B04A0 with one AAPCS64 call frame; the handler filters each
- * word, direct-writes both and returns the filtered pair. There is no master
- * switch and no PUBLISH sanitize write (design 5.4). */
+ * FX_CAPABILITY). Every toggle reads the two words again before it writes
+ * (Ruling T7-2): the settings block's whole-record restore can rewrite both
+ * words between two reads, so the write carries the words as the camera holds
+ * them now with only the picked row's bit changed, never the bits of an older
+ * read. The write goes through the slot's write handler at 0x409B04A0 with
+ * one AAPCS64 call frame; the handler filters each word, direct-writes both
+ * and returns the filtered pair, and the module reads back once more. There
+ * is no master switch and no PUBLISH sanitize write (design 5.4). */
 #include "fenestra_sdk.h"
 #include "fenestra_memory.h"
 
@@ -18,7 +22,7 @@ enum {SP_AF_PHOTO_BITS=0x5FFu,SP_AF_VIDEO_BITS=0x6F1u,SP_AF_ROWS=11u};
 #define SP_AF_MASK_ADDRESS UINT64_C(0xA03D49D08)
 #define SP_AF_HANDLER_ADDRESS UINT64_C(0x409B04A0) /* slot 0x409B0000 + 0x4A0, the write handler of sp-af-arena.json */
 enum {SP_AF_PAGE=1u,SP_AF_ROW=2u,SP_AF_STATUS=SP_AF_ROW+SP_AF_ROWS}; /* ids: the page, 11 rows, the status row */
-enum {CONFIGURE,DECLARE_MASK,DECLARE_WRITE,OPEN_MASK,OPEN_WRITE,PAGE,READ,ROW,STATUS,POLL,WRITE};
+enum {CONFIGURE,DECLARE_MASK,DECLARE_WRITE,OPEN_MASK,OPEN_WRITE,PAGE,READ,ROW,STATUS,POLL,REFRESH,WRITE};
 
 typedef struct {uint32_t bit,photo_mode,video_mode,sub_mode,text;const char *label;} SpAfRow;
 /* One row per detection bit, in bit order (host/data/sp-af-persist.json).
@@ -47,10 +51,11 @@ static const FxBindingInfo sp_af_write_binding={.name="sp_af.write",.kind=FX_BIN
     .flags=0u,.capabilities=FX_SDK_NATIVE,.bytes=0u,.address=SP_AF_HANDLER_ADDRESS};
 
 static FxSdkClient client;
-/* photo and video: the filtered words the camera held at the last read. next_photo and
- * next_video: the words of the write in flight; they become the model only when the
- * handler accepted the write, so a refused write leaves the model as the camera has it. */
-static uint32_t stage,unavailable,row_index,photo,video,next_photo,next_video,status_pending;
+/* photo and video: the filtered words the camera held at the last read. pick_row and pick_value: the
+ * accepted change waiting for its write. next_photo and next_video: the words of the write in flight,
+ * the words of the read just before it with the picked row's bit changed; they become the model only
+ * when the handler accepted the write, so a refused write leaves the model as the camera has it. */
+static uint32_t stage,unavailable,row_index,photo,video,next_photo,next_video,pick_row,pick_value,status_pending;
 /* revision[i]: the control revision of row i's last PUT, the stamp a change event must carry.
  * shown[i]: 0 not published, 1 off, 2 on; a row is republished only when its value changes. */
 static uint32_t revision[SP_AF_ROWS],shown[SP_AF_ROWS];
@@ -127,17 +132,28 @@ static FxResult take(const FxServiceReply *r) {
             event.value>1u)return FX_OK;
         uint32_t i=event.control-SP_AF_ROW;
         if(event.reserved==revision[i] && event.value!=is_on(i)) {
-            /* the row as last published was changed: every covered domain bit in one write */
-            uint32_t p=photo_bit(i),v=video_bit(i);
-            next_photo=photo;next_video=video;
-            if(event.value) {next_photo|=p;next_video|=v;}else {next_photo&=~p;next_video&=~v;}
-            stage=WRITE;
+            /* the row as last published was changed: read the words first (Ruling T7-2), then write */
+            pick_row=i;pick_value=event.value;stage=REFRESH;
         } else {
             /* The core already applied the pick to the row (src/platform.c input): the shown
              * value was chosen again, or the pick came from a view older than the row's last
              * publication. Publish the row again so it shows the model and carries a fresh
              * revision; a stale pick is not written. */
             shown[i]=0u;row_index=i;stage=ROW;
+        }
+    } else if(stage==REFRESH) {
+        /* The settings block's whole-record restore can rewrite both words between two reads. Take the
+         * words as the camera holds them now as the model and change only the picked row's bit on them. */
+        if(refused(r->result)) {unavailable=1u;start_rows();}
+        else if(r->result!=FX_OK)return r->result;
+        else if(r->bytes!=8u)return FX_INTEGRITY;
+        else {
+            uint32_t raw[2];memcpy(raw,r->data,sizeof(raw));
+            photo=raw[0]&SP_AF_PHOTO_BITS;video=raw[1]&SP_AF_VIDEO_BITS;
+            uint32_t p=photo_bit(pick_row),v=video_bit(pick_row);
+            next_photo=photo;next_video=video;
+            if(pick_value) {next_photo|=p;next_video|=v;}else {next_photo&=~p;next_video&=~v;} /* every covered domain in one write */
+            stage=WRITE;
         }
     } else if(stage==WRITE) {
         if(refused(r->result)) {unavailable=1u;start_rows();} /* the model keeps the words the camera holds */
@@ -154,7 +170,7 @@ static FxResult submit(const FxServiceModule *api) {
     if(stage==DECLARE_WRITE)return fx_sdk_declare(&client,api,&sp_af_write_binding);
     if(stage==OPEN_MASK)return fx_sdk_open(&client,api,sp_af_mask_binding.name,1u);
     if(stage==OPEN_WRITE)return fx_sdk_open(&client,api,sp_af_write_binding.name,1u);
-    if(stage==READ)return fx_sdk_platform(&client,api,FX_BIND_COPY,mask_binding,0u,8u,0,0u); /* offset 0, 8 bytes */
+    if(stage==READ || stage==REFRESH)return fx_sdk_platform(&client,api,FX_BIND_COPY,mask_binding,0u,8u,0,0u); /* offset 0, 8 bytes */
     if(stage==POLL)return fx_sdk_events(&client,api);
     if(stage==WRITE) {
         FxNativeCallFrame frame;memset(&frame,0,sizeof(frame));

@@ -547,7 +547,7 @@
     "verify_source.py": "2b0935bb1788687c85e8a6afbcb36420114939d95f80be814a9fea3ca80823e2",
     "verify_z8_source.py": "183f15cb17620550c6509ac596630067a0ff8213dfad7904029b0835478c1297",
     "启动Z8调试工作台.cmd": "1e5e54f63ea56a2715b5d63cfaae99384abcde298de63593c9263fe50b7f7da2",
-    "SOURCE-INVENTORY.json": "a338ed58d8817cea3ae0cef3d7cc5a643aaf696d18cf96c4c4b1fa40d41d8ea0",
+    "SOURCE-INVENTORY.json": "7763442880f945492919c66be5edfba5ba9212874139727a0530e5ca86fe381a",
     "docs/releases/wlm-current-20261128-manifest.json": "cb544bfff6bff6da279d4bd7d8f1078cf1a00f346a1f6d6cbb588c07afb2ffde",
     "docs/releases/wlm-current-20261128-verification.json": "b9f0241ae823d0e40341ed6fca144ab22773707c4e03623d1e227436452e1dfc",
     "docs/releases/wlm-current-20261128.md": "035763b2e11f0648e094423a5a7a5d005689ff5f03e1c263fd56f88136bd471f",
@@ -572,11 +572,11 @@
     "tests/test_sp_af_arena.py": "b1ca2af5fc03834f82a6a4af26d1efe73877f9f9bcee62803d9cdd72321c5c52",
     "host/build_z8_sp_af.py": "02c0a5fae47990558988882c9218ec074fed705cf88e26cc92e6db00ab2f8479",
     "tests/test_sp_af_build.py": "07afdb18b33d0fd01147e8dc4181658c4b09346c59bb2dfc51390f9851c94fd8",
-    "host/data/sp-af-persist.json": "0f5be1295566649d48a382161d3df4e6793ae4905a3c1896354bb7d28fe047dd",
-    "modules/sp_af/module.c": "c6ce3e7a2c80fb0389093341a81f21e97db5bb57a5b7e0aaf3e0adcc4cff97ed",
-    "tests/test_sp_af_module.c": "0336f1eb2e0bb51e0e84a7d005ddbb8bf52ee46bf4ace14204909bec8cbbfeae",
+    "host/data/sp-af-persist.json": "2d3ee478c345ac9bbf6036d75ab2b9eae676cda951a1d74568466a81d2dc8dbc",
+    "modules/sp_af/module.c": "0f207c04e26e7348409ecccf06a5f2a4f11776fb59c47370d43adc4bc68dc7c9",
+    "tests/test_sp_af_module.c": "6873140af42fd0a0f018efb6ffa4523d1b001eae742a9158c061de3f1e425ad5",
     "tests/test_sp_af_module.py": "81ea2f7ed96d1a9aa4b221f85f9f8aeafe67d41a9570762172975af0b786f83e",
-    "tests/test_sp_af_module_core.c": "36fa2fa770c691d3927d7d89779c8048788d9d830dfe34c0f6a5e7d8218ca14c",
-    "tests/test_sp_af_persist.py": "417c5f92b31c53122c813c3f2745b14b22d52a68fa7f10e805d571943e034fd7"
+    "tests/test_sp_af_module_core.c": "73573e6e45a154ecd1cf2bdb62e2613d6b427e8b5c27887b755ffc0bb93dbcf2",
+    "tests/test_sp_af_persist.py": "7aeaecc2e2f949491d2ce4c97381d4d0b335495d99492103b04a03c0bc724cb1"
   }
 }

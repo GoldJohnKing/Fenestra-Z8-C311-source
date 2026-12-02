@@ -26,12 +26,17 @@ static uint32_t memory[2],want_photo,want_video;
 static uint32_t copies,frames,refuse_write;
 static uint64_t frame_photo,frame_video;
 static uint64_t last_frame[9];
+/* the camera side in call order: every copy with the words it returned, every frame with the words it carried */
+enum {OP_COPY=1u,OP_FRAME=2u};
+static struct {uint32_t kind,a,b;} log[512];
+static uint32_t log_n;
+static void logged(uint32_t kind,uint32_t a,uint32_t b) {assert(log_n<512u);log[log_n].kind=kind;log[log_n].a=a;log[log_n].b=b;++log_n;}
 
 static FxResult io_read(void *context,uint64_t address,void *out,uint32_t bytes) {
     /* src/platform_native.c read_bytes reads the address directly; only the two mask words exist here */
     (void)context;
     if(address<MASK_BASE || address-MASK_BASE>8u || bytes>8u || address-MASK_BASE>8u-bytes)return FX_BOUNDS;
-    memcpy(out,(const uint8_t *)memory+(size_t)(address-MASK_BASE),bytes);++copies;return FX_OK;
+    memcpy(out,(const uint8_t *)memory+(size_t)(address-MASK_BASE),bytes);++copies;logged(OP_COPY,memory[0],memory[1]);return FX_OK;
 }
 static uint64_t placeholder(uint64_t a,uint64_t b,uint64_t c,uint64_t d,uint64_t e,uint64_t f,uint64_t g,uint64_t h) {
     (void)b;(void)c;(void)d;(void)e;(void)f;(void)g;(void)h;return a; /* never called: the profile's one binding */
@@ -40,7 +45,7 @@ static FxResult io_call_frame(void *context,const FxNamedBinding *binding,FxNati
     (void)context;
     assert(!strcmp(binding->name,"sp_af.write") && binding->kind==FX_BIND_FUNCTION && binding->abi==FX_CALL_AAPCS64 &&
            binding->address==SP_AF_HANDLER_ADDRESS); /* the module bound the slot's handler, nothing else */
-    ++frames;frame_photo=frame->integer[0];frame_video=frame->integer[1];
+    ++frames;frame_photo=frame->integer[0];frame_video=frame->integer[1];logged(OP_FRAME,(uint32_t)frame->integer[0],(uint32_t)frame->integer[1]);
     for(uint32_t i=0u;i<9u;++i)last_frame[i]=frame->integer[i];
     if(refuse_write)return FX_STATE;
     /* write_handler.S: 32-bit AND with the bit sets clears the upper half, then both words are written straight back */
@@ -70,7 +75,7 @@ static void reset(uint32_t seed_photo,uint32_t seed_video,uint32_t caps) {
     api=(FxServiceModule){.base={.bytes=sizeof(api)},.service_abi=FX_SERVICE_ABI,.owner=9u,.generation=5u,
         .capabilities=caps,.exchange=&wire};
     memory[0]=seed_photo;memory[1]=seed_video;want_photo=seed_photo;want_video=seed_video;
-    copies=frames=refuse_write=0u;frame_photo=frame_video=0u;memset(last_frame,0,sizeof(last_frame));
+    copies=frames=refuse_write=log_n=0u;frame_photo=frame_video=0u;memset(last_frame,0,sizeof(last_frame));
 }
 static void step(void) {
     assert(fenestra_module_entry(&api.base)==0);
@@ -122,16 +127,21 @@ static void check_rows(uint32_t enabled) {
     assert(core_control(SP_AF_STATUS)->kind==FX_UI_ACTION && !(core_control(SP_AF_STATUS)->flags&FX_UI_ENABLED));
     assert(!strcmp(core_control(SP_AF_STATUS)->label,STATUS_LABEL));
 }
-/* one pick of `bit` to `value`: exactly one frame carries the model's new words, one re-read follows,
- * and in the core only that row (and the status row) get a new revision */
+/* one pick of `bit` to `value`: the module reads the words, sends exactly one frame with the camera's words
+ * changed in that row's bit only, then reads back; in the core only that row (and the status row) get a new revision */
 static void toggle(uint32_t bit,uint32_t value) {
-    uint32_t i=index_of(bit),id=SP_AF_ROW+i,frames_before=frames,copies_before=copies;
+    uint32_t i=index_of(bit),id=SP_AF_ROW+i,frames_before=frames,copies_before=copies,log_before=log_n;
     uint32_t kept[SP_AF_ROWS];for(uint32_t k=0u;k<SP_AF_ROWS;++k)kept[k]=core_revision(SP_AF_ROW+k);
     uint32_t status_kept=core_revision(SP_AF_STATUS),p=sp_af_rows[i].photo_mode?bit:0u,v=sp_af_rows[i].video_mode?bit:0u;
+    uint32_t fresh_photo=memory[0],fresh_video=memory[1];
     if(value){want_photo|=p;want_video|=v;}else{want_photo&=~p;want_video&=~v;}
     assert(core_control(id)->value!=value);
     pick(id,value);ticks(40u);
-    assert(stage==POLL && frames==frames_before+1u && copies==copies_before+1u);
+    assert(stage==POLL && frames==frames_before+1u && copies==copies_before+2u);
+    assert(log_n==log_before+3u); /* read, write, read back: the read comes before every write */
+    assert(log[log_before].kind==OP_COPY && log[log_before].a==fresh_photo && log[log_before].b==fresh_video);
+    assert(log[log_before+1u].kind==OP_FRAME && log[log_before+1u].a==want_photo && log[log_before+1u].b==want_video);
+    assert(log[log_before+2u].kind==OP_COPY && log[log_before+2u].a==want_photo && log[log_before+2u].b==want_video);
     assert(frame_photo==want_photo && frame_video==want_video); /* both words, or the one domain the row covers */
     for(uint32_t k=2u;k<9u;++k)assert(last_frame[k]==0u); /* only the two mask words travel */
     assert((frame_photo>>32)==0u && (frame_video>>32)==0u);
@@ -140,6 +150,42 @@ static void toggle(uint32_t bit,uint32_t value) {
     for(uint32_t k=0u;k<SP_AF_ROWS;++k)if(k!=i)assert(core_revision(SP_AF_ROW+k)==kept[k]); /* no other row is republished */
     assert(on_bits()==((want_photo|want_video)&(SP_AF_PHOTO_BITS|SP_AF_VIDEO_BITS)));
     check_status();
+}
+/* Ruling T7-2: the settings block restored the whole record from its flash copy between the module's last read
+ * and this pick (the real core sees the words change under its binding). The module must read first, then change
+ * only its own bit on the words it just read; the stale model must not write its old bits back. */
+static void toggle_restored(uint32_t bit,uint32_t value,uint32_t restored_photo,uint32_t restored_video,uint32_t refuse) {
+    uint32_t i=index_of(bit),id=SP_AF_ROW+i,frames_before=frames,copies_before=copies,log_before=log_n;
+    uint32_t p=sp_af_rows[i].photo_mode?bit:0u,v=sp_af_rows[i].video_mode?bit:0u;
+    assert(memory[0]==want_photo && memory[1]==want_video && photo==want_photo && video==want_video);
+    memory[0]=restored_photo;memory[1]=restored_video; /* the restore writer puts the flash copy back as it is */
+    uint32_t fresh_photo=memory[0],fresh_video=memory[1]; /* what the module's read returns */
+    uint32_t clean_photo=fresh_photo&SP_AF_PHOTO_BITS,clean_video=fresh_video&SP_AF_VIDEO_BITS; /* what its filter keeps */
+    uint32_t expect_photo=value?(clean_photo|p):(clean_photo&~p),expect_video=value?(clean_video|v):(clean_video&~v);
+    uint32_t kept[SP_AF_ROWS];for(uint32_t k=0u;k<SP_AF_ROWS;++k)kept[k]=core_revision(SP_AF_ROW+k);
+    assert(core_control(id)->value!=value);
+    refuse_write=refuse;pick(id,value);ticks(60u);
+    /* read, frame, and (only when the frame was accepted) the read-back */
+    assert(stage==POLL && frames==frames_before+1u && copies==copies_before+(refuse?1u:2u) && log_n==log_before+(refuse?2u:3u));
+    assert(log[log_before].kind==OP_COPY && log[log_before].a==fresh_photo && log[log_before].b==fresh_video);
+    assert(log[log_before+1u].kind==OP_FRAME && log[log_before+1u].a==expect_photo && log[log_before+1u].b==expect_video);
+    if(!refuse)assert(log[log_before+2u].kind==OP_COPY);
+    assert(frame_photo==expect_photo && frame_video==expect_video); /* only this row's bit changed on the fresh words */
+    assert(photo==memory[0] && video==memory[1]); /* the model is the camera's state again, refused or not */
+    if(refuse) {
+        /* the refused frame wrote nothing; the disabled page shows the restored words, every row republished */
+        assert(unavailable && !strcmp(shown_status(),"功能未准备完成") && memory[0]==restored_photo && memory[1]==restored_video);
+        want_photo=clean_photo;want_video=clean_video;check_rows(0u); /* the page shows the filtered fresh words */
+        for(uint32_t k=0u;k<SP_AF_ROWS;++k)assert(core_revision(SP_AF_ROW+k)!=kept[k]);
+    } else {
+        assert(memory[0]==expect_photo && memory[1]==expect_video);
+        want_photo=expect_photo;want_video=expect_video;
+        assert(core_revision(id)!=kept[i]); /* the picked row is republished from the fresh words */
+    }
+    for(uint32_t k=0u;k<SP_AF_ROWS;++k)assert(core_control(SP_AF_ROW+k)->value==((sp_af_rows[k].bit&(want_photo|want_video))?1u:0u)); /* the page shows the camera */
+    assert(on_bits()==((want_photo|want_video)&(SP_AF_PHOTO_BITS|SP_AF_VIDEO_BITS)));
+    if(!refuse)check_status(); /* a refused page shows the unavailable text instead */
+    refuse_write=0u;
 }
 /* A hand-built platform request for a second owner, straight into fx_platform_dispatch
  * (the service gates are exercised by the module scenarios above). */
@@ -213,7 +259,7 @@ int main(void) {
     /* 8. a refused write disables the page; the core's rows show the model, not the refused pick */
     reset(SEED_PHOTO,SEED_VIDEO,REQUIRED_CAPS);boot();refuse_write=1u;
     pick(SP_AF_ROW,1u);ticks(60u);
-    assert(unavailable && frames==1u && stage==POLL && memory[0]==SEED_PHOTO && memory[1]==SEED_VIDEO);
+    assert(unavailable && frames==1u && copies==2u && stage==POLL && memory[0]==SEED_PHOTO && memory[1]==SEED_VIDEO);
     assert(!strcmp(shown_status(),"功能未准备完成"));check_rows(0u);
     assert(core_control(SP_AF_ROW)->value==0u && photo==SEED_PHOTO); /* single point is still off in the model and on the page */
     assert(pick_with(SP_AF_ROW+index_of(0x10u),0u,core_revision(SP_AF_ROW+index_of(0x10u)))==FX_EMPTY); /* disabled rows take no input */
@@ -223,7 +269,24 @@ int main(void) {
     assert(unavailable && owner.binding_count==0u && !copies && !frames);
     assert(!strcmp(shown_status(),"功能未准备完成"));check_rows(0u);
     assert(pick_with(SP_AF_ROW,1u,core_revision(SP_AF_ROW))==FX_EMPTY);ticks(30u);assert(!frames && !copies && stage==POLL);
-    /* 10. the read contract against the real core, without the module: a table is read with op
+    /* 10. Ruling T7-2: the settings block restored the record between the module's last read and the next pick.
+     * Every pick reads first and changes only its own bit on the words it just read. */
+    reset(SEED_PHOTO,SEED_VIDEO,REQUIRED_CAPS);boot(); /* the page shows 0x5F0/0x6F0: single point off, the rest on */
+    toggle_restored(0x1u,1u,0x000u,0x000u,0u);          /* the flash copy is all-off: setting single point must not bring the stale 0x5F0/0x6F0 back */
+    assert(want_photo==0x001u && want_video==0x001u && on_bits()==0x001u);
+    toggle_restored(0x10u,1u,0x5FFu,0x6F1u,0u);         /* the flash copy is all-on: the fresh words already hold the pick and are carried unchanged */
+    assert(want_photo==0x5FFu && want_video==0x6F1u && on_bits()==0x7FFu);
+    toggle_restored(0x10u,0u,0x001u,0x001u,0u);         /* the flash copy lost every other bit: clearing wide (S) must not re-create them */
+    assert(want_photo==0x001u && want_video==0x001u && on_bits()==0x001u);
+    toggle_restored(0x100u,1u,0x5FFu,0x6F1u,0u);        /* a photo-only row: the video word is carried as read */
+    assert(want_photo==0x5FFu && want_video==0x6F1u);
+    toggle_restored(0x200u,0u,0x001u,0x001u,0u);        /* a video-only row: the photo word is carried as read */
+    assert(want_photo==0x001u && want_video==0x001u && on_bits()==0x001u);
+    toggle_restored(0x400u,1u,0xFFFFFFFFu,0xDEADBEEFu,0u);     /* the flash copy is garbage: the fresh words are filtered before the bit changes */
+    assert(want_photo==0x5FFu && want_video==0x6E1u && on_bits()==0x7FFu);
+    toggle_restored(0x10u,0u,SEED_PHOTO,SEED_VIDEO,1u); /* the handler refuses: the page shows the restored words, nothing is written */
+    assert(frames==7u && want_photo==SEED_PHOTO && want_video==SEED_VIDEO && on_bits()==0x7F0u);
+    /* 11. the read contract against the real core, without the module: a table is read with op
      * FX_BIND_COPY (arg[2] offset, arg[3] count) and cannot be called or stored through */
     reset(SEED_PHOTO,SEED_VIDEO,REQUIRED_CAPS); /* seeds the mask words; the module itself is not booted here */
     assert(fx_platform_init(&probe_owner,&platform,7u,5u,REQUIRED_CAPS)==FX_OK);
@@ -240,6 +303,6 @@ int main(void) {
     assert(probe_request(FX_BIND_CALL,0,0u,lease,FX_BIND_COPY,8u).result==FX_CAPABILITY); /* a subop in arg[2] does not read a table */
     assert(probe_request(FX_BIND_STORE,0,0u,lease,0u,8u).result==FX_CAPABILITY); /* the binding is read-only */
     assert(copies==2u && frames==0u && memory[0]==SEED_PHOTO && memory[1]==SEED_VIDEO); /* the two good copies, no write */
-    puts("PASS: sp_af frontend runs through the real service and platform dispatch: declares and opens both bindings, reads the table with FX_BIND_COPY and filters, dual-domain picks write both words, single-domain picks one, stale and repeated picks keep the rows responsive, refused services disable the page without writing");
+    puts("PASS: sp_af frontend runs through the real service and platform dispatch: declares and opens both bindings, reads the table with FX_BIND_COPY and filters, every pick reads the words before one frame changes only its row's bit and reads back, dual-domain picks write both words, single-domain picks one, a restored record is never overwritten with stale bits, stale and repeated picks keep the rows responsive, refused services disable the page without writing");
     return 0;
 }

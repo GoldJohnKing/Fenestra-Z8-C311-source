@@ -493,8 +493,11 @@ class SpAfPersist(unittest.TestCase):
         self.assertEqual(rules['video'], 'raw & 0x6f1')
         self.assertTrue(rules['zero_is_valid'])
         self.assertFalse(rules['publish_sanitize'])
-        self.assertEqual(rules['write'], 'fx_sdk_call_frame with the two new words; the handler ANDs each with its bit set, '
-                         'direct-writes 0xa03d49d08 and 0xa03d49d0c and returns the filtered pair')
+        # Ruling T7-2: every toggle reads the words first and changes only its row's bit on the fresh words
+        self.assertEqual(rules['write'], "read before write (Ruling T7-2): each toggle first re-reads the two words through the TABLE binding "
+                         "(one FX_BIND_COPY of 8 bytes), applies the row's bit change onto the fresh words, then fx_sdk_call_frame with the "
+                         "two new words; the handler ANDs each with its bit set, direct-writes 0xa03d49d08 and 0xa03d49d0c and returns the "
+                         "filtered pair; the module reads back once more after an accepted write")
         self.assertEqual(rules['read'], 'TABLE binding 0xa03d49d08 (8 bytes, FX_BIND_READ) through FX_BIND_COPY, then filtered per domain')
 
     def test_rows_write_both_domains_or_one(self):
@@ -532,6 +535,10 @@ class SpAfPersist(unittest.TestCase):
                           platform_enum('FX_BIND_FUNCTION'), platform_enum('FX_CALL_AAPCS64')), (2, 2, 1, 1, 5))
         self.assertEqual(paths['read']['name'], 'sp_af.mask')
         self.assertEqual(paths['write']['name'], 'sp_af.write')
+        # the write is preceded by the same read as the page-open path (Ruling T7-2)
+        prelude = paths['write']['prelude']
+        self.assertEqual({k: prelude[k] for k in ('operation', 'op', 'offset', 'count')},
+                         {k: call[k] for k in ('operation', 'op', 'offset', 'count')})
         self.assertEqual(paths['handler_offset'], '0x4a0')
         self.assertEqual(paths['entry_offset'], '0x3e0')
         self.assertEqual((hexint(arena['write_handler']['offset']), hexint(arena['write_handler']['slot_address'])),
