@@ -123,8 +123,8 @@
     },
     {
       "path": "docs/plugins/sp_af-addresses.md",
-      "bytes": 35441,
-      "sha256": "623bd485af576ca0ab2e3f95e36d5eedf5760be59c0800a5824830349794d579"
+      "bytes": 48696,
+      "sha256": "efd03bee3bc6aa39d64c3841176bc5d731a85866b181aa9012dd66a743c5b725"
     },
     {
       "path": "docs/porting.md",
@@ -335,6 +335,11 @@
       "path": "host/data/peer-destinations-v051.json",
       "bytes": 3984,
       "sha256": "c49baad4470a46deb22b7b68adb8d08d4d791b58d69eef7e58d809e63aef82b6"
+    },
+    {
+      "path": "host/data/sp-af-arena.json",
+      "bytes": 23696,
+      "sha256": "61880d2be2c16b491db53610726ed87d593d315c714fa9a937b86f4b4223f051"
     },
     {
       "path": "host/data/sp-af-extracted.json",
@@ -1377,6 +1382,21 @@
       "sha256": "7b1ed2e2d052b3dff31e64f732c090b1416499d5888451b9f9975910cc1db6bb"
     },
     {
+      "path": "nativepacks/sp_af/component_entry.S",
+      "bytes": 3947,
+      "sha256": "16058569317c650ce63ff9a04226d839dbdd0bede0a36273b2ae8c3db55df2dd"
+    },
+    {
+      "path": "nativepacks/sp_af/sp_af.ld",
+      "bytes": 750,
+      "sha256": "4965b5b8f5e880713289c932e9790420a0ba8f4c879016b0caa8fc36dc96499c"
+    },
+    {
+      "path": "nativepacks/sp_af/write_handler.S",
+      "bytes": 1612,
+      "sha256": "2d3c723b810406c4c6da36dd7e1af901f9812a56895c48e2e9dec2dd88ba6f74"
+    },
+    {
       "path": "nativepacks/wlm_controls/README.md",
       "bytes": 3253,
       "sha256": "7c732c788dad3134c09e6daf1f75b57438eefc957206dd1726437a18c391bf91"
@@ -2405,6 +2425,11 @@
       "path": "tests/test_sp_af_address.py",
       "bytes": 2822,
       "sha256": "86946996dc0ecc4172e27534573b5dfdf1b0338a3daf36b72ba841482b29d18e"
+    },
+    {
+      "path": "tests/test_sp_af_arena.py",
+      "bytes": 48069,
+      "sha256": "c18769703725fabfb5e7b8539527c381b2989472fbbfe94775539459324d1788"
     },
     {
       "path": "tests/test_sp_af_extraction.py",

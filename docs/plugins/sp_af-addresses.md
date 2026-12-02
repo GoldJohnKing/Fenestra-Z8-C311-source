@@ -362,6 +362,177 @@ SP 的指针 0x4327A9F0 在页面数据 span 末尾，内容是 {1, 0x4327A9E8}�
 
 空闲区间是 0x39C 到 0x3E0、0x1DB0 到 0x2000、0x2104 到 0x2108、0x2110 到 0x10000。区间与空闲区间一起铺满 64 KiB，任两个区间不相交。写入处理器区 0x3E0 到 0x500 整段覆盖 SP 的 toggle stub 区（原 116 字节 stub 加 172 字节 NOP 填充），处理器上限 288 字节，前端绑定地址是槽位加 0x3E0。提取代码从 0x2000 起，4 字节对齐，再增段时接在前一段之后。字面量池放在读它的代码同一页（页 0x409B2000），同 EXEC 标志；将来若独立成页，该页标志与所在 IMAGE 记录一致。整个槽位以一条 EXEC 的 IMAGE 记录交付。共用到 0x2110 字节。
 
+处理器区 0x3E0 到 0x500 里放什么、处理器的绑定地址是多少，以下面「搬迁」一节为准：按用户 2026-12-02 的决定（设计第 5.4 节方案一），0x3E0 是初始化例程，也就是胶囊的组件入口；写入处理器固定在槽位加 0x4A0。
+
+## 搬迁
+
+本节是 arena 搬迁的结果：arena_v35.bin 怎样搬进槽位、哪 35 条分支要重编码、0x3E0 到 0x500 这一段放什么。数据文件是 host/data/sp-af-arena.json（schema fenestra.sp-af-arena/v1），本节的每个数量与地址都由 tests/test_sp_af_arena.py 对 vendor 字节重新算一遍。解码用 capstone 5.0.7 与 llvm-objdump 19.1.5 两套工具交叉核对，下文引用的指令两套解码结果相同。
+
+### arena 三段的布局与 toggle stub 边界
+
+arena_v35.bin 长 7,600 字节，SHA-256 是 68f01f1cb9df467ce8a9a8d3dc25545c4d7c3fd85529c8fcf5ffb1fa07b0b86f，与 vendor 锁一致。SP 镜像把它放在 0x401E4000：补丁 entry_S1_producer 把 stock 0x40DFF688 的 bl 0x40E236B0 改成 bl 0x401E4000，数据文件 host/data/sp-af-patches.json 记的 sp_target 就是这个地址。本路线把整个 blob 放到槽位 0x409B0000，三段的相对位置不变。
+
+逐字分类（NOP 是 d503201f，其余能解码的算代码），blob 分 25 段：
+
+| 偏移 | 长度 | 内容 | 处置 |
+|---|---|---|---|
+| 0x000 到 0x39C | 924 | producer shim | 搬迁 |
+| 0x39C 到 0x3E0 | 68 | NOP 填充 | 原样保留 |
+| 0x3E0 到 0x454 | 116 | SP 的 toggle stub，29 条指令 | 丢弃，整段覆盖 |
+| 0x454 到 0x500 | 172 | NOP 填充 | 覆盖 |
+| 0x500 到 0x1D50 | 6,224 | Z9 5.30 producer 切片 | 搬迁 |
+| 0x1D50 到 0x1DB0 | 96 | 双框 stub | 搬迁 |
+
+shim 内部还有六个单字 NOP（0x12C、0x268、0x358、0x364、0x370、0x37C 各一个），它们夹在代码段之间，上表把它们算进 shim。
+
+toggle stub 的边界由字节确定。第一条在 0x3E0，字 b8745ac9，是 ldr w9, [x22, w20, uxtw #2]；它前面 0x39C 到 0x3E0 全是 NOP。最后一条在 0x450，字 14357428，是 b 0x40F414F0；它前面一条 0x44C 是 f2a81e9e，即 movk x30, #0x40f4, lsl #16。0x3F8 到 0x400 三条字 d29ba109、f2a07a89、f2c00149 拼出 0xA03D49D08，就是掩码地址。stub 经 0x40F414F0 进入不移植的勾选页路径，所以整段丢弃。0x454 起到 0x500 全是 NOP。
+
+三段里没有 ADRP、ADR，也没有 LDR 字面量。用 movz、movk 拼出的绝对值共 80 个，全部是 0xA0 开头的 RAM 地址或小常量，没有一个落在 arena 自身（0x401E4000 到 0x401E5DB0）或槽位里。因此 blob 可以整体搬到任意 4 字节对齐的位置，只受下节的段外分支约束。
+
+### 段外分支清单（35 条）
+
+对三段的每个字解码 B、BL、B.cond、CBZ、CBNZ、TBZ、TBNZ，共 465 条 PC 相对指令。按目标分类：目标在三段并集之内的 430 条（B.cond 146、CBZ 与 CBNZ 116、TBZ 与 TBNZ 36、B 96、BL 36），源与目标一起搬，编码不变；目标在三段并集之外的 35 条，逐条重算偏移。
+
+| 段 | 条数 | 指令 | 目标 | 含义 |
+|---|---|---|---|---|
+| shim | 4 | B，偏移 0x35C、0x368、0x374、0x380 | 都是 0x40E236B0 | 回落到 stock producer，即 stock 在 0x40DFF688 原本 bl 的函数 |
+| Z9 切片 | 30 | BL | 10 个工厂函数，见下表 | 调原厂代码，目标不动 |
+| 双框 stub | 1 | B，偏移 0x1DAC | 0x403852C8 | 补回 cmp w8, #0x13（0x1DA8）后跳回 stock 0x403852C4 的下一条 |
+
+30 条 Z9 BL 的目标分布：
+
+| 目标 | 条数 |
+|---|---|
+| 0x40DFE988 | 8 |
+| 0x40DFE878 | 6 |
+| 0x40E03740 | 5 |
+| 0x40E116E8 | 4 |
+| 0x40DFE898 | 2 |
+| 0x40DB7650 | 1 |
+| 0x40DFEA00 | 1 |
+| 0x40E038E8 | 1 |
+| 0x40E03DB0 | 1 |
+| 0x40E24E18 | 1 |
+
+12 个目标都是 4 字节对齐、落在主代码区（0x40170000 到 0x41290000）内、在重排区与槽位之外的 stock 地址，且 stock 镜像与底座 cold-retry3 在这些地址上的 16 字节相同。
+
+重编码用 host/z8_native_capsule.py 的 branch_word，只改 imm26。因为整个 blob 平移 0x7CC000 字节，35 条的 imm26 都恰好减 0x1F3000（mod 2 的 26 次方）。三条例子的推导：
+
+- shim 0x35C：旧字 1430FCD5，从 0x401E435C 到 0x40E236B0，位移 0xC3F354，除 4 得 0x30FCD5。新位置 0x409B035C，位移 0x473354，除 4 得 0x11CCD5，新字 1411CCD5。
+- Z9 0x5FC：旧字 942F4C15，从 0x401E45FC 到 0x40DB7650，位移 0xBD3054，除 4 得 0x2F4C15。新位置 0x409B05FC，位移 0x407054，除 4 得 0x101C15，新字 94101C15。
+- 双框 0x1DAC：旧字 14067D47，从 0x401E5DAC 到 0x403852C8，位移 0x19F51C，除 4 得 0x67D47。新位置 0x409B1DAC，位移负 0x62CAE4，除 4 得负 0x18B2B9，26 位补码是 0x3E74D47，新字 17E74D47。
+
+数据文件 branches.reencode 逐条记偏移、指令类、旧字、目标与新字。构建期先核对旧字与 arena 该偏移处的字相同，再写入新字。35 个偏移两两不同，且都不在 0x3E0 到 0x500 之内。
+
+### 跨段调用与绝对地址
+
+430 条段内分支里有 1 条跨出自己所在的段：shim 偏移 0x260 的 BL 940000A8，目标 0x401E4500，即 arena 加 0x500，Z9 切片的入口。它在 blob 内部，相对位移 0x2A0 不变，编码保持原样，搬到槽位后目标是 0x409B0500。这是 shim 里唯一一条跨出 shim 段的 BL。blob 内的 BL 共 36 条：shim 段内 20 条加这 1 条，Z9 切片段内 15 条，双框 stub 没有。除此之外没有任何分支进入 0x39C 到 0x500 这一段，所以替换 toggle stub 不会断掉任何现有分支。
+
+### 初始化例程（组件入口）
+
+胶囊头的 entry 字段指向槽位加 0x3E0。装载器不是把它当普通函数调：src/pack_registry.c 的 fx_pack_registry_stage_many 执行 entries[i](&host, &exports)，也就是 include/fenestra_native_pack.h 定义的 FxNativePackEntry，原型是 FxResult entry(const FxNativePackHost *host, FxNativePackExports *out)。它要求返回 FX_OK，并填好 56 字节的 FxNativePackExports；随后的 stage_exports 检查 abi 等于 1、bytes 等于 56，再用 code_pointer 确认 event 与 pending 两个回调地址落在带 EXEC 标志的 IMAGE 记录内且 4 字节对齐，用 data_pointer 确认 context 指向 IMAGE 记录或 staging 内的至少 1 个可读字节。任何一项不满足，整个胶囊在 stage 阶段失败。仓库里最小的先例是 nativepacks/wlm_controls/locale.c 的 fx_wlm_locale_entry：校验 host、填一张空导出表、返回 FX_OK。初始化例程照这个先例写，再加上掩码的播种。
+
+单元的布局（相对槽位）：
+
+| 内容 | 偏移 | 长度 |
+|---|---|---|
+| sp_af_init 入口 | 0x3E0 | 140（35 条指令） |
+| event 回调 | 0x46C | 24 |
+| pending 回调 | 0x484 | 8 |
+| context 零字 | 0x48C | 4 |
+| 保留余量 | 0x490 到 0x4A0 | 16 |
+
+行为。x0 是 host，x1 是 exports。先校验 x0、x1 非空，host->abi 等于 1，host->bytes 不小于 40（sizeof(FxNativePackHost)），否则返回 FX_ARGUMENT（1），一个字节也不写。然后读 0xA03D49D04：不等于 0x3146415A 时依次直写 0xA03D49D04 等于 0x3146415A、0xA03D49D08 等于 0x5F0、0xA03D49D0C 等于 0x6F0；等于时跳过。最后填导出表：abi 1、bytes 56、provider_count 与 symbol_count 为 0、providers 与 symbols 为空、context 指向 0x409B048C 的零字、event 指向 0x409B046C、pending 指向 0x409B0484，返回 FX_OK（0）。event 对 1 到 6 六个注册表事件（GUI_POLL、STOP、FAULT、RESUME、ABORT、PUBLISH）返回 FX_OK，其余返回 FX_ARGUMENT；pending 返回 0。
+
+单元只写 x0、x9 到 x12 与 w0、w11，不碰栈，不碰 x19 到 x29 与 x30。它不含 movk 到 0x401E 或 0x409B 的拼址，三条 ADR 是仅有的非分支 PC 相对字，由 nativepacks/sp_af/sp_af.ld 在链接期按最终地址解析。完整反汇编（llvm-objdump 19.1.5）：
+
+```
+409b03e0  cbz     x0, 0x409b0464
+409b03e4  cbz     x1, 0x409b0464
+409b03e8  ldr     w9, [x0]
+409b03ec  ldr     w11, [x0, #0x4]
+409b03f0  mov     w10, #0x28
+409b03f4  cmp     w9, #0x1
+409b03f8  ccmp    w11, w10, #0x0, eq
+409b03fc  b.lo    0x409b0464
+409b0400  mov     x9, #0x9d04
+409b0404  movk    x9, #0x3d4, lsl #16
+409b0408  movk    x9, #0xa, lsl #32
+409b040c  ldr     w10, [x9]
+409b0410  mov     w11, #0x415a
+409b0414  movk    w11, #0x3146, lsl #16
+409b0418  cmp     w10, w11
+409b041c  b.eq    0x409b0434
+409b0420  str     w11, [x9]
+409b0424  mov     w11, #0x5f0
+409b0428  str     w11, [x9, #0x4]
+409b042c  mov     w11, #0x6f0
+409b0430  str     w11, [x9, #0x8]
+409b0434  mov     w9, #0x38
+409b0438  mov     w10, #0x1
+409b043c  stp     w10, w9, [x1]
+409b0440  stp     wzr, wzr, [x1, #0x8]
+409b0444  stp     xzr, xzr, [x1, #0x10]
+409b0448  adr     x10, 0x409b0484
+409b044c  adr     x11, 0x409b046c
+409b0450  adr     x12, 0x409b048c
+409b0454  stp     x11, x10, [x1, #0x28]
+409b0458  str     x12, [x1, #0x20]
+409b045c  mov     w0, #0x0
+409b0460  ret
+409b0464  mov     w0, #0x1
+409b0468  ret
+409b046c  sub     w9, w1, #0x1
+409b0470  cmp     w9, #0x5
+409b0474  mov     w0, #0x1
+409b0478  mov     w9, #0x0
+409b047c  csel    w0, w9, w0, ls
+409b0480  ret
+409b0484  mov     w0, #0x0
+409b0488  ret
+409b048c  .word   0x00000000
+```
+
+ccmp 一条的字是 7A4A0160。用 clang 19.1.5 分别汇编改 nzcv、改 Rn、改 Rm、改 cond、改 sf 的五个变体，位差说明字段位置：nzcv 在 4 到 0 位，Rn 在 9 到 5 位，Rm 在 20 到 16 位，cond 在 15 到 12 位。7A4A0160 因此是 32 位、Rn 等于 w11、Rm 等于 w10、cond 等于 eq、nzcv 等于 0。abi 等于 1 时它比较 bytes 与 40；abi 不等于 1 时把四个标志位全部清零，C 等于 0 使 b.lo 成立。两种情况都由 b.lo 转到 FX_ARGUMENT。注意 nzcv 的位序是 N、Z、C、V：写 #2 是 C 等于 1，会让错误 abi 落到播种路径。本仓库第一版就写错了这一处，由 Unicorn 仿真在 abi 等于 2 的用例上抓出来，改成 #0 后用例通过。
+
+### 写入处理器与调用约定
+
+写路径走 include/fenestra_sdk.h 的 fx_sdk_call_frame：它提交 FX_BIND_CALL，数据是 560 字节的 FxNativeCallFrame。核心侧 fx_platform_invoke_native 先 fx_native_call_frame_check（frame.abi 等于 1、frame.bytes 等于 560、flags 与 reserved 为 0、stack_bytes 为 0），再调 src/platform_native.c 的 call_frame，最终由 src/native_call_a64.S 的 fx_native_aapcs64 执行：frame.integer[0] 到 integer[8] 装进 x0 到 x8，blr 进绑定地址，返回后 x0、x1 存回 frame.result[0]、result[1]（偏移 480），reply.value[0]、value[1] 也是这两个值。
+
+前端要声明的绑定：kind 等于 FX_BIND_FUNCTION（1），abi 等于 FX_CALL_AAPCS64（5），bytes 等于 0，flags 等于 0，address 等于 0x409B04A0（槽位加 0x4A0，常量）。调用帧：abi 1、bytes 560、integer[0] 是照片字新值、integer[1] 是视频字新值，其余为 0。
+
+处理器在槽位加 0x4A0，10 条指令，40 字节：
+
+```
+409b04a0  mov     w9, #0x5ff
+409b04a4  mov     w10, #0x6f1
+409b04a8  and     w0, w0, w9
+409b04ac  and     w1, w1, w10
+409b04b0  mov     x11, #0x9d08
+409b04b4  movk    x11, #0x3d4, lsl #16
+409b04b8  movk    x11, #0xa, lsl #32
+409b04bc  str     w0, [x11]
+409b04c0  str     w1, [x11, #0x4]
+409b04c4  ret
+```
+
+x0 是照片字，x1 是视频字。两个位集 0x5FF 与 0x6F1 不是连续位掩码，AND 指令的立即数编码不了，所以先用 movz 装进 w9、w10 再 AND；32 位 AND 顺带清掉寄存器高半，返回值是干净的 u32。然后写 [0xA03D49D08] 与 [0xA03D49D0C]，返回 x0 等于过滤后的照片字、x1 等于过滤后的视频字。输入 0xFFFFFFFF、0xFFFFFFFF 时写入 0x5FF 与 0x6F1，返回 (0x5FF, 0x6F1)；输入 0、0 时写入 0 与 0，全零是合法值。处理器无 PC 相对字，位置无关，只写 x0、x1、x9 到 x11，不碰栈与 x19 到 x30。
+
+读路径不用处理器：前端声明 TABLE 绑定，kind 等于 FX_BIND_TABLE（2），abi 等于 FX_CALL_BYTES（2），bytes 等于 8，flags 等于 FX_BIND_READ（1），address 等于 0xA03D49D08，用 FX_BIND_COPY（arg[2] 是偏移、arg[3] 是字节数）读原始两字，再按位集自行过滤。
+
+### 0x3E0 到 0x500 的覆盖
+
+| 内容 | 偏移 | 长度 |
+|---|---|---|
+| 初始化例程单元（入口、两个回调、context 零字） | 0x3E0 到 0x490 | 176 |
+| NOP 填充 | 0x490 到 0x4A0 | 16 |
+| 写入处理器 | 0x4A0 到 0x4C8 | 40 |
+| NOP 填充 | 0x4C8 到 0x500 | 56 |
+
+合计 288 字节，正好是 slotmap 里 write_handler 区的大小，整段盖住 SP 的 toggle stub（0x3E0 到 0x454）与它的 NOP 填充（0x454 到 0x500）。填充字是 NOP（d503201f），沿用 arena 自己的约定。初始化例程的保留区到 0x4A0 为止，例程最多可长到 192 字节而处理器地址不动。0x39C 到 0x3E0 的 68 字节 NOP 属于 shim 区之后的空闲段，原样保留。
+
+汇编用 19.1.5 工具链，源文件在 nativepacks/sp_af/：component_entry.S、write_handler.S、链接脚本 sp_af.ld。链接脚本把两个段分别钉在 0x409B03E0 与 0x409B04A0，位置计数器只向前走，单元超出预留区时链接失败。产物用 llvm-objcopy -O binary --only-section 逐段导出，再按上表填进搬迁 blob。汇编产物是构建输出，不进 git。
+
 ## 参考
 
 设计文档：docs/superpowers/specs/2026-12-01-single-point-subject-detection-wlm-design.md。
