@@ -123,8 +123,8 @@
     },
     {
       "path": "docs/plugins/sp_af-addresses.md",
-      "bytes": 48709,
-      "sha256": "603cf0ce93b36b947890f6ebf393502c844807cf980e571c24177054ac738de7"
+      "bytes": 48766,
+      "sha256": "a9f3979219ecbbe8463f31e5e3d2e6f8e2198faa053fad68819b05c8d5478c69"
     },
     {
       "path": "docs/porting.md",

@@ -528,7 +528,7 @@ x0 是照片字，x1 是视频字。两个位集 0x5FF 与 0x6F1 不是连续位
 | 写入处理器 | 0x4A0 到 0x4C8 | 40 |
 | NOP 填充 | 0x4C8 到 0x500 | 56 |
 
-合计 288 字节，正好是 slotmap 里 write_handler 区的大小，整段盖住 SP 的 toggle stub（0x3E0 到 0x454）与它的 NOP 填充（0x454 到 0x500）。填充字是 NOP（d503201f），沿用 arena 自己的约定。初始化例程的保留区到 0x4A0 为止，例程最多可长到 192 字节而处理器地址不动。0x39C 到 0x3E0 的 68 字节 NOP 属于 shim 区之后的空闲段，原样保留。
+合计 288 字节，等于 slotmap 里 component_entry 区 192 字节加 write_handler 区 40 字节加空闲区间 56 字节，整段盖住 SP 的 toggle stub（0x3E0 到 0x454）与它的 NOP 填充（0x454 到 0x500）。填充字是 NOP（d503201f），沿用 arena 自己的约定。初始化例程的保留区到 0x4A0 为止，例程最多可长到 192 字节而处理器地址不动。0x39C 到 0x3E0 的 68 字节 NOP 属于 shim 区之后的空闲段，原样保留。
 
 汇编用 19.1.5 工具链，源文件在 nativepacks/sp_af/：component_entry.S、write_handler.S、链接脚本 sp_af.ld。链接脚本把两个段分别钉在 0x409B03E0 与 0x409B04A0，位置计数器只向前走，单元超出预留区时链接失败。产物用 llvm-objcopy -O binary --only-section 逐段导出，再按上表填进搬迁 blob。汇编产物是构建输出，不进 git。
 
