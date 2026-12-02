@@ -127,6 +127,11 @@
       "sha256": "31fe3518237c77d513d8b31c035468eb8d7eb4a8eb46511350693564f10d8ae9"
     },
     {
+      "path": "docs/plugins/sp_af-test-record.md",
+      "bytes": 12627,
+      "sha256": "69fe60aae2d2c0710955e4d901f14f411d5158d74e634fbd10af0ee9db72606b"
+    },
+    {
       "path": "docs/plugins/sp_af.md",
       "bytes": 4603,
       "sha256": "96a764e8b2a44ee7351a25ec48f7c6823a1f4589c8352e7b322c37e2073f5242"
