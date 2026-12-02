@@ -124,17 +124,17 @@
     {
       "path": "docs/plugins/sp_af-addresses.md",
       "bytes": 49320,
-      "sha256": "31fe3518237c77d513d8b31c035468eb8d7eb4a8eb46511350693564f10d8ae9"
+      "sha256": "bc46dd40c351e42117058f340d48a7da902208f0414b360012856a77e9eed44c"
     },
     {
       "path": "docs/plugins/sp_af-test-record.md",
-      "bytes": 13421,
-      "sha256": "953bffb08ed2df3f10e788e813991fee4eb9d6eee07c140fa3a76e798fd51ef2"
+      "bytes": 13601,
+      "sha256": "cdd586f41ae490ab0e28c2064b42d2910c98689254b81c659377e1fea6e5bcc1"
     },
     {
       "path": "docs/plugins/sp_af.md",
-      "bytes": 4603,
-      "sha256": "96a764e8b2a44ee7351a25ec48f7c6823a1f4589c8352e7b322c37e2073f5242"
+      "bytes": 4950,
+      "sha256": "b10b8b2088ccd5772825fda153342947e3e095379450335e5190fbe5febda9ce"
     },
     {
       "path": "docs/porting.md",
@@ -173,8 +173,8 @@
     },
     {
       "path": "docs/releases/wlm-shared-release-notes.md",
-      "bytes": 9516,
-      "sha256": "879571a937bf9d6dc0b77ee3462735ebe6132e76c17e5476747746dd494aefee"
+      "bytes": 9650,
+      "sha256": "e4c89bc1c1229faf34f5732fe497d26251da1a1e0c4e5d7111e4baba2df7f0e2"
     },
     {
       "path": "docs/repacker.md",

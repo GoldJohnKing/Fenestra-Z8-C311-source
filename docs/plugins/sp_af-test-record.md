@@ -114,7 +114,7 @@ z8-qemu 里还能做的：
 5. 把「单点AF」设为开启，状态行立刻变成 05F1。照片模式单点 AF 下识别框出现，AF 框同时存在。设回关闭，识别框消失。记下生效的快慢。
 6. 原厂行为回归：动态区域 AF（S、M、L）、宽区域 AF（C1）、自动区域 AF 下识别框的行为与原厂一致，行名对照 `docs/plugins/sp_af.md` 的模式行表。
 7. 开关为 05F1 时正常关机、开机，页面仍是 05F1。
-8. 库切换：切换拍摄菜单库，再打开页面，记录状态行。预期回到 05F0。
+8. 库切换：切换拍摄菜单库，再打开页面，记录状态行。预期回到 05F0。切换后到下次冷启动之间，引擎门读到零掩码，按裁定 A4-1 全部模式的侦测都关闭；页面显示旧值（模块只在用户切换时重读）。
 9. 恢复出厂：「重设所有设定」后重新冷启动，记录状态行。预期回到 05F0。
 10. 断电取电池：改开关后直接取电池，装回开机，记录状态行。
 11. 家族并装回归：打开画幅、ProRes、H.265、Log 色彩、照片工具、Cube LUT 各页，都能打开并响应。
@@ -143,10 +143,10 @@ z8-qemu 里还能做的：
 
 ```sh
 source .local/env.sh
-.local/venv/bin/python scripts/inject_exfat.py \
+.local/venv/bin/python $R/scripts/inject_exfat.py \
   --source $R/build/shared-wlm-chain/final/FENESTRA --source $R/build/sp-af-task7-fix-final/sp_af.wlm \
   --card .local/sp-af-card-001.raw --receipt .local/sp-af-card-001-receipt.json
-.local/venv/bin/python scripts/sp_af_session.py \
+.local/venv/bin/python $R/scripts/sp_af_session.py \
   --main $R/inputs/cold-retry3-main.bin \
   --main-sha256 0e0114267ef82caf78b7795a470192b434528ec0f4a8a6b031d1a003c4c63dfd \
   --card .local/sp-af-card-001.raw --output .local/runs/<新目录> --port 8793 --hold-virtual 15 \
@@ -156,7 +156,7 @@ source .local/env.sh
 会话结束后核对卡：
 
 ```sh
-.local/venv/bin/python scripts/audit_card.py \
+.local/venv/bin/python $R/scripts/audit_card.py \
   --card .local/sp-af-card-001.raw --receipt .local/sp-af-card-001-receipt.json --output .local/runs/<新目录>/card-audit.json
 ```
 
