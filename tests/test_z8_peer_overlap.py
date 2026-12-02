@@ -31,6 +31,11 @@ from z8_wlm_v051_validation import (PEER_ARENA, PEER_MANIFEST, REVOKED, peer_cor
 TARGET = bytes.fromhex(STOCK_SHA256)
 REQUIRED = 7
 MANIFEST = ROOT / 'host/data/peer-destinations-v051.json'
+# The peer corpus in plugin order: the three published companions plus sp_af,
+# which joined after the 2026-11-26 release.
+PLUGINS = ('card_wav', 'cube_lut', 'portrait_video', 'sp_af')
+PUBLISHED = ('card_wav', 'cube_lut', 'portrait_video')
+PENDING = ('sp_af',)
 
 
 def read_peer_rows():
@@ -88,7 +93,7 @@ class PinnedManifest(unittest.TestCase):
     def test_peer_corpus_evidence_reports_the_sorted_plugin_corpus(self):
         evidence = peer_corpus_evidence()
         self.assertEqual(sorted(evidence), ['plugins', 'sha256'])
-        self.assertEqual(evidence['plugins'], ['card_wav', 'cube_lut', 'portrait_video'])
+        self.assertEqual(evidence['plugins'], list(PLUGINS))
 
     def test_committed_peer_rows_are_isolated(self):
         self.assertIsNone(verify_peer_isolation(read_peer_rows()))
@@ -112,8 +117,7 @@ class PinnedManifest(unittest.TestCase):
     def test_the_pinned_manifest_flattens_in_plugin_order(self):
         manifest = json.loads(MANIFEST.read_text())
         expected = [(int(begin, 16), int(end, 16))
-                    for plugin in ('card_wav', 'cube_lut', 'portrait_video')
-                    for begin, end in manifest[plugin]['spans']]
+                    for plugin in PLUGINS for begin, end in manifest[plugin]['spans']]
         self.assertEqual(read_peers(), expected)
 
     def test_manifest_spans_are_merged_intervals(self):
@@ -131,7 +135,7 @@ class PinnedManifest(unittest.TestCase):
 
     def test_the_pinned_manifest_shape(self):
         manifest = json.loads(MANIFEST.read_text())
-        self.assertEqual(set(manifest), {'card_wav', 'cube_lut', 'portrait_video'})
+        self.assertEqual(set(manifest), set(PLUGINS))
         for row in manifest.values():
             self.assertEqual(set(row), {'spans'})
             self.assertTrue(row['spans'])
@@ -139,7 +143,9 @@ class PinnedManifest(unittest.TestCase):
                 self.assertLess(int(begin, 16), int(end, 16))
 
     def test_peer_arena_reserves_the_documented_slots(self):
+        # whole peer slots stay reserved even where a variant records less
         expected = [(0x40940000, 0x40950000, 'card_wav'),
+                    (0x409b0000, 0x409c0000, 'sp_af'),
                     (0x40b60000, 0x40b80000, 'z8.photo.menu'),
                     (0x40bcf000, 0x40bd0000, 'fxlog'),
                     (0x40be0000, 0x40be6000, 'portrait_video'),
@@ -177,13 +183,13 @@ class PinnedManifest(unittest.TestCase):
         manifest = json.loads(MANIFEST.read_text())
         expected = [(begin, end) for begin, end, _ in PEER_ARENA]
         expected += [(int(begin, 16), int(end, 16))
-                     for plugin in ('card_wav', 'cube_lut', 'portrait_video')
-                     for begin, end in manifest[plugin]['spans']]
+                     for plugin in PLUGINS for begin, end in manifest[plugin]['spans']]
         corpus = peer_destinations(read_peers())
         self.assertEqual(corpus, expected)
-        # The whole-slot reservation and the fine-grained manifest spans of
-        # card_wav overlap on purpose; both layers stay present.
+        # The whole-slot reservations and the fine-grained manifest spans of
+        # card_wav and sp_af overlap on purpose; both layers stay present.
         self.assertIn((0x40940000, 0x40950000), corpus)
+        self.assertIn((0x409b0000, 0x409c0000), corpus)
         first = manifest['card_wav']['spans'][0]
         self.assertIn((int(first[0], 16), int(first[1], 16)), corpus)
 
@@ -285,15 +291,24 @@ class PeerManifestEnforcement(unittest.TestCase):
             peer_manifest_rows({first: bundle, second: bundle})
 
     @unittest.skipUnless(all((ROOT / f'build/release-check/FENESTRA/{name}.wlm').exists()
-                             for name in ('card_wav', 'cube_lut', 'portrait_video')),
+                             for name in PUBLISHED),
                          'published release WLMs required')
     def test_the_committed_manifest_pins_the_published_release(self):
         from wlm_bundle import decode_bundle
         bundles = {ROOT / f'build/release-check/FENESTRA/{name}.wlm':
                    decode_bundle((ROOT / f'build/release-check/FENESTRA/{name}.wlm').read_bytes(),
                                  module_id=name, target=TARGET)
-                   for name in ('card_wav', 'cube_lut', 'portrait_video')}
-        verify_peer_manifest(bundles, PEER_MANIFEST)
+                   for name in PUBLISHED}
+        # The published release predates sp_af.  Its three rows must still pin
+        # exactly; the only plugin the committed manifest may carry beyond the
+        # release is the pending one, whose row tests/test_sp_af_build.py pins
+        # against the component the sp_af builder produces.
+        committed = json.loads(PEER_MANIFEST.read_text())
+        self.assertEqual(set(committed) - set(PUBLISHED), set(PENDING))
+        published = self.holder / 'published-peer-manifest.json'
+        published.write_text(json.dumps({name: committed[name] for name in PUBLISHED}, indent=2) + '\n',
+                             encoding='utf-8')
+        verify_peer_manifest(bundles, published)
 
 
 if __name__ == '__main__':

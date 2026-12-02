@@ -32,6 +32,7 @@ PEER_MANIFEST = ROOT / 'host/data/peer-destinations-v051.json'
 # portrait_video.wlm; their slots are covered only by this reservation.
 PEER_ARENA = (
     (0x40940000, 0x40950000, 'card_wav'),
+    (0x409B0000, 0x409C0000, 'sp_af'),
     (0x40B60000, 0x40B80000, 'z8.photo.menu'),
     (0x40BCF000, 0x40BD0000, 'fxlog'),
     (0x40BE0000, 0x40BE6000, 'portrait_video'),
@@ -133,8 +134,9 @@ def peer_destinations(peers):
 
     peers is either the pinned manifest spans from read_peers or decoded
     companion bundles; every variant of each decoded component contributes
-    its record destinations. The manifest covers only the three standalone
-    WLMs, so the embedded menu and fxlog slots stay covered by PEER_ARENA.
+    its record destinations. The manifest covers only the standalone WLMs
+    (card_wav, cube_lut, portrait_video and sp_af), so the embedded menu and
+    fxlog slots stay covered by PEER_ARENA.
     """
     destinations = [(begin, end) for begin, end, _ in PEER_ARENA]
     if not isinstance(peers, dict):

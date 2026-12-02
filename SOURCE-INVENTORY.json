@@ -317,6 +317,11 @@
       "sha256": "a2e5a3d2d95b63300537d5f49ff8dc8d22c550d21f34ca4da1c5918857bb229f"
     },
     {
+      "path": "host/build_z8_sp_af.py",
+      "bytes": 27822,
+      "sha256": "02c0a5fae47990558988882c9218ec074fed705cf88e26cc92e6db00ab2f8479"
+    },
+    {
       "path": "host/card_upload.py",
       "bytes": 34114,
       "sha256": "f1e801b53814d7a3b516a9ecb4e4b4dd646e70313b2a2790796af3f3c15f3933"
@@ -333,8 +338,8 @@
     },
     {
       "path": "host/data/peer-destinations-v051.json",
-      "bytes": 3984,
-      "sha256": "c49baad4470a46deb22b7b68adb8d08d4d791b58d69eef7e58d809e63aef82b6"
+      "bytes": 5102,
+      "sha256": "e264816fc0e8f4f45d3106ec82ef75b9e048a80c212cbba7c955c763b23e636e"
     },
     {
       "path": "host/data/sp-af-arena.json",
@@ -353,8 +358,8 @@
     },
     {
       "path": "host/data/sp-af-slotmap.json",
-      "bytes": 3759,
-      "sha256": "b52cf861f6db63c058d769bd9b06b06f2af83cb4e5f7f576cbf30ed98c794d0f"
+      "bytes": 4211,
+      "sha256": "b75ed704d9429469665fd9a0441a06f09295d20bbc658e7c637f571b4eb36680"
     },
     {
       "path": "host/data/z8-stock-simplified-chinese.json",
@@ -638,8 +643,8 @@
     },
     {
       "path": "host/z8_wlm_v051_validation.py",
-      "bytes": 14394,
-      "sha256": "d02b255c6947f039a3ed358d2a2988602dff311b81809d8fa5d346cb9af2a21f"
+      "bytes": 14478,
+      "sha256": "a64208caae5b500b1b9981df3bf23abdd2d41180ff2ebd93dd26814135524b3e"
     },
     {
       "path": "include/fenestra.h",
@@ -2432,9 +2437,14 @@
       "sha256": "b1ca2af5fc03834f82a6a4af26d1efe73877f9f9bcee62803d9cdd72321c5c52"
     },
     {
+      "path": "tests/test_sp_af_build.py",
+      "bytes": 35528,
+      "sha256": "07afdb18b33d0fd01147e8dc4181658c4b09346c59bb2dfc51390f9851c94fd8"
+    },
+    {
       "path": "tests/test_sp_af_extraction.py",
-      "bytes": 42309,
-      "sha256": "0177af7ed32ade61291f55b56fff0d78e6bb3f0dcda3f8e3f037800cb0c58156"
+      "bytes": 42415,
+      "sha256": "c6abd33a4d1db9dfb6c91fa23ceddf6530b4ebdf74660bb681077b0fd531c7a0"
     },
     {
       "path": "tests/test_sp_af_patches.py",
@@ -2593,8 +2603,8 @@
     },
     {
       "path": "tests/test_z8_peer_overlap.py",
-      "bytes": 15513,
-      "sha256": "37a4821ea840f7c80f339937993d906a67a1218ad77476e574acd9a869b1c80d"
+      "bytes": 16375,
+      "sha256": "2524f04438336c6f7b9b1299aaae4bcff1b6111c74538baaf6016dfec596493b"
     },
     {
       "path": "tests/test_z8_photo_journal.py",

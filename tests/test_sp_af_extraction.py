@@ -611,7 +611,8 @@ class SpAfExtraction(unittest.TestCase):
             for name, peer in json.loads(PEERS.read_text(encoding='utf-8')).items():
                 if name != 'sp_af':
                     windows += [(hexint(a), hexint(b)) for a, b in peer['spans']]
-        windows += [(begin, end) for begin, end, _ in PEER_ARENA]
+        # sp_af's own slot reservation is the slot under test, not a foreign window
+        windows += [(begin, end) for begin, end, name in PEER_ARENA if name != 'sp_af']
         for segment in self.data['segments']:
             va, length = hexint(segment['va']), hexint(segment['length'])
             slot = SLOT + hexint(segment['slot_offset'])
