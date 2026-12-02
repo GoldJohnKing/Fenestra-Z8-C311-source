@@ -16,16 +16,26 @@
    "note": "producer shim，入口由补丁 entry_S1_producer 的 bl 指入。"
   },
   {
-   "name": "write_handler",
+   "name": "component_entry",
    "offset": "0x3e0",
-   "size": 288,
+   "size": 192,
    "flag": "EXEC",
    "owner": "task5",
+   "source": "nativepacks/sp_af/component_entry.S",
+   "note": "组件入口（component_entry.S 汇编），FxNativePackEntry 入口，初始化例程在内，照 fx_wlm_locale_entry 先例。在用 176 字节，预留区到 0x4A0，上限 192 字节；胶囊 entry 指向槽位加 0x3E0。"
+  },
+  {
+   "name": "write_handler",
+   "offset": "0x4a0",
+   "size": 40,
+   "flag": "EXEC",
+   "owner": "task5",
+   "source": "nativepacks/sp_af/write_handler.S",
    "covers": [
     "0x3e0",
     "0x500"
    ],
-   "note": "写入处理器（write_handler.S 汇编），上限 288 字节，整段覆盖 SP 的 toggle stub 区 0x3E0 到 0x500（原 116 字节 stub 加 172 字节 NOP 填充）。前端绑定地址 SLOT 加 0x3E0。"
+   "note": "写入处理器（write_handler.S 汇编），绑定地址 SLOT 加 0x4A0，经 fx_sdk_call_frame 以 FX_CALL_AAPCS64 调用。0x3E0 到 0x500 整段覆盖 SP 的 toggle stub 区（原 116 字节 stub 加 172 字节 NOP 填充），由组件入口、处理器与 NOP 填充铺满。"
   },
   {
    "name": "z9_slice",
@@ -99,6 +109,10 @@
    "0x3e0"
   ],
   [
+   "0x4c8",
+   "0x500"
+  ],
+  [
    "0x1db0",
    "0x2000"
   ],
@@ -115,10 +129,12 @@
   "extracted_code_base": "0x2000",
   "alignment": 4,
   "max_total": 65536,
-  "write_handler_max": 288,
-  "write_handler_entry": "0x3e0",
+  "write_handler_entry": "0x4a0",
   "exclusivity": "任两个区间的地址范围不相交；空闲区间也不与区间相交。",
-  "literal_pool": "字面量池放在读它的代码同一页（同 EXEC 标志），或放在独立页并保持该页标志与 IMAGE 记录一致。"
+  "literal_pool": "字面量池放在读它的代码同一页（同 EXEC 标志），或放在独立页并保持该页标志与 IMAGE 记录一致。",
+  "component_entry_offset": "0x3e0",
+  "component_entry_reserved": 192,
+  "write_handler_size": 40
  },
  "evidence": {
   "doc": "docs/plugins/sp_af-addresses.md",

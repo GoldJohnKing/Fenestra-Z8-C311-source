@@ -730,11 +730,20 @@ class SpAfSlotmap(unittest.TestCase):
             cursor = end
         self.assertEqual(cursor, SLOT_SIZE)
 
-    def test_write_handler_covers_the_former_toggle_stub_area(self):
-        handler = self.by_name['write_handler']
-        self.assertEqual((hexint(handler['offset']), handler['size']), (0x3E0, 288))
+    def test_entry_and_handler_cover_the_former_toggle_stub_area(self):
+        # synced to the entry-plus-handler layout of sp-af-arena.json (Ruling T5-2): the entry
+        # reserves 0x3E0..0x4A0, the handler sits at 0x4A0..0x4C8, and covers records that the
+        # whole 0x3E0..0x500 span replaces the SP toggle stub area
+        entry, handler = self.by_name['component_entry'], self.by_name['write_handler']
+        self.assertEqual((hexint(entry['offset']), entry['size']), (0x3E0, 192))
+        self.assertEqual((hexint(handler['offset']), handler['size']), (0x4A0, 40))
         self.assertEqual([hexint(x) for x in handler['covers']], [0x3E0, 0x500])
-        self.assertEqual(hexint(handler['offset']) + handler['size'], 0x500)
+        self.assertEqual(hexint(entry['offset']) + entry['size'], 0x4A0)
+        self.assertEqual(hexint(handler['offset']) + handler['size'], 0x4C8)
+        rules = self.data['rules']
+        self.assertEqual((hexint(rules['component_entry_offset']), rules['component_entry_reserved'],
+                          hexint(rules['write_handler_entry']), rules['write_handler_size']),
+                         (0x3E0, 192, 0x4A0, 40))
         self.assertEqual([r['name'] for r in self.data['regions'] if r.get('source', '').startswith('arena')],
                          ['shim', 'z9_slice', 'dualbox_stub'])
         for name, offset, size in (('shim', 0, 924), ('z9_slice', 0x500, 6224), ('dualbox_stub', 0x1D50, 96)):

@@ -541,7 +541,6 @@
     "begin": "0x3e0",
     "end": "0x500",
     "fill_word": "d503201f",
-    "slotmap_region": "write_handler",
     "layout": [
       {
         "name": "init",
@@ -571,7 +570,11 @@
     "evidence": {
       "doc": "docs/plugins/sp_af-addresses.md",
       "section": "0x3E0 到 0x500 的覆盖"
-    }
+    },
+    "slotmap_regions": [
+      "component_entry",
+      "write_handler"
+    ]
   },
   "init": {
     "name": "sp_af_init",

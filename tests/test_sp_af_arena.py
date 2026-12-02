@@ -467,9 +467,17 @@ class SpAfRoutines(unittest.TestCase):
         self.assertEqual(INIT_OFFSET + INIT_RESERVED, HANDLER_OFFSET)
         self.assertLessEqual(INIT_SIZE, INIT_RESERVED)
         self.assertLessEqual(HANDLER_OFFSET + HANDLER_SIZE, AREA_END)
-        region = {r['name']: r for r in json.loads(SLOTMAP.read_text(encoding='utf-8'))['regions']}[area['slotmap_region']]
-        self.assertEqual((hexint(region['offset']), region['size'], [hexint(x) for x in region['covers']]),
-                         (AREA_BEGIN, AREA_END - AREA_BEGIN, [AREA_BEGIN, AREA_END]))
+        regions = {r['name']: r for r in json.loads(SLOTMAP.read_text(encoding='utf-8'))['regions']}
+        self.assertEqual(sorted(self.data['area']['slotmap_regions']), ['component_entry', 'write_handler'])
+        entry, handler = (regions[n] for n in self.data['area']['slotmap_regions'])
+        self.assertEqual((hexint(entry['offset']), entry['size'], entry['owner'], entry['flag']), (INIT_OFFSET, INIT_RESERVED, 'task5', 'EXEC'))
+        self.assertEqual((hexint(handler['offset']), handler['size'], handler['owner'], [hexint(x) for x in handler['covers']]),
+                         (HANDLER_OFFSET, HANDLER_SIZE, 'task5', [AREA_BEGIN, AREA_END]))
+        rules = json.loads(SLOTMAP.read_text(encoding='utf-8'))['rules']
+        self.assertEqual((hexint(rules['component_entry_offset']), rules['component_entry_reserved'], hexint(rules['write_handler_entry'])),
+                         (INIT_OFFSET, INIT_RESERVED, HANDLER_OFFSET))
+        self.assertEqual(sorted((hexint(a), hexint(b)) for a, b in json.loads(SLOTMAP.read_text(encoding='utf-8'))['free'])[1],
+                         (HANDLER_OFFSET + HANDLER_SIZE, AREA_END), 'the pad after the handler is a free interval')
         script = LD.read_text(encoding='utf-8')
         self.assertEqual(re.findall(r'^\s*\. = (0x[0-9A-Fa-f]+);', script, re.M),
                          ['0x' + format(SLOT + INIT_OFFSET, 'X'), '0x' + format(SLOT + HANDLER_OFFSET, 'X')])
