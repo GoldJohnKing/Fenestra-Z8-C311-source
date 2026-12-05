@@ -67,6 +67,25 @@ python -B host/build_photo_tools_r10.py --stock inputs/z8-c311-main.bin --base-w
 
 当前 Cube LUT 的构建命令见[整合包构建步骤](wlm-current-build.zh-CN.md)。旧版 `lut_preview.wlm` 的源码见 [LUT 预览 r2 标签](https://github.com/PIPA12344/Fenestra-Z8-C311-source/tree/wlm-2026.11.23-lut-preview-r2)。
 
+## SP 单点 AF 拍摄对象侦测
+
+`sp_af.wlm` 的原生组件从 [South-Bridge/z8-single-point-subject-detection](https://github.com/South-Bridge/z8-single-point-subject-detection/tree/v36-lite) `v36-lite` 标签的快照构建。脚本核对标签指向的提交 `f1f6ac97`，直接读取 Git 中保存的字节，避免 Windows 换行转换。按仓库锁文件逐一核对 16 个文件的长度和 SHA-256 后，才把 `data/`、`docs/`、`LICENSE` 与 `NOTICE` 安装到本地 vendor 子目录。已有快照时去掉 `--fetch`，脚本只按锁文件校验。SP 快照按该项目的 GPL-3.0 许可使用。
+
+```sh
+python scripts/prepare_sp_af_toolkit.py --fetch
+```
+
+快照目录不进 git，仓库只保存锁文件 `vendor/SP-z8-spd-v36lite.lock.json`。
+
+构建需要 `cold-retry3` 底座 MAIN 和 LLVM **19.1.5**，底座 MAIN 按 [cold-retry3 源码重编说明](z8-usage.zh-CN.md#从源码重新编译) 生成。先编译前端页，再把前端交给组件构建器打包成 `sp_af.wlm`。目录参数都使用新路径。
+
+```powershell
+python host/build_sdk_module.py modules/sp_af/module.c --id sp_af --required 0x3f0000 --target z8-c311 --llvm-bin $llvm --output-dir build/local-sp-af-frontend
+python host/build_z8_sp_af.py --foundation build/cold-retry3/core/z8-core.main --frontend build/local-sp-af-frontend/sp_af.wlm --llvm-bin $llvm --out build/local-sp-af
+```
+
+产物为 `build/local-sp-af/sp_af.wlm`。v2 在 Windows x64 上用 LLVM 19.1.5 两次构建均为 16495 字节，SHA-256 为 `abd200f121aee7d59de1bea628ec9807e5a62113eb2e0f137db25df9d983c4ff`。运行 SP AF 测试时，可将 `FENESTRA_LLVM_BIN` 指向同一套 LLVM 的 `bin` 目录。使用方法见[单点 AF 拍摄对象侦测](plugins/sp_af.md)。
+
 ## Windows 调试工作台
 
 ```powershell
