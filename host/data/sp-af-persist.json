@@ -174,7 +174,7 @@
     "photo": "raw & 0x5ff",
     "video": "raw & 0x6f1",
     "read": "TABLE binding 0xa03d49d08 (8 bytes, FX_BIND_READ) through FX_BIND_COPY, then filtered per domain",
-    "write": "read before write (Ruling T7-2): each toggle first re-reads the two words through the TABLE binding (one FX_BIND_COPY of 8 bytes), applies the row's bit change onto the fresh words, then fx_sdk_call_frame with the two new words; the handler ANDs each with its bit set, direct-writes 0xa03d49d08 and 0xa03d49d0c and returns the filtered pair; the module reads back once more after an accepted write",
+    "write": "Each toggle reads the two words via FX_BIND_COPY and sends the proposed values and a preserve mask via fx_sdk_call_frame. The handler merges the selected bits with live values at 0xa03d49d08 and 0xa03d49d0c, filters each domain and attempts one exclusive store. The frontend re-reads and retries on contention, and reads back after success.",
     "zero_is_valid": true,
     "publish_sanitize": false,
     "note": "两域各自过滤，互不影响。全零合法（用户全关）。0xFFFFFFFF 过滤后是 0x5FF 与 0x6F1。读侧过滤只用于显示，不回写内存。写前必须重读：设置块的整块恢复会在两次读之间改写这两个字，页面不能把上一次读到的旧位写回去（Ruling T7-2，tests/test_sp_af_module.c 与 tests/test_sp_af_module_core.c 的恢复场景）。"
@@ -205,7 +205,7 @@
       "address": "0x409b04a0",
       "name": "sp_af.write",
       "prelude": {"operation": "FX_S_PLATFORM", "op": "FX_BIND_COPY", "offset": 0, "count": 8, "note": "每次写之前先做一次与 read.call 相同的读，再把该行的位改到刚读到的两个字上，然后才发调用帧。"},
-      "frame": {"abi": 1, "bytes": 560, "integer": ["photo word", "video word"]}
+      "frame": {"abi": 1, "bytes": 560, "integer": ["photo word", "video word", "preserve mask"]}
     },
     "note": "处理器地址是槽位加 0x4A0（sp-af-arena.json 的 write_handler 段）。槽位加 0x3E0 是组件入口，由装载器经胶囊 entry 字段调用，前端不绑定它。"
   },

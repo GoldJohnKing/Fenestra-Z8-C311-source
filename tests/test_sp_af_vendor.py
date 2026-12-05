@@ -1,11 +1,13 @@
 """Verify the hash lock and the unpacked SP single-point detection snapshot."""
 import hashlib
 import json
-import re
+import shutil
+import subprocess
 import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'scripts'))
@@ -55,12 +57,14 @@ class SpAfVendorTests(unittest.TestCase):
             self.assertIsInstance(row['bytes'], int)
             self.assertGreaterEqual(row['bytes'], 0, name)
 
+    @unittest.skipUnless(vendor.OUTPUT.exists(), 'optional SP snapshot missing')
     def test_lock_matches_the_unpacked_files(self):
         for name, row in self.lock['files'].items():
             payload = (vendor.OUTPUT / name).read_bytes()
             self.assertEqual(len(payload), row['bytes'], name)
             self.assertEqual(hashlib.sha256(payload).hexdigest(), row['sha256'], name)
 
+    @unittest.skipUnless(vendor.OUTPUT.exists(), 'optional SP snapshot missing')
     def test_unpacked_directory_carries_upstream_license_and_notice(self):
         self.assertTrue((vendor.OUTPUT / 'LICENSE').is_file())
         self.assertTrue((vendor.OUTPUT / 'NOTICE').is_file())
@@ -78,6 +82,43 @@ class SpAfVendorTests(unittest.TestCase):
             lock_copy.write_bytes(vendor.LOCK.read_bytes())
             with self.assertRaises(ValueError):
                 vendor.verify(lock_path=lock_copy, output=empty)
+
+    @unittest.skipUnless(shutil.which('git'), 'git is required to fetch a snapshot')
+    def test_fetch_verifies_raw_bytes_before_installing_and_keeps_the_lock(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            repo, output, lock = root / 'source', root / 'snapshot', root / 'lock.json'
+            repo.mkdir()
+
+            def git(*args):
+                return subprocess.run(['git', '-C', str(repo), *args], check=True, capture_output=True).stdout
+
+            git('init')
+            # A checkout of this tag would produce CRLF, even on Linux.
+            payload = b'one\ntwo\n'
+            (repo / '.gitattributes').write_bytes(b'row.txt text eol=crlf\n')
+            (repo / 'row.txt').write_bytes(payload)
+            git('-c', 'core.safecrlf=false', 'add', '.gitattributes', 'row.txt')
+            git('-c', 'user.name=Test', '-c', 'user.email=test@example.invalid',
+                '-c', 'commit.gpgsign=false', 'commit', '-m', 'fixture')
+            git('-c', 'tag.gpgsign=false', 'tag', vendor.TAG)
+            commit = git('rev-parse', 'HEAD').decode().strip()
+            row = {'bytes': len(payload), 'sha256': '0' * 64}
+            metadata = dict(self.lock, source_commit=commit, files={'row.txt': row})
+            with patch.multiple(vendor, OUTPUT=output, LOCK=lock, FILES=('row.txt',), EXPECTED_COMMIT=commit):
+                invalid = json.dumps(metadata).encode()
+                lock.write_bytes(invalid)
+                with self.assertRaisesRegex(ValueError, 'snapshot file differs'):
+                    vendor.fetch(repo.as_uri())
+                self.assertFalse(output.exists())
+                self.assertEqual(lock.read_bytes(), invalid)
+                row['sha256'] = hashlib.sha256(payload).hexdigest()
+                expected = json.dumps(metadata).encode()
+                lock.write_bytes(expected)
+                self.assertEqual(vendor.fetch(repo.as_uri()), 1)
+                self.assertEqual((output / 'row.txt').read_bytes(), payload)
+                self.assertEqual((output / 'FENESTRA-PROVENANCE.json').read_bytes(), expected)
+                self.assertEqual(lock.read_bytes(), expected)
 
 
 if __name__ == '__main__':

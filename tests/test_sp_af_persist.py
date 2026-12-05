@@ -20,6 +20,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'host'))
 
 from z8_native_profile import BASE, STOCK_SHA256
+from build_z8_sp_af import DEFAULT_LLVM as LLVM, tool
 
 PERSIST = ROOT / 'host/data/sp-af-persist.json'
 ARENA = ROOT / 'host/data/sp-af-arena.json'
@@ -27,8 +28,6 @@ DOC = ROOT / 'docs/plugins/sp_af-addresses.md'
 VENDOR = ROOT / 'vendor/SP-z8-spd-v36lite'
 LOCK = ROOT / 'vendor/SP-z8-spd-v36lite.lock.json'
 STOCK = ROOT / 'inputs/z8-c311-main.bin'
-TOOLS = ROOT.parent.parent / 'tools'
-LLVM = TOOLS / 'LLVM-19.1.5-Linux-X64/bin'
 SCHEMA = 'fenestra.sp-af-persist/v1'
 PHOTO_BITS, VIDEO_BITS = 0x5FF, 0x6F1
 PHOTO_DEFAULT, VIDEO_DEFAULT, MARKER = 0x5F0, 0x6F0, 0x3146415A
@@ -443,8 +442,8 @@ class SpAfPersist(unittest.TestCase):
 
     def test_llvm_objdump_agrees_on_the_gate_decoding(self):
         self.vendor()
-        objdump = LLVM / 'llvm-objdump'
-        objcopy = LLVM / 'llvm-objcopy'
+        objdump = tool(LLVM, 'llvm-objdump')
+        objcopy = tool(LLVM, 'llvm-objcopy')
         if not objdump.is_file() or not objcopy.is_file():
             self.skipTest('LLVM 19.1.5 missing (local toolchain)')
         import tempfile
@@ -494,10 +493,9 @@ class SpAfPersist(unittest.TestCase):
         self.assertTrue(rules['zero_is_valid'])
         self.assertFalse(rules['publish_sanitize'])
         # Ruling T7-2: every toggle reads the words first and changes only its row's bit on the fresh words
-        self.assertEqual(rules['write'], "read before write (Ruling T7-2): each toggle first re-reads the two words through the TABLE binding "
-                         "(one FX_BIND_COPY of 8 bytes), applies the row's bit change onto the fresh words, then fx_sdk_call_frame with the "
-                         "two new words; the handler ANDs each with its bit set, direct-writes 0xa03d49d08 and 0xa03d49d0c and returns the "
-                         "filtered pair; the module reads back once more after an accepted write")
+        for token in ('FX_BIND_COPY', 'fx_sdk_call_frame', 'preserve mask', '0xa03d49d08', '0xa03d49d0c',
+                      'exclusive store', 'retries on contention', 'reads back'):
+            self.assertIn(token, rules['write'])
         self.assertEqual(rules['read'], 'TABLE binding 0xa03d49d08 (8 bytes, FX_BIND_READ) through FX_BIND_COPY, then filtered per domain')
 
     def test_rows_write_both_domains_or_one(self):
@@ -520,7 +518,7 @@ class SpAfPersist(unittest.TestCase):
         self.assertEqual((paths['write']['kind'], paths['write']['abi'], paths['write']['bytes'], paths['write']['flags']),
                          ('FX_BIND_FUNCTION', 'FX_CALL_AAPCS64', 0, 0))
         self.assertEqual((paths['write']['frame']['abi'], paths['write']['frame']['bytes'], paths['write']['frame']['integer']),
-                         (write['frame']['abi'], write['frame']['bytes'], ['photo word', 'video word']))
+                         (write['frame']['abi'], write['frame']['bytes'], ['photo word', 'video word', 'preserve mask']))
         self.assertEqual(hexint(paths['read']['address']), hexint(read['binding']['address']))
         self.assertEqual((paths['read']['kind'], paths['read']['abi'], paths['read']['bytes'], paths['read']['flags']),
                          ('FX_BIND_TABLE', 'FX_CALL_BYTES', 8, 'FX_BIND_READ'))

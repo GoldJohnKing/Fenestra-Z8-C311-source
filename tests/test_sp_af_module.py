@@ -32,12 +32,7 @@ from wlm_bundle import decode_bundle
 from z8_chinese_text import audit_sources
 from z8_native_profile import STOCK_SHA256
 
-try:
-    import build_z8_sp_af
-except ModuleNotFoundError as error:  # RED until Task 6's builder exists
-    if error.name != 'build_z8_sp_af':
-        raise
-    build_z8_sp_af = None
+import build_z8_sp_af
 
 MODULE = ROOT / 'modules/sp_af/module.c'
 PERSIST = ROOT / 'host/data/sp-af-persist.json'
@@ -45,15 +40,15 @@ DRIVER = ROOT / 'tests/test_sp_af_module.c'
 CORE_DRIVER = ROOT / 'tests/test_sp_af_module_core.c'
 FOUNDATION = ROOT / 'inputs/cold-retry3-main.bin'
 VENDOR = ROOT / 'vendor/SP-z8-spd-v36lite'
-TOOLS = ROOT.parent.parent / 'tools'
-LLVM = TOOLS / 'LLVM-19.1.5-Linux-X64/bin'
+LLVM = build_z8_sp_af.DEFAULT_LLVM
 TARGET = bytes.fromhex(STOCK_SHA256)
 REQUIRED = 0x3F0000          # QUERY|MEMORY|FILES|NATIVE|MENU|BINDING
 # src/services.c execute(): the capability each service the module uses demands
 SERVICE_GATES = {1 << 16: 'FX_S_LIFECYCLE (QUERY)', 1 << 20: 'FX_S_UI PUT (MENU)',
                  (1 << 16) | (1 << 20): 'FX_S_UI POLL (QUERY|MENU)', 1 << 21: 'FX_S_PLATFORM (BINDING)'}
 # src/platform.c declare_binding: a declaration needs NATIVE in the owner's capabilities
-CORE_SOURCES = ['src/services.c', 'src/platform.c', 'src/binding_store.c', 'src/memory.c', 'src/native_call.c']
+CORE_SOURCES = ['src/services.c', 'src/platform.c', 'src/binding_store.c', 'src/memory.c',
+                'src/native_call.c', 'src/module.c', 'src/sha256.c']
 BUILT = {}
 FLAGS = ['-std=c11', '-O1', '-Wall', '-Wextra', '-Werror', '-Wconversion', '-Wshadow']
 

@@ -28,12 +28,7 @@ from z8_native_capsule import EXEC, HOOK, IMAGE, INSTRUCTION, decode
 from z8_native_profile import STOCK_SHA256
 from z8_wlm_v051_validation import PEER_ARENA, FOUNDATION_SHA, budget, validate_record
 
-try:
-    import build_z8_sp_af as builder
-except ModuleNotFoundError as error:  # RED until the builder exists
-    if error.name != 'build_z8_sp_af':
-        raise
-    builder = None
+import build_z8_sp_af as builder
 
 PATCHES = ROOT / 'host/data/sp-af-patches.json'
 EXTRACTED = ROOT / 'host/data/sp-af-extracted.json'
@@ -42,8 +37,7 @@ ARENA = ROOT / 'host/data/sp-af-arena.json'
 FOUNDATION = ROOT / 'inputs/cold-retry3-main.bin'
 STOCK = ROOT / 'inputs/z8-c311-main.bin'
 VENDOR = ROOT / 'vendor/SP-z8-spd-v36lite'
-TOOLS = ROOT.parent.parent / 'tools'
-LLVM = TOOLS / 'LLVM-19.1.5-Linux-X64/bin'
+LLVM = builder.DEFAULT_LLVM
 CATALOGS = sorted((ROOT / 'build').glob('*/catalog/all-owners-recipe.json'), key=lambda p: p.stat().st_mtime)
 RELEASE = ROOT / 'build/release-check/FENESTRA'
 PUBLISHED = ('card_wav', 'cube_lut', 'portrait_video')
@@ -71,9 +65,8 @@ PEER_COVERAGE = [['0x403852c4', '0x403852c8'], ['0x4042c044', '0x4042c048'], ['0
                  ['0x40f18ddc', '0x40f18de0'], ['0x40f18de8', '0x40f18dec'], ['0x40f2cb70', '0x40f2cb74'],
                  ['0x40f2cc68', '0x40f2cc6c'], ['0x40f2d450', '0x40f2d454'], ['0x40f2d7cc', '0x40f2d7d0'],
                  ['0x40f2ed7c', '0x40f2ed80'], ['0x40fdbc7c', '0x40fdbc80'], ['0x4102fee4', '0x4102fee8']]
-# the relocated arena blob = IMAGE[:7600], so it includes the entry area [0x3E0, 0x500): the value moved with
-# the Ruling U-4 seed reorder (dc7bf329… -> d765414f…); only the five seed words at +0x420..+0x434 changed
-RELOCATED_BLOB_SHA256 = 'd765414fb2b23c4911196dd79ff2766c06514ae51869a932818d26733e4df7c9'
+# IMAGE[:7600] includes the v2 write handler at +0x4a0..+0x4e0.
+RELOCATED_BLOB_SHA256 = '860bbf684b415f3a1b2acdcce4968346db83a926a285b944c735b02c7a214640'
 ARENA_SHA256 = '68f01f1cb9df467ce8a9a8d3dc25545c4d7c3fd85529c8fcf5ffb1fa07b0b86f'
 MASK_BASE = 0x0A03D49D04
 GATE_EXIT = 0x40F18DFC
@@ -292,7 +285,7 @@ class SpAfBuild(unittest.TestCase):
         nop = NOP.to_bytes(4, 'little')
         self.assertFalse(changed - listed - set(range(0x3E0, 0x500, 4)), 'a word outside the replaced area changed')
         self.assertEqual(vendor[0x454:0x500], nop * 43, 'the SP NOP fill after the toggle stub')
-        self.assertEqual(blob[0x4C8:0x500], nop * 14, 'the fill after the write handler is NOP fill')
+        self.assertEqual(blob[0x4E0:0x500], nop * 8, 'the fill after the write handler is NOP fill')
         self.assertEqual(word(blob, 0x260), 0x940000A8, 'the cross-segment BL into the Z9 slice keeps its encoding')
         self.assertEqual(branch_at(SLOT + 0x260, word(blob, 0x260)), SLOT + 0x500)
 
@@ -306,7 +299,7 @@ class SpAfBuild(unittest.TestCase):
         self.assertEqual(image[hexint(init['offset']):hexint(init['offset']) + init['size']], init_bin)
         self.assertEqual(image[hexint(handler['offset']):hexint(handler['offset']) + handler['size']], handler_bin)
         nop = NOP.to_bytes(4, 'little')
-        for begin, end in ((0x490, 0x4A0), (0x4C8, 0x500)):
+        for begin, end in ((0x490, 0x4A0), (0x4E0, 0x500)):
             self.assertEqual(image[begin:end], nop * ((end - begin) // 4), f'NOP fill {begin:#x}..{end:#x}')
         # the SP toggle stub is gone: its final branch into the dropped menu path is nowhere in the area
         self.assertNotIn((0x14357428).to_bytes(4, 'little'), image[0x3E0:0x500])
@@ -451,7 +444,7 @@ class SpAfBuild(unittest.TestCase):
         self.assertEqual(sorted(occupied.values()), [1, 2, 2, 4, 6, 8, 16, 31, 32, 64, 256, 1024])
         self.assertFalse(any(mask & SELECTOR for mask in occupied.values()))
         self.assertEqual((self.decoded['selector_bit'], self.decoded['rank'], self.decoded['version'], self.decoded['id']),
-                         (SELECTOR, 97, 1, 'sp_af'))
+                         (SELECTOR, 97, 2, 'sp_af'))
         self.assertEqual([(v['mask'], v['value']) for v in self.decoded['variants']], [(SELECTOR, SELECTOR)])
         self.assertEqual(self.decoded['requires_id'], arena_profile()['requires_id'])
 

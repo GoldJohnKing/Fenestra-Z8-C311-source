@@ -56,7 +56,7 @@ LICENSE_SENTENCE = 'SP 快照按该项目的 GPL-3.0 许可使用'
 # The pinned build commands (host/build_sdk_module.py then host/build_z8_sp_af.py --frontend).
 FRONTEND_COMMAND = 'python host/build_sdk_module.py modules/sp_af/module.c --id sp_af --required 0x3f0000 --target z8-c311'
 BUILDER_COMMAND = 'python host/build_z8_sp_af.py --foundation'
-FINAL_SHA256 = '99b33dfd2489320bde8673df445c6575c9a68ebc1722ca9fab6085b92cdda5e6'
+FINAL_SHA256 = 'abd200f121aee7d59de1bea628ec9807e5a62113eb2e0f137db25df9d983c4ff'
 
 
 def sha(data):
@@ -151,8 +151,9 @@ class SpAfPluginDoc(unittest.TestCase):
         self.assertIn('z8-qemu', body)
         self.assertIn('真机', body)
         self.assertIn('上游', body)
-        # the camera verification is done and the card carried the published set, not a local bundle
-        self.assertIn('真机核验已完成', body)
+        # Only the author's v1 build has camera evidence.
+        self.assertIn('v1 的真机核验已完成', body)
+        self.assertIn('v2 尚未经过真机核验', body)
         self.assertIn('已发布整合包', body)
         self.assertIn('未做专项核验', body)
 

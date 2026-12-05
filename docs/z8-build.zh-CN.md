@@ -69,7 +69,7 @@ python -B host/build_photo_tools_r10.py --stock inputs/z8-c311-main.bin --base-w
 
 ## SP 单点 AF 拍摄对象侦测
 
-`sp_af.wlm` 的原生组件从 [South-Bridge/z8-single-point-subject-detection](https://github.com/South-Bridge/z8-single-point-subject-detection/tree/v36-lite) `v36-lite` 标签的快照构建。下列脚本浅克隆该仓库、检出标签、核对提交号 `f1f6ac97`、逐文件记录 SHA-256，再把 `data/`、`docs/`、`LICENSE` 与 `NOTICE` 解包到本地 vendor 子目录。已有快照时去掉 `--fetch`，脚本只按锁文件校验。SP 快照按该项目的 GPL-3.0 许可使用。
+`sp_af.wlm` 的原生组件从 [South-Bridge/z8-single-point-subject-detection](https://github.com/South-Bridge/z8-single-point-subject-detection/tree/v36-lite) `v36-lite` 标签的快照构建。脚本核对标签指向的提交 `f1f6ac97`，直接读取 Git 中保存的字节，避免 Windows 换行转换。按仓库锁文件逐一核对 16 个文件的长度和 SHA-256 后，才把 `data/`、`docs/`、`LICENSE` 与 `NOTICE` 安装到本地 vendor 子目录。已有快照时去掉 `--fetch`，脚本只按锁文件校验。SP 快照按该项目的 GPL-3.0 许可使用。
 
 ```sh
 python scripts/prepare_sp_af_toolkit.py --fetch
@@ -84,7 +84,7 @@ python host/build_sdk_module.py modules/sp_af/module.c --id sp_af --required 0x3
 python host/build_z8_sp_af.py --foundation build/cold-retry3/core/z8-core.main --frontend build/local-sp-af-frontend/sp_af.wlm --llvm-bin $llvm --out build/local-sp-af
 ```
 
-产物为 `build/local-sp-af/sp_af.wlm`。用 LLVM 19.1.5 重建时，SHA-256 应为 `99b33dfd2489320bde8673df445c6575c9a68ebc1722ca9fab6085b92cdda5e6`（在 Linux x64 上核对）。使用方法见[单点 AF 拍摄对象侦测](plugins/sp_af.md)。
+产物为 `build/local-sp-af/sp_af.wlm`。v2 在 Windows x64 上用 LLVM 19.1.5 两次构建均为 16495 字节，SHA-256 为 `abd200f121aee7d59de1bea628ec9807e5a62113eb2e0f137db25df9d983c4ff`。运行 SP AF 测试时，可将 `FENESTRA_LLVM_BIN` 指向同一套 LLVM 的 `bin` 目录。使用方法见[单点 AF 拍摄对象侦测](plugins/sp_af.md)。
 
 ## Windows 调试工作台
 

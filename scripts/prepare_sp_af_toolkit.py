@@ -1,4 +1,4 @@
-"""Fetch and hash-lock the optional, separately licensed SP single-point detection snapshot."""
+"""Install or verify the separately licensed SP snapshot using the checked-in lock."""
 import argparse
 import hashlib
 import json
@@ -47,8 +47,10 @@ def checked_path(name):
 def verify(lock_path=LOCK, output=OUTPUT):
     """Check the unpacked snapshot against the lock; never touches the network."""
     metadata = json.loads(lock_path.read_text(encoding='utf-8'))
-    if metadata['source_commit'] != EXPECTED_COMMIT:
-        raise ValueError('locked upstream commit differs from the pinned snapshot')
+    if (metadata['schema'] != 'fenestra.sp-af-upstream/v1' or metadata['repository'] != REPOSITORY
+            or metadata['source_commit'] != EXPECTED_COMMIT or metadata['release_tag'] != TAG
+            or metadata['license'] != LICENSE or set(metadata['files']) != set(FILES)):
+        raise ValueError('lock differs from the pinned SP snapshot')
     missing = sorted(name for name in metadata['files'] if not (output / name).is_file())
     if missing:
         raise ValueError('snapshot files are missing: ' + ', '.join(missing))
@@ -61,45 +63,36 @@ def verify(lock_path=LOCK, output=OUTPUT):
 
 
 def fetch(repository=REPOSITORY):
-    """Shallow-clone the pinned tag, hash every locked file, write the lock and unpack."""
+    """Verify raw Git blobs in a staging directory before publishing the snapshot."""
     if OUTPUT.exists() or OUTPUT.is_symlink():
         raise FileExistsError(OUTPUT)
+    lock_data = LOCK.read_bytes()
     with tempfile.TemporaryDirectory(dir=OUTPUT.parent) as temp:
         clone = Path(temp) / 'clone'
-        subprocess.run(['git', 'clone', '--depth', '1', '--branch', TAG, repository, str(clone)],
+        subprocess.run(['git', 'clone', '--no-checkout', '--depth', '1', '--branch', TAG, '--', repository, str(clone)],
                        check=True, capture_output=True, text=True)
-        commit = subprocess.run(['git', '-C', str(clone), 'rev-parse', f'{TAG}^{{commit}}'],
+        commit = subprocess.run(['git', '-C', str(clone), 'rev-parse', f'refs/tags/{TAG}^{{commit}}'],
                                 check=True, capture_output=True, text=True).stdout.strip()
         if commit != EXPECTED_COMMIT:
             raise ValueError(f'upstream tag {TAG} resolves to {commit}, expected {EXPECTED_COMMIT}')
-        entries = {}
         staged = Path(temp) / OUTPUT.name
         for name in FILES:
-            relative = checked_path(name)
-            payload = (clone / relative).read_bytes()
-            entries[name] = dict(sha256=sha(payload), bytes=len(payload))
-            path = staged / relative
+            path = staged / checked_path(name)
             path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_bytes(payload)
-        lock = {
-            'schema': 'fenestra.sp-af-upstream/v1',
-            'repository': repository,
-            'source_commit': commit,
-            'release_tag': TAG,
-            'license': LICENSE,
-            'files': entries,
-        }
-        lock_data = (json.dumps(lock, indent=2, ensure_ascii=False) + '\n').encode('utf-8')
-        staged.joinpath('FENESTRA-PROVENANCE.json').write_bytes(lock_data)
+            with path.open('wb') as stream:
+                subprocess.run(['git', '-C', str(clone), 'cat-file', 'blob', f'{commit}:{name}'],
+                               stdout=stream, check=True)
+        provenance = staged / 'FENESTRA-PROVENANCE.json'
+        provenance.write_bytes(lock_data)
+        count = verify(provenance, staged)
         staged.rename(OUTPUT)
-        LOCK.write_bytes(lock_data)
-    return verify()
+    return count
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--fetch', nargs='?', const=REPOSITORY, default=None, metavar='URL',
-                        help='shallow-clone the pinned tag and rebuild the lock; the default URL is the pinned repository')
+                        help='fetch the pinned snapshot, optionally from a mirror, and verify it against the lock')
     args = parser.parse_args()
     if args.fetch is None:
         count = verify()

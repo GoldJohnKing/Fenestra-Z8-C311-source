@@ -57,6 +57,7 @@ class SpAfAddressRegistration(unittest.TestCase):
         self.assertIn('5.2', self.text)
         self.assertIn('5.3', self.text)
 
+    @unittest.skipUnless((ROOT / 'vendor/SP-z8-spd-v36lite').exists(), 'optional SP snapshot missing')
     def test_vendored_docs_carry_the_cited_facts(self):
         mechanism = (ROOT / MECHANISM_DOC).read_text(encoding='utf-8')
         for value in ('0x0A02A60668', '0x0A03D49D04', '0x0A03D49D08', '0x0A03D49D0C'):
