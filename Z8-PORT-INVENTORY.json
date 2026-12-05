@@ -590,7 +590,7 @@
     "tests/test_jpeg_cube_frame.c": "46ef0df8690fa1ca29f64f1835f8ead08292a687165c2d42f06569e925bdaadd",
     "tests/test_jpeg_cube_frame.py": "49fb826d93228ae953b6f29a11fe7d1ba13df9c19f8e58f9aae45ecb935e6ce2",
     "tests/test_jpeg_cube_neon.py": "c713e02f5775c502d0356a957d52fbfe52a17dd1c5baf76436f2560ab0578e82",
-    "tests/test_jpeg_smp.c": "90a09e66e45b2c5c8e08e5cf67916b50d5c3c2db01409963982be269923a9ff8",
+    "tests/test_jpeg_smp.c": "953edb535654897d939e193fbc00dce37125ae6ba360f62c869533d334a301a4",
     "tests/test_jpeg_smp.py": "d79456b32965d50fbd78efeb054d00c9b354def5364a70858ec66a7291b21fac",
     "tests/test_linux_agent_paths.py": "b85f62997069aeacf370dabfb827349dedf54b4827fe11b312e5b10a3c2585f6",
     "tests/test_lut_preview_menu.py": "389b5567ed87f5b5de126179c49caa35a11ac87ab730e418cb415019606d9d6c",

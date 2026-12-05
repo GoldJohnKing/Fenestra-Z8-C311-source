@@ -48,7 +48,8 @@ unsigned jpeg_smp_test_core(void) { return current_core; }
 int32_t jpeg_smp_test_task_create(const Task *task) {
     assert(task_count < 2 && task->processor == task_count + 2);
     assert(task->affinity == (1u << (task->processor - 1)));
-    assert(task->priority == 22 && task->stack_bytes == 8192 && !task->stack && !task->attributes);
+    /* JPEG helpers yield to the stock tasks at priorities 1..39, including AF-C. */
+    assert(task->priority == 40 && task->stack_bytes == 8192 && !task->stack && !task->attributes);
     tasks[task_count++] = *task;
     return (int32_t)task_count;
 }
@@ -332,7 +333,9 @@ static void permanent_quarantine(void) {
     uint64_t start = jpeg_smp_test_ticks();
     assert(jpeg_smp_join(abort_now, &stuck) == FX_TIMEOUT);
     uint64_t elapsed = jpeg_smp_test_ticks() - start;
-    assert(elapsed >= 480000u && elapsed < 2400000u);
+    /* 100 ms drain at 24 MHz, with the original 80 ms of scheduling slack. */
+    assert(cancel_window_ticks() == 2400000u);
+    assert(elapsed >= 2400000u && elapsed < 4320000u);
     assert((atomic_load(&worker[0].phase) & PHASE_MASK) == QUARANTINED);
     assert(!jpeg_smp_available(1) && !atomic_load(&stuck.completed));
     assert(!jpeg_smp_quarantine_drained());
@@ -360,11 +363,12 @@ static void join_thread(unsigned i) {
 #endif
 }
 
-static uint32_t release_mode, self_timer, continuous_mode;
+static uint32_t release_mode, self_timer, continuous_mode, file_type;
 
 uint32_t fx_z8_lut_test_release_read(uintptr_t address) {
     if (address == FX_Z8_LUT_RELEASE_MODE_ADDRESS) return release_mode;
     if (address == FX_Z8_LUT_CONTINUOUS_MODE_ADDRESS) return continuous_mode;
+    if (address == FX_Z8_LUT_FILE_TYPE_ADDRESS) return file_type;
     assert(address == FX_Z8_LUT_SELF_TIMER_ADDRESS);
     return self_timer;
 }
@@ -380,6 +384,9 @@ static void burst_admission_and_off(void) {
     }
     release_mode = 1;
     continuous_mode = 0;
+    file_type = FX_Z8_LUT_FILE_TYPE_RAW;
+    assert(!fx_z8_lut_jpeg_release());
+    file_type = 3u; /* JPEG. The earlier cases use RAW+JPEG (0). */
     assert(fx_z8_lut_jpeg_release() && !fx_z8_lut_single_frame());
     continuous_mode = 1;
     assert(fx_z8_lut_jpeg_release() && !fx_z8_lut_single_frame());
