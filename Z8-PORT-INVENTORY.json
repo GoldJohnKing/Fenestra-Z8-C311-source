@@ -447,7 +447,7 @@
     "tests/test_jpeg_cube_frame.c": "46ef0df8690fa1ca29f64f1835f8ead08292a687165c2d42f06569e925bdaadd",
     "tests/test_jpeg_cube_frame.py": "49fb826d93228ae953b6f29a11fe7d1ba13df9c19f8e58f9aae45ecb935e6ce2",
     "tests/test_jpeg_cube_neon.py": "c713e02f5775c502d0356a957d52fbfe52a17dd1c5baf76436f2560ab0578e82",
-    "tests/test_jpeg_smp.c": "59e41fff3b78f94af0535ab25b00880195d771e96b3730a4916705e022675ead",
+    "tests/test_jpeg_smp.c": "953edb535654897d939e193fbc00dce37125ae6ba360f62c869533d334a301a4",
     "tests/test_jpeg_smp.py": "834867f3f9cf1ea7c0ef08252385e9ebd0033a1da778619ab3cbd24e48315269",
     "tests/test_linux_agent_paths.py": "ae453f49947ff833f0f0fc55c64a288eded53c2ab0f5ec7de8b31b30c6b60d0b",
     "tests/test_native_font_languages.c": "4e3b4bae37c134be590e61f8acfcc7cd7082b97ca19c3a96807881c142c92867",
