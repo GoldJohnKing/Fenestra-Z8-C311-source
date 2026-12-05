@@ -73,6 +73,12 @@ VENDOR = ROOT / 'vendor/SP-z8-spd-v36lite'
 LLVM = ROOT.parent.parent / 'tools/LLVM-19.1.5-Linux-X64/bin'
 RELEASE = ROOT / 'build/release-check/FENESTRA'
 SHARED_SIX = ROOT / 'build/shared-wlm-chain/final/FENESTRA'
+# The upstream public source builds the same v2 standalone plugin; the pinned
+# commands (host/build_sdk_module.py then host/build_z8_sp_af.py --frontend)
+# and the final hash come from its release documentation.
+FRONTEND_COMMAND = 'python host/build_sdk_module.py modules/sp_af/module.c --id sp_af --required 0x3f0000 --target z8-c311'
+BUILDER_COMMAND = 'python host/build_z8_sp_af.py --foundation'
+FINAL_SHA256 = 'abd200f121aee7d59de1bea628ec9807e5a62113eb2e0f137db25df9d983c4ff'
 
 
 def sha(data):
@@ -139,7 +145,7 @@ class SpAfPluginDoc(unittest.TestCase):
         leads = [match.group(1) for match in re.finditer(r'^- ([^。]+)。', body, re.M)]
         self.assertEqual(len(leads), 4, 'four limitation bullets')
         heads = [lead[:10] for lead in leads]
-        for note in ('未验证', '取电池', '库切换', '恢复出厂'):
+        for note in ('不自动刷新', '取电池', '库切换', '恢复出厂'):
             self.assertEqual(sum(note in head for head in heads), 1, f'exactly one limitation bullet opens with {note}')
         # a reset or a bank switch rewrites the record slot together with the
         # marker, so the next boot seeds the defaults again instead of all-off
@@ -163,6 +169,11 @@ class SpAfPluginDoc(unittest.TestCase):
         self.assertIn('z8-qemu', body)
         self.assertIn('真机', body)
         self.assertIn('上游', body)
+        # Only the v1 build has camera evidence.
+        self.assertIn('v1 的真机核验已完成', body)
+        self.assertIn('v2 尚未经过真机核验', body)
+        self.assertIn('已发布整合包', body)
+        self.assertIn('未做专项核验', body)
 
     def test_the_provenance_section_names_the_upstream_release_and_license(self):
         self.assertIn('功能来源与移植', self.sections)

@@ -30,14 +30,13 @@ static uint32_t core_revisions[CONTROLS];   /* src/platform.c: one revision per 
 static uint32_t published[CONTROLS];        /* 1 once the control exists in the store */
 static FxUiEvent input;
 static uint32_t input_waiting,last_sequence,ui_revision,put_count,poll_count;
-static FxResult poll_result;                /* the provider's answer to the next poll */
+static uint32_t poll_result;                /* wire result for the next poll */
 /* the two mask words as the camera holds them, and what the handler received */
 static uint32_t memory_photo,memory_video,want_photo,want_video;
 static uint32_t copies,frames,declares,opens,calls_on_table;
 static uint64_t frame_photo,frame_video;
 static uint32_t defer_count,deny_declare,deny_open,fail_write,deferred_seen,defer_saved,deny_copy;
 static FxServiceRequest deferred;
-static FxResult last_result;
 /* the camera side in call order: every copy with the words it returned, every frame with the words it carried */
 enum {OP_COPY=1u,OP_FRAME=2u};
 static struct {uint32_t kind,a,b;} log[512];
@@ -131,7 +130,7 @@ static void step(void) {
             assert(b && b==&declared[1] && !q->arg[2] && !q->arg[3]); /* the subop layout of a function call: no subop, no length */
             FxNativeCallFrame frame;memcpy(&frame,q->data,sizeof(frame));
             assert(q->bytes==sizeof(frame) && frame.abi==1u && frame.bytes==sizeof(frame) && !frame.flags && !frame.stack_bytes && !frame.reserved);
-            for(uint32_t i=2u;i<9u;++i)assert(!frame.integer[i]);
+            for(uint32_t i=3u;i<9u;++i)assert(!frame.integer[i]);
             const uint8_t *bytes=(const uint8_t *)&frame; /* the vector, stack and vector-result areas stay zero */
             for(uint32_t i=96u;i<sizeof(frame.vector)+sizeof(frame.stack)+96u;++i)assert(!bytes[i]);
             for(uint32_t i=496u;i<sizeof(frame);++i)assert(!bytes[i]);
@@ -143,15 +142,19 @@ static void step(void) {
                 --defer_count;++deferred_seen;r.result=FX_BUSY;r.reserved=FX_SERVICE_DEFERRED;
             } else if(fail_write) r.result=FX_STATE;
             else {
-                /* nativepacks/sp_af/write_handler.S: AND with the bit sets, direct-write both words, return the pair */
-                memory_photo=(uint32_t)frame.integer[0]&SP_AF_PHOTO_BITS;memory_video=(uint32_t)frame.integer[1]&SP_AF_VIDEO_BITS;
+                const uint64_t keep=frame.integer[2];
+                const uint64_t live=memory_photo|((uint64_t)memory_video<<32u);
+                const uint64_t proposed=frame.integer[0]|(frame.integer[1]<<32u);
+                const uint64_t merged=(live&keep)|(proposed&~keep);
+                memory_photo=(uint32_t)merged&SP_AF_PHOTO_BITS;
+                memory_video=(uint32_t)(merged>>32u)&SP_AF_VIDEO_BITS;
                 r.value[0]=memory_photo;r.value[1]=memory_video;frame.result[0]=memory_photo;frame.result[1]=memory_video;
                 memcpy(r.data,&frame,sizeof(frame));r.bytes=sizeof(frame);
             }
             }
         }
     }
-    wire.reply=r;last_result=r.result;
+    wire.reply=r;
 }
 static void ticks(uint32_t n){for(uint32_t i=0u;i<n;++i)step();}
 static void reset(uint32_t seed_photo,uint32_t seed_video) {
@@ -389,7 +392,27 @@ int main(int argc,char **argv) {
      assert(unavailable && copies==copies0 && frames==frames0 && stage==POLL && memory_photo==SEED_PHOTO && memory_video==SEED_VIDEO);
      assert(photo==SEED_PHOTO && video==SEED_VIDEO && !strcmp(shown_status(),"功能未准备完成"));check_rows(0u);
      assert(controls[SP_AF_ROW-1u].value==0u);} /* single point was not switched on the page either */
-    /* 13. the table is never called: every copy went out as FX_BIND_COPY */
+    /* Restore after the refresh, during a busy write, or after losing the exclusive store. */
+    for(uint32_t timing=0u;timing<3u;++timing) {
+        reset(SEED_PHOTO,SEED_VIDEO);
+        boot();
+        defer_count=timing==1u;
+        choose(SP_AF_ROW,1u);
+        for(uint32_t n=0u;n<40u && copies<2u;++n)step();
+        assert(copies==2u && !frames);
+        if(timing!=0u) {
+            step();
+            assert(frames==1u);
+            if(timing==1u)assert(deferred_seen==1u);
+            else wire.reply.value[0]|=UINT64_C(1)<<32u;
+        }
+        memory_photo=memory_video=0u;
+        ticks(60u);
+        assert(stage==POLL && memory_photo==1u && memory_video==1u);
+        assert(photo==1u && video==1u && on_bits()==1u);
+        assert(frames==(timing?2u:1u));
+    }
+    /* The table is never called: every copy went out as FX_BIND_COPY. */
     assert(calls_on_table==0u);
     puts("PASS: sp_af frontend declares and opens both bindings, reads the table with FX_BIND_COPY and filters, every pick reads the words before one frame changes only its row's bit and reads back, dual-domain rows write both words, single-domain rows one, a restored record is never overwritten with stale bits, repeated and stale picks keep the rows responsive, a deferred write is retried unchanged, refused services disable the page without a write");
     return 0;

@@ -1,7 +1,7 @@
 """Verify or refresh the source inventory of this local Z8 adaptation; never accesses devices.
 
   python verify_z8_source.py             every listed file matches, and every git-tracked file is listed
-  python verify_z8_source.py --update    re-hash listed files, add newly tracked files, drop removed ones
+  python verify_z8_source.py --update    refresh tracked sources and the public distribution inventory, if applicable
   python verify_z8_source.py --upstream  how this tree differs from the upstream SOURCE-INVENTORY.json snapshot
 """
 import argparse
@@ -49,10 +49,26 @@ def differences(root, manifest):
     return found
 
 
+def distribution(root, files):
+    """In public-source, SOURCE covers Z8-PORT. Never hash SOURCE back into Z8-PORT."""
+    hashes = {**files, INVENTORY: digest((root / INVENTORY).read_bytes())}
+    return dict(schema='fenestra.source-inventory/v1', files=[
+        dict(path=name, bytes=(root / name).stat().st_size, sha256=hashes[name]) for name in sorted(hashes)
+    ])
+
+
 def verify(root=ROOT):
     manifest = load(root)
     found = differences(root, manifest)
     names = tracked(root)
+    if manifest.get('revision') == 'public-source':
+        if names is not None:
+            if UPSTREAM not in names:
+                found.append('distribution inventory is not tracked: ' + UPSTREAM)
+            names.discard(UPSTREAM)
+        if not found and (not (root / UPSTREAM).is_file() or
+                          json.loads((root / UPSTREAM).read_bytes()) != distribution(root, manifest['files'])):
+            found.append('distribution inventory differs: ' + UPSTREAM)
     if names is not None:
         found += ['tracked but not listed: ' + name for name in sorted(names - set(manifest['files']))]
         found += ['listed but not tracked: ' + name for name in sorted(set(manifest['files']) - names)]
@@ -71,6 +87,11 @@ def update(root=ROOT):
     if gone:
         raise ValueError('tracked but missing from the working tree (restore or git rm): ' + ', '.join(gone))
     manifest = load(root)
+    public = manifest.get('revision') == 'public-source'
+    if public:
+        if UPSTREAM not in names:
+            raise ValueError('distribution inventory is not tracked: ' + UPSTREAM)
+        names.remove(UPSTREAM)
     old = manifest['files']
     current = {name: digest((root / name).read_bytes()) for name in names}
     files = {name: current[name] for name in old if name in current}
@@ -81,6 +102,11 @@ def update(root=ROOT):
     if any(report.values()):
         manifest['files'] = files
         (root / INVENTORY).write_bytes((json.dumps(manifest, indent=2, ensure_ascii=False) + '\n').encode('utf-8'))
+    if public:
+        outer = (json.dumps(distribution(root, files), indent=2, ensure_ascii=False) + '\n').encode('utf-8')
+        if (root / UPSTREAM).read_bytes() != outer:
+            (root / UPSTREAM).write_bytes(outer)
+            report['changed'].append(UPSTREAM)
     return report
 
 

@@ -48,8 +48,10 @@ static FxResult io_call_frame(void *context,const FxNamedBinding *binding,FxNati
     ++frames;frame_photo=frame->integer[0];frame_video=frame->integer[1];logged(OP_FRAME,(uint32_t)frame->integer[0],(uint32_t)frame->integer[1]);
     for(uint32_t i=0u;i<9u;++i)last_frame[i]=frame->integer[i];
     if(refuse_write)return FX_STATE;
-    /* write_handler.S: 32-bit AND with the bit sets clears the upper half, then both words are written straight back */
-    memory[0]=(uint32_t)frame->integer[0]&SP_AF_PHOTO_BITS;memory[1]=(uint32_t)frame->integer[1]&SP_AF_VIDEO_BITS;
+    uint32_t keep_photo=(uint32_t)frame->integer[2];
+    uint32_t keep_video=(uint32_t)(frame->integer[2]>>32u);
+    memory[0]=((memory[0]&keep_photo)|((uint32_t)frame->integer[0]&~keep_photo))&SP_AF_PHOTO_BITS;
+    memory[1]=((memory[1]&keep_video)|((uint32_t)frame->integer[1]&~keep_video))&SP_AF_VIDEO_BITS;
     frame->result[0]=memory[0];frame->result[1]=memory[1];return FX_OK;
 }
 static const FxNamedBinding profile_bindings[1]={{"test.profile.placeholder",FX_BIND_FUNCTION,FX_CALL_U64_8,1u,0u,0u,0u,
@@ -143,7 +145,8 @@ static void toggle(uint32_t bit,uint32_t value) {
     assert(log[log_before+1u].kind==OP_FRAME && log[log_before+1u].a==want_photo && log[log_before+1u].b==want_video);
     assert(log[log_before+2u].kind==OP_COPY && log[log_before+2u].a==want_photo && log[log_before+2u].b==want_video);
     assert(frame_photo==want_photo && frame_video==want_video); /* both words, or the one domain the row covers */
-    for(uint32_t k=2u;k<9u;++k)assert(last_frame[k]==0u); /* only the two mask words travel */
+    assert(last_frame[2]==~((uint64_t)p|((uint64_t)v<<32u)));
+    for(uint32_t k=3u;k<9u;++k)assert(last_frame[k]==0u);
     assert((frame_photo>>32)==0u && (frame_video>>32)==0u);
     assert(memory[0]==want_photo && memory[1]==want_video);
     assert(core_control(id)->value==value && core_revision(id)!=kept[i] && core_revision(SP_AF_STATUS)!=status_kept);

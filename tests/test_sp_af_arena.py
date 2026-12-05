@@ -3,10 +3,8 @@ from collections import Counter
 import hashlib
 import importlib.util
 import json
-import os
 import re
 import struct
-import subprocess
 import sys
 import tempfile
 import unittest
@@ -19,6 +17,7 @@ sys.path.insert(0, str(ROOT / 'host'))
 from z8_container import FOUNDATION_SHA256
 from z8_native_capsule import branch_word
 from z8_native_profile import BASE, STOCK_SHA256
+from build_z8_sp_af import DEFAULT_LLVM as LLVM, run_tool
 
 ARENA = ROOT / 'host' / 'data' / 'sp-af-arena.json'
 SLOTMAP = ROOT / 'host' / 'data' / 'sp-af-slotmap.json'
@@ -34,9 +33,6 @@ NATIVE = ROOT / 'nativepacks' / 'sp_af'
 ENTRY_S = NATIVE / 'component_entry.S'
 HANDLER_S = NATIVE / 'write_handler.S'
 LD = NATIVE / 'sp_af.ld'
-TOOLS = ROOT.parent.parent / 'tools'
-LLVM = TOOLS / 'LLVM-19.1.5-Linux-X64' / 'bin'
-LD_LIBS = TOOLS / 'llvm-libs' / 'usr' / 'lib' / 'x86_64-linux-gnu'
 
 SCHEMA = 'fenestra.sp-af-arena/v1'
 SLOT = 0x409B0000
@@ -55,7 +51,7 @@ STUB_FILL = (0x454, 0x500)
 # the component entry (init routine) and the write handler inside the area
 INIT_OFFSET, INIT_RESERVED, INIT_SIZE = 0x3E0, 0xC0, 176
 EVENT_AT, PENDING_AT, CONTEXT_AT = 0x8C, 0xA4, 0xAC
-HANDLER_OFFSET, HANDLER_SIZE = 0x4A0, 40
+HANDLER_OFFSET, HANDLER_SIZE = 0x4A0, 64
 MASK_BASE = 0x0A03D49D04
 MARKER = 0x3146415A
 PHOTO_ADDR, PHOTO_DEFAULT, PHOTO_BITS = 0x0A03D49D08, 0x5F0, 0x5FF
@@ -191,24 +187,16 @@ def disassemble(md, blob, base, begin, end):
     return out
 
 
-def run_tool(name, args, timeout=60):
-    env = dict(os.environ)
-    if LD_LIBS.is_dir():  # ld.lld 19.1.5 of the official package needs the libxml2 shim
-        env['LD_LIBRARY_PATH'] = str(LD_LIBS) + (':' + env['LD_LIBRARY_PATH'] if env.get('LD_LIBRARY_PATH') else '')
-    return subprocess.run([str(LLVM / name), *map(str, args)], capture_output=True, text=True, timeout=timeout,
-                          env=env, check=True).stdout
-
-
 def assemble(folder):
     """Assemble and link the two routines at their slot addresses: (init bytes, handler bytes, elf bytes)."""
     entry_o, handler_o, elf = folder / 'component_entry.o', folder / 'write_handler.o', folder / 'sp_af_entry.elf'
     for source, obj in ((ENTRY_S, entry_o), (HANDLER_S, handler_o)):
-        run_tool('clang', ['--target=aarch64-none-elf', '-c', source, '-o', obj])
-    run_tool('ld.lld', ['-m', 'aarch64elf', '--no-dynamic-linker', '-T', LD, entry_o, handler_o, '-o', elf])
+        run_tool(LLVM, 'clang', '--target=aarch64-none-elf', '-c', source, '-o', obj)
+    run_tool(LLVM, 'ld.lld', '-m', 'aarch64elf', '--no-dynamic-linker', '-T', LD, entry_o, handler_o, '-o', elf)
     parts = []
     for section in ('.text.sp_af_init', '.text.sp_af_write_handler'):
         out = folder / (section.strip('.') + '.bin')
-        run_tool('llvm-objcopy', ['-O', 'binary', '--only-section=' + section, elf, out])
+        run_tool(LLVM, 'llvm-objcopy', '-O', 'binary', '--only-section=' + section, elf, out)
         parts.append(out.read_bytes())
     return parts[0], parts[1], elf.read_bytes()
 
@@ -247,13 +235,14 @@ INIT_HEX = (
 )
 
 HANDLER_HEX = (
-    'e9bf80522ade80520000090a21000a0a0ba193d28b7aa0f24b01c0f2600100b9'
-    '610500b9c0035fd6')
+    'e9bf80d229dec0f2207c60b30000228a0ba193d28b7aa0f24b01c0f26afd5fc8'
+    '4a01028a4a0100aa4a01098a6afd0cc8e0030a2a00800caa41fd60d3c0035fd6')
 
 INIT_MNEMONICS = ['cbz', 'cbz', 'ldr', 'ldr', 'mov', 'cmp', 'ccmp', 'b.lo', 'mov', 'movk', 'movk', 'ldr', 'mov', 'movk',
                   'cmp', 'b.eq', 'mov', 'str', 'mov', 'str', 'str', 'mov', 'mov', 'stp', 'stp', 'stp', 'adr', 'adr',
                   'adr', 'stp', 'str', 'mov', 'ret', 'mov', 'ret', 'sub', 'cmp', 'mov', 'mov', 'csel', 'ret', 'mov', 'ret']
-HANDLER_MNEMONICS = ['mov', 'mov', 'and', 'and', 'mov', 'movk', 'movk', 'str', 'str', 'ret']
+HANDLER_MNEMONICS = ['mov', 'movk', 'bfi', 'bic', 'mov', 'movk', 'movk', 'ldaxr',
+                     'and', 'orr', 'and', 'stlxr', 'mov', 'orr', 'lsr', 'ret']
 # both decoders print MOVZ as "mov"; these are every MOV/MOVK/AND/STR/STP/LDR operand string of the two units
 INIT_MOV = ['w10, #0x28', 'x9, #0x9d04', 'w11, #0x415a', 'w12, #0x5f0', 'w12, #0x6f0', 'w9, #0x38', 'w10, #1', 'w0, #0',
             'w0, #1', 'w0, #1', 'w9, #0', 'w0, #0']
@@ -263,10 +252,9 @@ INIT_STR = ['w12, [x9, #4]', 'w12, [x9, #8]', 'w11, [x9]', 'x12, [x1, #0x20]']
 INIT_SEED_WRITES = [(PHOTO_ADDR, 4, PHOTO_DEFAULT), (VIDEO_ADDR, 4, VIDEO_DEFAULT), (MASK_BASE, 4, MARKER)]
 INIT_STP = ['w10, w9, [x1]', 'wzr, wzr, [x1, #8]', 'xzr, xzr, [x1, #0x10]', 'x11, x10, [x1, #0x28]']
 INIT_LDR = ['w9, [x0]', 'w11, [x0, #4]', 'w10, [x9]']
-HANDLER_MOV = ['w9, #0x5ff', 'w10, #0x6f1', 'x11, #0x9d08']
-HANDLER_MOVK = ['x11, #0x3d4, lsl #16', 'x11, #0xa, lsl #32']
-HANDLER_AND = ['w0, w0, w9', 'w1, w1, w10']
-HANDLER_STR = ['w0, [x11]', 'w1, [x11, #4]']
+HANDLER_MOV = ['x9, #0x5ff', 'x11, #0x9d08', 'w0, w10']
+HANDLER_MOVK = ['x9, #0x6f1, lsl #32', 'x11, #0x3d4, lsl #16', 'x11, #0xa, lsl #32']
+HANDLER_AND = ['x10, x10, x2', 'x10, x10, x9']
 
 
 class SpAfArenaData(unittest.TestCase):
@@ -449,7 +437,7 @@ class SpAfRoutines(unittest.TestCase):
         self.assertTrue(ARENA.is_file(), f'{ARENA.relative_to(ROOT)} is missing')
         self.data = json.loads(ARENA.read_text(encoding='utf-8'))
         if not LLVM.is_dir():
-            self.skipTest('pinned LLVM 19.1.5 toolchain missing (../../tools/LLVM-19.1.5-Linux-X64)')
+            self.skipTest(f'LLVM 19.1.5 missing at {LLVM}. Set FENESTRA_LLVM_BIN to the bin directory.')
         for path in (ENTRY_S, HANDLER_S, LD):
             self.assertTrue(path.is_file(), f'{path.relative_to(ROOT)} is missing')
         folder = tempfile.TemporaryDirectory(prefix='sp-af-entry-')
@@ -509,7 +497,8 @@ class SpAfRoutines(unittest.TestCase):
         self.assertEqual([o for m, o in handler_dis if m == 'mov'], HANDLER_MOV)
         self.assertEqual([o for m, o in handler_dis if m == 'movk'], HANDLER_MOVK)
         self.assertEqual([o for m, o in handler_dis if m == 'and'], HANDLER_AND)
-        self.assertEqual([o for m, o in handler_dis if m == 'str'], HANDLER_STR)
+        self.assertEqual([o for m, o in handler_dis if m in ('ldaxr', 'stlxr')],
+                         ['x10, [x11]', 'w12, x10, [x11]'])
         self.assertNotIn('sp', ' '.join(o for _, o in handler_dis), 'the handler never touches the stack')
         # the entry: host check (40, 1, ccmp #0 eq), marker compare, the two defaults in w12 and then the
         # marker store (the commit point), the exports block, the three ADRs
@@ -572,11 +561,11 @@ class SpAfRoutines(unittest.TestCase):
         self.assertEqual(self.data['area']['fill_word'], 'd503201f')
         layout = self.data['area']['layout']
         self.assertEqual([(x['name'], hexint(x['offset']), hexint(x['end'])) for x in layout],
-                         [('init', 0x3E0, 0x490), ('pad', 0x490, 0x4A0), ('write_handler', 0x4A0, 0x4C8), ('pad', 0x4C8, 0x500)])
+                         [('init', 0x3E0, 0x490), ('pad', 0x490, 0x4A0), ('write_handler', 0x4A0, 0x4E0), ('pad', 0x4E0, 0x500)])
 
     def test_llvm_objdump_agrees_on_the_routine_decoding(self):
         elf = self.folder / 'sp_af_entry.elf'
-        out = run_tool('llvm-objdump', ['-d', '--triple=aarch64', '--print-imm-hex', '--no-show-raw-insn', elf])
+        out = run_tool(LLVM, 'llvm-objdump', '-d', '--triple=aarch64', '--print-imm-hex', '--no-show-raw-insn', elf)
         rows = []
         for line in out.splitlines():
             m = re.match(r'\s*([0-9a-f]+):\s+(.*)$', line)
@@ -595,10 +584,10 @@ class SpAfRoutines(unittest.TestCase):
         self.assertEqual([o for _, m, o in rows if m == 'adr'], ['x10, 0x%x' % (SLOT + INIT_OFFSET + PENDING_AT),
                                                                    'x11, 0x%x' % (SLOT + INIT_OFFSET + EVENT_AT),
                                                                    'x12, 0x%x' % (SLOT + INIT_OFFSET + CONTEXT_AT)])
-        self.assertEqual([o for _, m, o in rows if m in ('str', 'stp', 'and', 'ccmp', 'csel')],
+        self.assertEqual([o for _, m, o in rows if m in ('str', 'stp', 'and', 'ccmp', 'csel', 'ldaxr', 'stlxr')],
                          ['w11, w10, #0x0, eq', 'w12, [x9, #0x4]', 'w12, [x9, #0x8]', 'w11, [x9]', 'w10, w9, [x1]',
                           'wzr, wzr, [x1, #0x8]', 'xzr, xzr, [x1, #0x10]', 'x11, x10, [x1, #0x28]', 'x12, [x1, #0x20]',
-                          'w0, w9, w0, ls', 'w0, w0, w9', 'w1, w1, w10', 'w0, [x11]', 'w1, [x11, #0x4]'])
+                          'w0, w9, w0, ls', 'x10, [x11]', 'x10, x10, x2', 'x10, x10, x9', 'w12, x10, [x11]'])
 
     def unicorn(self):
         if importlib.util.find_spec('unicorn') is None:
@@ -750,6 +739,35 @@ class SpAfRoutines(unittest.TestCase):
         # the marker word at the record base is never written by the handler
         self.assertEqual(bytes(uc.mem_read(MASK_BASE - 4, 4)), bytes(4))
         self.assertEqual(struct.unpack('<I', uc.mem_read(MASK_BASE, 4))[0], MARKER)
+
+    def test_toggle_preserves_live_bits_after_a_bank_change(self):
+        uc, regs = self.unicorn()
+        entry = SLOT + HANDLER_OFFSET
+        uc.mem_write(MASK_BASE, struct.pack('<III', MARKER, 0, 0))
+        stale = [PHOTO_DEFAULT | 1, VIDEO_DEFAULT | 1, 0xfffffffefffffffe]
+        self.assertEqual(self.call(uc, regs, entry, stale), [1, 1])
+        self.assertEqual(self.masks(uc), (MARKER, 1, 1))
+        # A photo-only row must also preserve the entire live video setting.
+        self.assertEqual(self.call(uc, regs, entry, [2, 0, 0xfffffffffffffffd]), [3, 1])
+        self.assertEqual(self.masks(uc), (MARKER, 3, 1))
+
+    def test_exclusive_store_reports_contention_without_overwriting(self):
+        uc, regs = self.unicorn()
+        import unicorn
+        entry = SLOT + HANDLER_OFFSET
+        uc.mem_write(MASK_BASE, struct.pack('<III', MARKER, PHOTO_DEFAULT, VIDEO_DEFAULT))
+        args = [PHOTO_DEFAULT | 1, VIDEO_DEFAULT | 1, 0xfffffffefffffffe]
+
+        def restore(cpu, address, size, data):
+            cpu.mem_write(PHOTO_ADDR, struct.pack('<II', 0, 0x200))
+
+        store = entry + 4 * HANDLER_MNEMONICS.index('stlxr')
+        hook = uc.hook_add(unicorn.UC_HOOK_CODE, restore, begin=store, end=store)
+        self.assertEqual(self.call(uc, regs, entry, args)[0] >> 32, 1)
+        self.assertEqual(self.masks(uc), (MARKER, 0, 0x200))
+        uc.hook_del(hook)
+        self.assertEqual(self.call(uc, regs, entry, args), [1, 0x201])
+        self.assertEqual(self.masks(uc), (MARKER, 1, 0x201))
 
     def test_area_replaces_the_stub_with_routines_and_nop_fill(self):
         if not BLOB.is_file():

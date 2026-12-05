@@ -114,7 +114,7 @@ SP 镜像里写掩码字的指令只有 0x40F414D0 一条，在结论二的切�
 
 原厂 A 菜单页的行写入各自走自己的 DS 项。全镜像没有任何 8 字节值落在记录位组 0xA03D49CE4 到 0xA03D49DC4 里（上面三处记录表项除外），所以没有 DS 项的存储落在本记录位。本记录位的内容只被设置子系统的整体保存恢复、恢复出厂与库切换改写，这三条已在本文「已知限制」一节登记。
 
-掩码字因此只有一个写入方，就是本插件的写入处理器（入口在 Z8Mouldes 页）。单入口成立。
+在菜单中逐模式修改掩码时，只有一个写入方，即本插件的写入处理器（入口在 Z8Mouldes 页）。设置库整块还原记录时仍可能重写掩码。
 
 ### 结论四：stock 分发链保持 stock
 
@@ -355,13 +355,13 @@ SP 的指针 0x4327A9F0 在页面数据 span 末尾，内容是 {1, 0x4327A9E8}�
 |---|---|---|---|---|
 | producer shim | 0x0 | 924 | EXEC | Task 5 |
 | 组件入口（初始化例程） | 0x3E0 | 192 | EXEC | Task 5 |
-| 写入处理器 | 0x4A0 | 40 | EXEC | Task 5 |
+| 写入处理器 | 0x4A0 | 64 | EXEC | Task 5 |
 | Z9 5.30 切片 | 0x500 | 6,224 | EXEC | Task 5 |
 | 双框 stub | 0x1D50 | 96 | EXEC | Task 5 |
 | 提取代码（引擎门） | 0x2000 | 260 | EXEC | Task 6 |
 | 字面量池（掩码基址） | 0x2108 | 8 | EXEC | Task 6 |
 
-空闲区间是 0x39C 到 0x3E0、0x4C8 到 0x500、0x1DB0 到 0x2000、0x2104 到 0x2108、0x2110 到 0x10000。区间与空闲区间一起铺满 64 KiB，任两个区间不相交。0x3E0 到 0x500 这一段覆盖 SP 的 toggle stub 区（原 116 字节 stub 加 172 字节 NOP 填充）：组件入口占 0x3E0 到 0x4A0，在用 176 字节，预留区到 0x4A0；写入处理器占 0x4A0 到 0x4C8；其余是 NOP 填充。组件入口是胶囊的 entry，地址槽位加 0x3E0；处理器绑定地址是槽位加 0x4A0。逐段布局与两个例程的反汇编在「搬迁」一节。提取代码从 0x2000 起，4 字节对齐，再增段时接在前一段之后。字面量池放在读它的代码同一页（页 0x409B2000），同 EXEC 标志；将来若独立成页，该页标志与所在 IMAGE 记录一致。整个槽位以一条 EXEC 的 IMAGE 记录交付。共用到 0x2110 字节。
+空闲区间是 0x39C 到 0x3E0、0x4E0 到 0x500、0x1DB0 到 0x2000、0x2104 到 0x2108、0x2110 到 0x10000。区间与空闲区间一起铺满 64 KiB，任两个区间不相交。0x3E0 到 0x500 这一段覆盖 SP 的 toggle stub 区（原 116 字节 stub 加 172 字节 NOP 填充）：组件入口占 0x3E0 到 0x4A0，在用 176 字节，预留区到 0x4A0；写入处理器占 0x4A0 到 0x4E0；其余是 NOP 填充。组件入口是胶囊的 entry，地址槽位加 0x3E0；处理器绑定地址是槽位加 0x4A0。逐段布局与两个例程的反汇编在「搬迁」一节。提取代码从 0x2000 起，4 字节对齐，再增段时接在前一段之后。字面量池放在读它的代码同一页（页 0x409B2000），同 EXEC 标志；将来若独立成页，该页标志与所在 IMAGE 记录一致。整个槽位以一条 EXEC 的 IMAGE 记录交付。共用到 0x2110 字节。
 
 ## 搬迁
 
@@ -498,24 +498,32 @@ ccmp 一条的字是 7A4A0160。用 clang 19.1.5 分别汇编改 nzcv、改 Rn�
 
 写路径走 include/fenestra_sdk.h 的 fx_sdk_call_frame：它提交 FX_BIND_CALL，数据是 560 字节的 FxNativeCallFrame。核心侧 fx_platform_invoke_native 先 fx_native_call_frame_check（frame.abi 等于 1、frame.bytes 等于 560、flags 与 reserved 为 0、stack_bytes 为 0），再调 src/platform_native.c 的 call_frame，最终由 src/native_call_a64.S 的 fx_native_aapcs64 执行：frame.integer[0] 到 integer[8] 装进 x0 到 x8，blr 进绑定地址，返回后 x0、x1 存回 frame.result[0]、result[1]（偏移 480），reply.value[0]、value[1] 也是这两个值。
 
-前端要声明的绑定：kind 等于 FX_BIND_FUNCTION（1），abi 等于 FX_CALL_AAPCS64（5），bytes 等于 0，flags 等于 0，address 等于 0x409B04A0（槽位加 0x4A0，常量）。调用帧：abi 1、bytes 560、integer[0] 是照片字新值、integer[1] 是视频字新值，其余为 0。
+前端绑定的 kind 为 FX_BIND_FUNCTION（1），abi 为 FX_CALL_AAPCS64（5），bytes 和 flags 为 0，address 为 0x409B04A0。调用帧的 abi 为 1、bytes 为 560。integer[0]、integer[1] 分别是照片和视频的候选值。integer[2] 是保留位掩码，低 32 位对应照片，高 32 位对应视频。其他参数为 0。
 
-处理器在槽位加 0x4A0，10 条指令，40 字节：
+v2 写入处理器位于槽位加 0x4A0，16 条指令共 64 字节。
 
 ```
-409b04a0  mov     w9, #0x5ff
-409b04a4  mov     w10, #0x6f1
-409b04a8  and     w0, w0, w9
-409b04ac  and     w1, w1, w10
+409b04a0  mov     x9, #0x5ff
+409b04a4  movk    x9, #0x6f1, lsl #32
+409b04a8  bfi     x0, x1, #32, #32
+409b04ac  bic     x0, x0, x2
 409b04b0  mov     x11, #0x9d08
 409b04b4  movk    x11, #0x3d4, lsl #16
 409b04b8  movk    x11, #0xa, lsl #32
-409b04bc  str     w0, [x11]
-409b04c0  str     w1, [x11, #0x4]
-409b04c4  ret
+409b04bc  ldaxr   x10, [x11]
+409b04c0  and     x10, x10, x2
+409b04c4  orr     x10, x10, x0
+409b04c8  and     x10, x10, x9
+409b04cc  stlxr   w12, x10, [x11]
+409b04d0  mov     w0, w10
+409b04d4  orr     x0, x0, x12, lsl #32
+409b04d8  lsr     x1, x10, #32
+409b04dc  ret
 ```
 
-x0 是照片字，x1 是视频字。两个位集 0x5FF 与 0x6F1 不是连续位掩码，AND 指令的立即数编码不了，所以先用 movz 装进 w9、w10 再 AND；32 位 AND 顺带清掉寄存器高半，返回值是干净的 u32。然后写 [0xA03D49D08] 与 [0xA03D49D0C]，返回 x0 等于过滤后的照片字、x1 等于过滤后的视频字。输入 0xFFFFFFFF、0xFFFFFFFF 时写入 0x5FF 与 0x6F1，返回 (0x5FF, 0x6F1)；输入 0、0 时写入 0 与 0，全零是合法值。处理器无 PC 相对字，位置无关，只写 x0、x1、x9 到 x11，不碰栈与 x19 到 x30。
+照片字 0xA03D49D08 和视频字 0xA03D49D0C 合为一组对齐的 64 位数据。处理器用 LDAXR 读取现场值，x2 中为 1 的位沿用现场值，为 0 的位使用候选值，再分别按 0x5FF 和 0x6F1 过滤。前端只将选中行对应的位设为 0。x2 全零仍支持整组赋值，两域全零也是合法值。
+
+处理器尝试一次 STLXR。w0、w1 返回合成值，x0 高 32 位为 0 表示成功，前端随后回读。高 32 位为 1 表示本次没有写入，前端重新读取现场值后再试。处理器不自旋，不写标记字，仅修改 x0、x1、x9 至 x12，不使用栈。
 
 读路径不用处理器：前端声明 TABLE 绑定，kind 等于 FX_BIND_TABLE（2），abi 等于 FX_CALL_BYTES（2），bytes 等于 8，flags 等于 FX_BIND_READ（1），address 等于 0xA03D49D08，用 FX_BIND_COPY 读原始两字，再按位集自行过滤。读请求的布局是：操作 FX_S_PLATFORM，arg[0] 是 FX_BIND_COPY（值 4），arg[1] 是租约，arg[2] 是表内偏移 0，arg[3] 是字节数 8。src/platform.c 的 binding() 按 arg[0] 分发，所以 arg[0] 必须是 FX_BIND_COPY 本身，不能写成别的操作字而把 FX_BIND_COPY 挪到 arg[2]。arg[0] 写成 FX_BIND_CALL（值 3）时走的是函数调用路径，表绑定在 fx_platform_prepare_native 返回 FX_CAPABILITY，模块在 READ 阶段出错退出；Task 7 接手的继承模块正是这样错的，布局记录在 host/data/sp-af-persist.json 的 paths.read.call。
 
@@ -525,10 +533,10 @@ x0 是照片字，x1 是视频字。两个位集 0x5FF 与 0x6F1 不是连续位
 |---|---|---|
 | 初始化例程单元（入口、两个回调、context 零字） | 0x3E0 到 0x490 | 176 |
 | NOP 填充 | 0x490 到 0x4A0 | 16 |
-| 写入处理器 | 0x4A0 到 0x4C8 | 40 |
-| NOP 填充 | 0x4C8 到 0x500 | 56 |
+| 写入处理器 | 0x4A0 到 0x4E0 | 64 |
+| NOP 填充 | 0x4E0 到 0x500 | 32 |
 
-合计 288 字节，等于 slotmap 里 component_entry 区 192 字节加 write_handler 区 40 字节加空闲区间 56 字节，整段盖住 SP 的 toggle stub（0x3E0 到 0x454）与它的 NOP 填充（0x454 到 0x500）。填充字是 NOP（d503201f），沿用 arena 自己的约定。初始化例程的保留区到 0x4A0 为止，例程最多可长到 192 字节而处理器地址不动。0x39C 到 0x3E0 的 68 字节 NOP 属于 shim 区之后的空闲段，原样保留。
+合计 288 字节，等于 slotmap 里 component_entry 区 192 字节加 write_handler 区 64 字节加空闲区间 32 字节，整段盖住 SP 的 toggle stub（0x3E0 到 0x454）与它的 NOP 填充（0x454 到 0x500）。填充字是 NOP（d503201f），沿用 arena 自己的约定。初始化例程的保留区到 0x4A0 为止，例程最多可长到 192 字节而处理器地址不动。0x39C 到 0x3E0 的 68 字节 NOP 属于 shim 区之后的空闲段，原样保留。
 
 汇编用 19.1.5 工具链，源文件在 nativepacks/sp_af/：component_entry.S、write_handler.S、链接脚本 sp_af.ld。链接脚本把两个段分别钉在 0x409B03E0 与 0x409B04A0，位置计数器只向前走，单元超出预留区时链接失败。产物用 llvm-objcopy -O binary --only-section 逐段导出，再按上表填进搬迁 blob。汇编产物是构建输出，不进 git。
 

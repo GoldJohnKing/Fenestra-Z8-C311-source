@@ -49,13 +49,13 @@ Cube LUT 与照片拍摄菜单的构建命令见[整合包构建步骤](wlm-curr
 
 ## SP 单点 AF 拍摄对象侦测
 
-`sp_af.wlm` 的原生组件从 [South-Bridge/z8-single-point-subject-detection](https://github.com/South-Bridge/z8-single-point-subject-detection/tree/v36-lite) `v36-lite` 标签的快照构建。下列脚本浅克隆该仓库、检出标签、核对提交号 `f1f6ac97`、逐文件记录 SHA-256，再把 `data/`、`docs/`、`LICENSE` 与 `NOTICE` 解包到本地 vendor 子目录。已有快照时去掉 `--fetch`，脚本只按锁文件校验。SP 快照按该项目的 GPL-3.0 许可使用。
+`sp_af.wlm` 的原生组件从 [South-Bridge/z8-single-point-subject-detection](https://github.com/South-Bridge/z8-single-point-subject-detection/tree/v36-lite) `v36-lite` 标签的快照构建。脚本核对标签指向的提交 `f1f6ac97`，直接读取 Git 中保存的字节，避免 Windows 换行转换。按仓库锁文件逐一核对 16 个文件的长度和 SHA-256 后，才把 `data/`、`docs/`、`LICENSE` 与 `NOTICE` 安装到本地 vendor 子目录。已有快照时去掉 `--fetch`，脚本只按锁文件校验。SP 快照按该项目的 GPL-3.0 许可使用。
 
 ```sh
 python scripts/prepare_sp_af_toolkit.py --fetch
 ```
 
-快照目录不进 git，仓库只保存锁文件 `vendor/SP-z8-spd-v36lite.lock.json`。前端页和 `sp_af.wlm` 的构建命令见[整合包构建步骤](wlm-current-build.zh-CN.md)。
+快照目录不进 git，仓库只保存锁文件 `vendor/SP-z8-spd-v36lite.lock.json`。前端页和 `sp_af.wlm` 的构建命令见[整合包构建步骤](wlm-current-build.zh-CN.md)。构建器在 Linux 上默认用仓外 `tools/` 里的 LLVM 19.1.5，在 Windows 上默认用 Visual Studio 自带的 LLVM；任何平台都可以用环境变量 `FENESTRA_LLVM_BIN` 指定同一套 LLVM 的 `bin` 目录。当前产物是 v2（写入处理器换独占合并写），两版的差异与校验值见[sp_af 测试记录](plugins/sp_af-test-record.md)。
 
 ## Windows 调试工作台
 

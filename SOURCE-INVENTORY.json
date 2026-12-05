@@ -52,6 +52,11 @@
       "sha256": "d1f9c4630282df06b71e62c77c47533e32c972bcb0a76d75450eca4a4448e169"
     },
     {
+      "path": "Z8-PORT-INVENTORY.json",
+      "bytes": 60833,
+      "sha256": "570b14d72232a18418f77603c690839000976a1fda108da3132b91e27e62f06f"
+    },
+    {
       "path": "docs/api-reference.md",
       "bytes": 8547,
       "sha256": "1aaa1f09db938d9f79411feb52db1d1b057fd45fcd718a223013bafde708e6aa"
@@ -123,18 +128,18 @@
     },
     {
       "path": "docs/plugins/sp_af-addresses.md",
-      "bytes": 49662,
-      "sha256": "cbfa39d3c38ccdfcf854535a311edd0acf33447cb4c4a08f5286adccdfef1322"
+      "bytes": 49992,
+      "sha256": "39167ad4453bf828bb494fb1d8c18ba08e1fdcb935475c546e730efe3209834b"
     },
     {
       "path": "docs/plugins/sp_af-test-record.md",
-      "bytes": 20530,
-      "sha256": "40d5c2ae088221f8712d2dfee040a63df134d1433f8eeffc8fab40dfe8cc63ea"
+      "bytes": 23054,
+      "sha256": "63f3bc439bcb7412123dce9162b1ce58dfbcbb6019dcea92ad3e42669d5eb445"
     },
     {
       "path": "docs/plugins/sp_af.md",
-      "bytes": 4950,
-      "sha256": "b10b8b2088ccd5772825fda153342947e3e095379450335e5190fbe5febda9ce"
+      "bytes": 5592,
+      "sha256": "7804a3a24d181c1f59be674a401ec6aa81cc7341e4cfa37863424dd18f00635f"
     },
     {
       "path": "docs/porting.md",
@@ -198,8 +203,8 @@
     },
     {
       "path": "docs/z8-build.zh-CN.md",
-      "bytes": 5194,
-      "sha256": "b933b844319bc9631a7f3461a0fc468bea333d24823238ba03b9ea96ba2356cf"
+      "bytes": 5640,
+      "sha256": "82d22389f261b24d64623ba4eefd4f10ff07b5fcfb92d2831f6564f597b99b51"
     },
     {
       "path": "docs/z8-sdk.md",
@@ -328,8 +333,8 @@
     },
     {
       "path": "host/build_z8_sp_af.py",
-      "bytes": 27822,
-      "sha256": "02c0a5fae47990558988882c9218ec074fed705cf88e26cc92e6db00ab2f8479"
+      "bytes": 28027,
+      "sha256": "d6b86bceec0336dff720eabc53a0fce351927863402f41d32d0134c7b42cbf0e"
     },
     {
       "path": "host/card_upload.py",
@@ -353,8 +358,8 @@
     },
     {
       "path": "host/data/sp-af-arena.json",
-      "bytes": 23968,
-      "sha256": "210bf7adc097a2bd471cc0dd19cdc5cad3c1c28ef3671e1248690872162323b0"
+      "bytes": 24138,
+      "sha256": "fa3fc0e832419e509775c5c378f95310c8c3248a5ec512ec3a2ea6f86e2f4429"
     },
     {
       "path": "host/data/sp-af-extracted.json",
@@ -368,13 +373,13 @@
     },
     {
       "path": "host/data/sp-af-persist.json",
-      "bytes": 10679,
-      "sha256": "2d3ee478c345ac9bbf6036d75ab2b9eae676cda951a1d74568466a81d2dc8dbc"
+      "bytes": 10639,
+      "sha256": "92662413011408dea75a0744e39bb72f176c00cb47e5660acda63226b83bd517"
     },
     {
       "path": "host/data/sp-af-slotmap.json",
       "bytes": 4211,
-      "sha256": "b75ed704d9429469665fd9a0441a06f09295d20bbc658e7c637f571b4eb36680"
+      "sha256": "6d8edbdc186aff320859e34b466feb1ff7db56c0051d9659da76c52b5dbd5612"
     },
     {
       "path": "host/data/z8-stock-simplified-chinese.json",
@@ -1403,8 +1408,8 @@
     },
     {
       "path": "modules/sp_af/module.c",
-      "bytes": 12528,
-      "sha256": "0f207c04e26e7348409ecccf06a5f2a4f11776fb59c47370d43adc4bc68dc7c9"
+      "bytes": 12095,
+      "sha256": "42da3290b486df54cf4dface98a900ef623ffe88dea23adafc3957dc1e870600"
     },
     {
       "path": "nativepacks/sp_af/component_entry.S",
@@ -1418,8 +1423,8 @@
     },
     {
       "path": "nativepacks/sp_af/write_handler.S",
-      "bytes": 1612,
-      "sha256": "2d3c723b810406c4c6da36dd7e1af901f9812a56895c48e2e9dec2dd88ba6f74"
+      "bytes": 1362,
+      "sha256": "61dc79d8d25fbffe889b5601dc970eecf7e6fc27a1f4e5a588638b0c4d1cb60d"
     },
     {
       "path": "nativepacks/wlm_controls/README.md",
@@ -1568,8 +1573,8 @@
     },
     {
       "path": "scripts/prepare_sp_af_toolkit.py",
-      "bytes": 4389,
-      "sha256": "d5b01686c4bd4116cd4aae6804cbc10048614b1e801865cb44005b21fcb6807f"
+      "bytes": 4316,
+      "sha256": "aafe52762dd0db5e482993b7a331d4e64ac03ca413930e37d877151f5f7aff51"
     },
     {
       "path": "scripts/prepare_z8_feature_toolkit.py",
@@ -2463,38 +2468,38 @@
     },
     {
       "path": "tests/test_sp_af_address.py",
-      "bytes": 2822,
-      "sha256": "86946996dc0ecc4172e27534573b5dfdf1b0338a3daf36b72ba841482b29d18e"
+      "bytes": 2925,
+      "sha256": "dc1536b9cdba7566dfa6d32c4b271f7458e15e12f9445896da609690e2d1d698"
     },
     {
       "path": "tests/test_sp_af_arena.py",
-      "bytes": 53103,
-      "sha256": "5fc848bf9fe1200d853d5be620c1e3899770386582bbc139d92be95436a95813"
+      "bytes": 54253,
+      "sha256": "936568888d7c2255385fc97e7b67228557d017321b0e34c5d5633a13a9c208fd"
     },
     {
       "path": "tests/test_sp_af_build.py",
-      "bytes": 35749,
-      "sha256": "6d7a2614d0f499c0780630379c43148217e71b71b85bbfbbd3aeb40cd6f30244"
+      "bytes": 36275,
+      "sha256": "64863764d946392a351e9a8e121728d83658ac66a171548726b0728c329a1673"
     },
     {
       "path": "tests/test_sp_af_extraction.py",
-      "bytes": 42415,
-      "sha256": "c6abd33a4d1db9dfb6c91fa23ceddf6530b4ebdf74660bb681077b0fd531c7a0"
+      "bytes": 42516,
+      "sha256": "6ad96818bb4cd6fd8223d5aba76e1b094c085399c1adb6f9bc5f6ae23df855de"
     },
     {
       "path": "tests/test_sp_af_module.c",
-      "bytes": 31854,
-      "sha256": "6873140af42fd0a0f018efb6ffa4523d1b001eae742a9158c061de3f1e425ad5"
+      "bytes": 32741,
+      "sha256": "20c9eef7060567c3a2eb5c24620e61811d110f809486f4d9225d45e2b1e1a66b"
     },
     {
       "path": "tests/test_sp_af_module.py",
-      "bytes": 14725,
-      "sha256": "81ea2f7ed96d1a9aa4b221f85f9f8aeafe67d41a9570762172975af0b786f83e"
+      "bytes": 14566,
+      "sha256": "d0a45d74b6dd9d491aa07f3f5bd6ad177c3648797f58f64e87dd56c837c57f12"
     },
     {
       "path": "tests/test_sp_af_module_core.c",
-      "bytes": 24149,
-      "sha256": "73573e6e45a154ecd1cf2bdb62e2613d6b427e8b5c27887b755ffc0bb93dbcf2"
+      "bytes": 24249,
+      "sha256": "33a295a497e72792ee99188e666742fa5039d7bd5b8e19116ef94ced113ae7c5"
     },
     {
       "path": "tests/test_sp_af_patches.py",
@@ -2503,18 +2508,18 @@
     },
     {
       "path": "tests/test_sp_af_persist.py",
-      "bytes": 35675,
-      "sha256": "7aeaecc2e2f949491d2ce4c97381d4d0b335495d99492103b04a03c0bc724cb1"
+      "bytes": 35386,
+      "sha256": "d812fd98e509b2a29d09ca7eb6ddd705642234bb300d5206729d1885de93ce07"
     },
     {
       "path": "tests/test_sp_af_release.py",
-      "bytes": 22425,
-      "sha256": "e5b12069bb47aa61ba18de6df897d0f1a7c6d344a2df0a3d31c826e2b4128aba"
+      "bytes": 23180,
+      "sha256": "02e23f2e4d06137aae06a3bbbea1d94932a41998c639500c7d94d7b6d8b9b848"
     },
     {
       "path": "tests/test_sp_af_vendor.py",
-      "bytes": 3209,
-      "sha256": "577f8468a61cf396e36ec68c8392a46191ce4bb5e5bf045c92f4446368ae6bae"
+      "bytes": 5615,
+      "sha256": "7ee0cbbd07fa3f920b14ff3e7831fb2da18433ed08ab71cdd91f59eeb10e0f40"
     },
     {
       "path": "tests/test_suite_video.c",
@@ -2695,6 +2700,11 @@
       "path": "tests/test_z8_revocation.c",
       "bytes": 1452,
       "sha256": "6201d24acd4ef763f2f429765f49a041405e218ea047704c01396aeac1805b4b"
+    },
+    {
+      "path": "tests/test_z8_source_inventory.py",
+      "bytes": 2396,
+      "sha256": "a2ba49a2868d61edcd56e901e36ea64ef31523c4942678ce86452b0bb7bab026"
     },
     {
       "path": "tests/test_z8_status.py",
@@ -2883,8 +2893,8 @@
     },
     {
       "path": "verify_z8_source.py",
-      "bytes": 5726,
-      "sha256": "183f15cb17620550c6509ac596630067a0ff8213dfad7904029b0835478c1297"
+      "bytes": 7088,
+      "sha256": "806b7de31870fa6cc2cfb625328300b210d633e6ba7ff0063a195eddcd169df8"
     },
     {
       "path": "启动Z8调试工作台.cmd",

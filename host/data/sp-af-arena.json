@@ -557,14 +557,14 @@
       {
         "name": "write_handler",
         "offset": "0x4a0",
-        "end": "0x4c8",
-        "note": "写入处理器，40 字节。"
+        "end": "0x4e0",
+        "note": "写入处理器，64 字节。"
       },
       {
         "name": "pad",
-        "offset": "0x4c8",
+        "offset": "0x4e0",
         "end": "0x500",
-        "note": "NOP 填充 56 字节，到 Z9 切片入口为止。"
+        "note": "NOP 填充 32 字节，到 Z9 切片入口为止。"
       }
     ],
     "evidence": {
@@ -619,12 +619,12 @@
     "name": "sp_af_write_handler",
     "offset": "0x4a0",
     "slot_address": "0x409b04a0",
-    "size": 40,
+    "size": 64,
     "source": "nativepacks/sp_af/write_handler.S",
     "mask_base": "0xa03d49d08",
     "photo_bits": "0x5ff",
     "video_bits": "0x6f1",
-    "registers": "只写 x0、x1、x9 到 x11；不碰栈，不碰 x19 到 x29 与 x30。无 PC 相对字，位置无关。",
+    "registers": "写 x0、x1、x9 到 x12，保留栈和 x19 到 x30。无 PC 相对字，位置无关。",
     "evidence": {
       "doc": "docs/plugins/sp_af-addresses.md",
       "section": "写入处理器与调用约定"
@@ -649,11 +649,12 @@
         "stack_bytes": 0,
         "reserved": 0,
         "integer[0]": "照片字新值（u32，高 32 位被处理器丢弃）",
-        "integer[1]": "视频字新值（u32，高 32 位被处理器丢弃）"
+        "integer[1]": "视频字新值（u32，高 32 位被处理器丢弃）",
+        "integer[2]": "保留位掩码，低 32 位为照片，高 32 位为视频。前端只清除选中行对应的位。"
       },
-      "handler_abi": "x0 = 照片字，x1 = 视频字。处理器先各自按位集过滤（AND，照片 0x5FF、视频 0x6F1，32 位运算顺带清高半），再直写 [0xA03D49D08] 与 [0xA03D49D0C]，返回 x0 = 过滤后的照片字、x1 = 过滤后的视频字。",
+      "handler_abi": "w0、w1 给出照片和视频候选值。处理器在 0xA03D49D08 用 LDAXR 读取两个字，保留 x2 指定的现场位，合入其余候选位，按照片 0x5FF、视频 0x6F1 过滤后尝试一次 STLXR。w0、w1 返回过滤后的值。x0 高 32 位为 1 表示写入失败，前端重读后再试。",
       "reply": "reply.value[0]、reply.value[1] 就是处理器的 x0、x1（fx_platform_invoke_native 把 frame.result 搬到 reply.value）；reply.data 另带回整份 560 字节 frame，result[0..1] 在偏移 480。",
-      "example": "输入 0xFFFFFFFF、0xFFFFFFFF：写入 0x5FF 与 0x6F1，返回 (0x5FF, 0x6F1)。输入 0、0：写入 0 与 0，返回 (0, 0)，全零是合法值。",
+      "example": "选中单点 AF 时 x2 为 0xFFFFFFFEFFFFFFFE。若现场两字已清零，即使候选值是 0x5F1 和 0x6F1，成功写入的结果也只有 1 和 1。",
       "context": "模块的服务上下文：fx_platform_invoke_native 在 EL1 同步调用 fx_native_aapcs64，由它 blr 进绑定地址。"
     },
     "read": {
@@ -682,7 +683,7 @@
       "clang --target=aarch64-none-elf -c nativepacks/sp_af/write_handler.S -o write_handler.o",
       "ld.lld -m aarch64elf --no-dynamic-linker -T nativepacks/sp_af/sp_af.ld component_entry.o write_handler.o -o sp_af_entry.elf",
       "llvm-objcopy -O binary --only-section=.text.sp_af_init sp_af_entry.elf init.bin（176 字节，槽位加 0x3E0）",
-      "llvm-objcopy -O binary --only-section=.text.sp_af_write_handler sp_af_entry.elf write_handler.bin（40 字节，槽位加 0x4A0）",
+      "llvm-objcopy -O binary --only-section=.text.sp_af_write_handler sp_af_entry.elf write_handler.bin（64 字节，槽位加 0x4A0）",
       "搬迁 blob = arena_v35.bin；逐条写入 reencode 的 new_word（先核对 old_word）；[0x3E0, 0x500) = init.bin 右侧 NOP 填充到 0x4A0，接 write_handler.bin，再 NOP 填充到 0x500。"
     ],
     "note": "汇编产物是构建输出，不进 git。运行 ld.lld 19.1.5 前先 source ../../tools/env.sh（libxml2 垫片）。",

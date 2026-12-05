@@ -32,7 +32,7 @@ from z8_wlm_v051_validation import (CORE_ID, PEER_ARENA, PEER_MANIFEST, budget, 
 
 ROOT = Path(__file__).resolve().parents[1]
 MODULE = 'sp_af'
-VERSION = 1
+VERSION = 2
 SELECTOR = 1 << 7
 RANK = 97
 SLOT = 0x409B0000
@@ -51,7 +51,11 @@ LOCK = ROOT / 'vendor/SP-z8-spd-v36lite.lock.json'
 PEER_SELECTORS = {'card_wav': 'build_z8_card_wav.py', 'portrait_video': 'build_z8_portrait_video.py',
                   'cube_lut': 'build_z8_cube_jpeg.py'}
 TOOLCHAIN = ROOT.parent.parent / 'tools'
-DEFAULT_LLVM = TOOLCHAIN / 'LLVM-19.1.5-Linux-X64/bin'
+if os.name == 'nt':
+    DEFAULT_LLVM = Path(os.environ.get('ProgramFiles', 'C:/Program Files')) / 'Microsoft Visual Studio/2022/Community/VC/Tools/Llvm/x64/bin'
+else:
+    DEFAULT_LLVM = TOOLCHAIN / 'LLVM-19.1.5-Linux-X64/bin'
+DEFAULT_LLVM = Path(os.environ.get('FENESTRA_LLVM_BIN') or DEFAULT_LLVM)
 LLVM_LIBS = TOOLCHAIN / 'llvm-libs/usr/lib/x86_64-linux-gnu'  # ld.lld 19.1.5 of the official package needs libxml2
 SCHEMA = 'fenestra.sp-af-build/v1'
 
@@ -151,11 +155,10 @@ def vendor_bytes(vendor, data):
     if sha(spans_raw) != data['extracted']['source']['spans_sha256']:
         raise ValueError('vendor af0447-spans-lite.json differs from sp-af-extracted.json')
     digests = {'arena_v35.bin': sha(arena), 'af0447-spans-lite.json': sha(spans_raw)}
-    if LOCK.is_file():
-        locked = json.loads(LOCK.read_text(encoding='utf-8'))['files']
-        for name, digest in digests.items():
-            if locked['data/' + name]['sha256'] != digest:
-                raise ValueError('vendor file differs from the lock: ' + name)
+    locked = json.loads(LOCK.read_text(encoding='utf-8'))['files']
+    for name, digest in digests.items():
+        if locked['data/' + name]['sha256'] != digest:
+            raise ValueError('vendor file differs from the lock: ' + name)
     return arena, json.loads(spans_raw.decode('utf-8'))['spans'], digests
 
 

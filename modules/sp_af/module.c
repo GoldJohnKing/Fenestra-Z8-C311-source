@@ -9,11 +9,11 @@
  * table; a TABLE binding cannot be called (FX_BIND_CALL refuses it with
  * FX_CAPABILITY). Every toggle reads the two words again before it writes
  * (Ruling T7-2): the settings block's whole-record restore can rewrite both
- * words between two reads, so the write carries the words as the camera holds
- * them now with only the picked row's bit changed, never the bits of an older
- * read. The write goes through the slot's write handler at 0x409B04A0 with
- * one AAPCS64 call frame; the handler filters each word, direct-writes both
- * and returns the filtered pair, and the module reads back once more. There
+ * words even while a write is deferred. The write at 0x409B04A0 carries the
+ * proposed words and a mask of bits to preserve. The handler merges only the
+ * selected row into the live pair and attempts an exclusive store. A lost
+ * reservation retries on the next service cycle. After success the module
+ * reads back the pair before updating the controls. There
  * is no master switch and no PUBLISH sanitize write (design 5.4). */
 #include "fenestra_sdk.h"
 #include "fenestra_memory.h"
@@ -52,10 +52,8 @@ static const FxBindingInfo sp_af_write_binding={.name="sp_af.write",.kind=FX_BIN
 
 static FxSdkClient client;
 /* photo and video: the filtered words the camera held at the last read. pick_row and pick_value: the
- * accepted change waiting for its write. next_photo and next_video: the words of the write in flight,
- * the words of the read just before it with the picked row's bit changed; they become the model only
- * when the handler accepted the write, so a refused write leaves the model as the camera has it. */
-static uint32_t stage,unavailable,row_index,photo,video,next_photo,next_video,pick_row,pick_value,status_pending;
+ * accepted change waiting for its write. */
+static uint32_t stage,unavailable,row_index,photo,video,pick_row,pick_value,status_pending;
 /* revision[i]: the control revision of row i's last PUT, the stamp a change event must carry.
  * shown[i]: 0 not published, 1 off, 2 on; a row is republished only when its value changes. */
 static uint32_t revision[SP_AF_ROWS],shown[SP_AF_ROWS];
@@ -89,17 +87,18 @@ static void rows_done(void) {stage=status_pending?STATUS:POLL;}
 static int refused(FxResult result) {return result==FX_CAPABILITY || result==FX_STATE;}
 /* One acknowledged reply advances the stage machine; any other result faults the module. */
 static FxResult take(const FxServiceReply *r) {
-    if(r->result==FX_BUSY)return FX_OK; /* deferred or busy: the same request goes out again */
+    const FxResult result = (FxResult)r->result;
+    if(result==FX_BUSY)return FX_OK; /* deferred or busy: the same request goes out again */
     if(stage==CONFIGURE) {
-        if(r->result!=FX_OK && r->result!=FX_STATE)return r->result;
+        if(result!=FX_OK && result!=FX_STATE)return result;
         stage=DECLARE_MASK;
     } else if(stage==DECLARE_MASK || stage==DECLARE_WRITE) {
-        if(refused(r->result)) {unavailable=1u;stage=PAGE;}
-        else if(r->result==FX_OK)stage=stage==DECLARE_MASK?DECLARE_WRITE:OPEN_MASK;
-        else return r->result;
+        if(refused(result)) {unavailable=1u;stage=PAGE;}
+        else if(result==FX_OK)stage=stage==DECLARE_MASK?DECLARE_WRITE:OPEN_MASK;
+        else return result;
     } else if(stage==OPEN_MASK || stage==OPEN_WRITE) {
-        if(refused(r->result)) {unavailable=1u;stage=PAGE;}
-        else if(r->result!=FX_OK)return r->result;
+        if(refused(result)) {unavailable=1u;stage=PAGE;}
+        else if(result!=FX_OK)return result;
         else if(stage==OPEN_MASK) {
             if(!r->value[0] || r->value[1]!=FX_BIND_TABLE || r->value[2]!=FX_CALL_BYTES)return FX_INTEGRITY;
             mask_binding=r->value[0];stage=OPEN_WRITE;
@@ -108,24 +107,24 @@ static FxResult take(const FxServiceReply *r) {
             write_binding=r->value[0];stage=PAGE;
         }
     } else if(stage==PAGE) {
-        if(r->result!=FX_OK)return r->result;
+        if(result!=FX_OK)return result;
         if(unavailable)start_rows();else stage=READ;
     } else if(stage==READ) {
-        if(r->result!=FX_OK)return r->result;
+        if(result!=FX_OK)return result;
         if(r->bytes!=8u)return FX_INTEGRITY;
         uint32_t raw[2];memcpy(raw,r->data,sizeof(raw));
         photo=raw[0]&SP_AF_PHOTO_BITS;video=raw[1]&SP_AF_VIDEO_BITS; /* the read-side filter, each domain on its own */
         status_pending=1u;stage=ROW;row_index=0u;
     } else if(stage==ROW) {
-        if(r->result!=FX_OK)return r->result;
+        if(result!=FX_OK)return result;
         revision[row_index]=(uint32_t)r->value[0];shown[row_index]=is_on(row_index)+1u;
         if(++row_index==SP_AF_ROWS)rows_done();
     } else if(stage==STATUS) {
-        if(r->result!=FX_OK)return r->result;
+        if(result!=FX_OK)return result;
         status_pending=0u;stage=POLL;
     } else if(stage==POLL) {
-        if(r->result==FX_EMPTY)return FX_OK;
-        if(r->result!=FX_OK)return r->result;
+        if(result==FX_EMPTY)return FX_OK;
+        if(result!=FX_OK)return result;
         if(r->bytes!=sizeof(FxUiEvent))return FX_INTEGRITY;
         FxUiEvent event;memcpy(&event,r->data,sizeof(event));
         if(unavailable || event.event!=FX_INPUT_CHANGE || event.control<SP_AF_ROW || event.control>=SP_AF_STATUS ||
@@ -144,22 +143,19 @@ static FxResult take(const FxServiceReply *r) {
     } else if(stage==REFRESH) {
         /* The settings block's whole-record restore can rewrite both words between two reads. Take the
          * words as the camera holds them now as the model and change only the picked row's bit on them. */
-        if(refused(r->result)) {unavailable=1u;start_rows();}
-        else if(r->result!=FX_OK)return r->result;
+        if(refused(result)) {unavailable=1u;start_rows();}
+        else if(result!=FX_OK)return result;
         else if(r->bytes!=8u)return FX_INTEGRITY;
         else {
             uint32_t raw[2];memcpy(raw,r->data,sizeof(raw));
             photo=raw[0]&SP_AF_PHOTO_BITS;video=raw[1]&SP_AF_VIDEO_BITS;
-            uint32_t p=photo_bit(pick_row),v=video_bit(pick_row);
-            next_photo=photo;next_video=video;
-            if(pick_value) {next_photo|=p;next_video|=v;}else {next_photo&=~p;next_video&=~v;} /* every covered domain in one write */
             stage=WRITE;
         }
     } else if(stage==WRITE) {
-        if(refused(r->result)) {unavailable=1u;start_rows();} /* the model keeps the words the camera holds */
-        else if(r->result!=FX_OK)return r->result;
+        if(refused(result)) {unavailable=1u;start_rows();} /* the model keeps the words the camera holds */
+        else if(result!=FX_OK)return result;
         else if(r->bytes!=sizeof(FxNativeCallFrame))return FX_INTEGRITY;
-        else {photo=next_photo;video=next_video;stage=READ;} /* read back through the TABLE binding before the rows are republished */
+        else stage=(r->value[0]>>32u)?REFRESH:READ; /* high word is the exclusive-store status */
     } else return FX_STATE;
     return FX_OK;
 }
@@ -173,8 +169,13 @@ static FxResult submit(const FxServiceModule *api) {
     if(stage==READ || stage==REFRESH)return fx_sdk_platform(&client,api,FX_BIND_COPY,mask_binding,0u,8u,0,0u); /* offset 0, 8 bytes */
     if(stage==POLL)return fx_sdk_events(&client,api);
     if(stage==WRITE) {
+        uint32_t p=photo_bit(pick_row),v=video_bit(pick_row);
         FxNativeCallFrame frame;memset(&frame,0,sizeof(frame));
-        frame.abi=1u;frame.bytes=sizeof(frame);frame.integer[0]=next_photo;frame.integer[1]=next_video;
+        frame.abi=1u;
+        frame.bytes=sizeof(frame);
+        frame.integer[0]=pick_value?(photo|p):(photo&~p);
+        frame.integer[1]=pick_value?(video|v):(video&~v);
+        frame.integer[2]=~((uint64_t)p|((uint64_t)v<<32u));
         return fx_sdk_call_frame(&client,api,write_binding,&frame);
     }
     FxUiControl c={.abi=1u,.bytes=sizeof(c),.id=stage==PAGE?SP_AF_PAGE:stage==ROW?SP_AF_ROW+row_index:SP_AF_STATUS,
