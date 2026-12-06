@@ -73,9 +73,9 @@ VENDOR = ROOT / 'vendor/SP-z8-spd-v36lite'
 LLVM = ROOT.parent.parent / 'tools/LLVM-19.1.5-Linux-X64/bin'
 RELEASE = ROOT / 'build/release-check/FENESTRA'
 SHARED_SIX = ROOT / 'build/shared-wlm-chain/final/FENESTRA'
-# The upstream public source builds the same v2 standalone plugin; the pinned
-# commands (host/build_sdk_module.py then host/build_z8_sp_af.py --frontend)
-# and the final hash come from its release documentation.
+# The upstream public source pins its Windows x64 build of the same v2 plugin;
+# the Linux build of this tree is deterministic but not byte-identical to it
+# (see the version note in docs/plugins/sp_af-test-record.md).
 FRONTEND_COMMAND = 'python host/build_sdk_module.py modules/sp_af/module.c --id sp_af --required 0x3f0000 --target z8-c311'
 BUILDER_COMMAND = 'python host/build_z8_sp_af.py --foundation'
 FINAL_SHA256 = 'abd200f121aee7d59de1bea628ec9807e5a62113eb2e0f137db25df9d983c4ff'

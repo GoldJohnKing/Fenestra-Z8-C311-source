@@ -54,7 +54,7 @@
     {
       "path": "Z8-PORT-INVENTORY.json",
       "bytes": 60833,
-      "sha256": "b459f77e49fb01de7f5f22a63f07360b339f6491dc8d47111e5fc02d0e40df3d"
+      "sha256": "d978b0990bc4242db56eb65affd7706dcced4551ccf7dfc3eaadc0e5f831aeb6"
     },
     {
       "path": "docs/api-reference.md",
@@ -133,8 +133,8 @@
     },
     {
       "path": "docs/plugins/sp_af-test-record.md",
-      "bytes": 23054,
-      "sha256": "63f3bc439bcb7412123dce9162b1ce58dfbcbb6019dcea92ad3e42669d5eb445"
+      "bytes": 23311,
+      "sha256": "c31c13259c49fa004cae83971bfa9d4bcef4969a150ab52735d6084b24c3334d"
     },
     {
       "path": "docs/plugins/sp_af.md",
@@ -2513,8 +2513,8 @@
     },
     {
       "path": "tests/test_sp_af_release.py",
-      "bytes": 23180,
-      "sha256": "02e23f2e4d06137aae06a3bbbea1d94932a41998c639500c7d94d7b6d8b9b848"
+      "bytes": 23186,
+      "sha256": "8d71c1685dc2b7cb6d2b97c491363ce99cd997899f020017e945e903b573d7e9"
     },
     {
       "path": "tests/test_sp_af_vendor.py",
